@@ -1,0 +1,96 @@
+/**
+ * Настройки проекта: data/settings.json + переменные окружения.
+ *
+ * Все ключи API — бесплатные (см. README_RU.md):
+ *   • Telegram Bot API — @BotFather, бесплатно навсегда;
+ *   • Helius — бесплатный тариф (1M кредитов/мес), необязателен (есть публичный RPC);
+ *   • Gemini API — бесплатный тариф, необязателен (нужен только для «ИИ-фразы»).
+ * DexScreener, RugCheck, pump.fun frontend API, GeckoTerminal — без ключей.
+ */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+
+/** Дефолты: data/settings.json может переопределить любые поля. */
+export const DEFAULTS = {
+  filters: {
+    minAgeMin: 20,
+    maxAgeHours: 10,
+    minMcUsd: 40_000,
+    maxMcUsd: 5_000_000,
+    minLiqUsd: 6_000,
+    minLiqMcPct: 6,
+    minHolders: 120,
+    maxTop10AdjustedPct: 35,
+    maxBundlePct: 12,
+    minOrganicPct: 45,
+    minVolumeM5Usd: 300,
+    maxRiskScore: 62,
+  },
+  whales: { tradeSol: 1.0, positionSol: 3.0, windowMin: 60 },
+  watchers: { windowMin: 5 },
+  quota: { maxPerHour: 5, maxPerDay: 55, minGapMinutes: 3 },
+  eval: {
+    bucketsMin: [20, 60, 120, 240, 420],
+    maxDeepPerRun: 4,
+    maxDuePerRun: 30,
+    trackHours: 12,
+  },
+  trades: { pumpLimit: 200, rpcLimit: 30 },
+};
+
+function isObject(v) {
+  return Boolean(v) && typeof v === "object" && !Array.isArray(v);
+}
+
+export function deepMerge(base, over) {
+  if (!isObject(base)) return over === undefined ? base : over;
+  const out = Array.isArray(base) ? [...base] : { ...base };
+  if (!isObject(over)) return out;
+  for (const [k, v] of Object.entries(over)) {
+    out[k] = isObject(v) && isObject(out[k]) ? deepMerge(out[k], v) : v;
+  }
+  return out;
+}
+
+export function readJson(rel, fallback) {
+  try {
+    return JSON.parse(readFileSync(path.join(ROOT, rel), "utf8"));
+  } catch {
+    return fallback;
+  }
+}
+
+export function loadSettings(overrides = null) {
+  const file = readJson("data/settings.json", {});
+  const merged = deepMerge(DEFAULTS, file);
+  return overrides ? deepMerge(merged, overrides) : merged;
+}
+
+const env = process.env;
+const heliusKey = String(env.HELIUS_API_KEY || "").trim();
+
+export const ENV = {
+  telegramToken: String(env.TELEGRAM_BOT_TOKEN || "").trim(),
+  telegramChatId: String(env.TELEGRAM_CHAT_ID || "").trim(),
+  heliusKey,
+  rpcUrl:
+    String(env.SOLANA_RPC_URL || "").trim() ||
+    (heliusKey ? `https://mainnet.helius-rpc.com/?api-key=${heliusKey}` : "https://api.mainnet-beta.solana.com"),
+  geminiKey: String(env.GEMINI_API_KEY || "").trim(),
+  dryRun: /^(1|true|yes)$/i.test(String(env.DRY_RUN || "")),
+  statePath: String(env.STATE_PATH || "").trim() || path.join(ROOT, "state", "state.json"),
+  scanIntervalMin: Math.max(1, Number(env.SCAN_INTERVAL_MIN || 10)),
+  port: Math.max(1, Number(env.PORT || 8790)),
+};
+
+export const LINKS = {
+  axiom: (mint) => `https://axiom.trade/meme/${mint}`,
+  pumpfun: (mint) => `https://pump.fun/coin/${mint}`,
+  dexscreener: (mint) => `https://dexscreener.com/solana/${mint}`,
+  rugcheck: (mint) => `https://rugcheck.xyz/tokens/${mint}`,
+};
+
+export const WSOL_MINT = "So11111111111111111111111111111111111111112";

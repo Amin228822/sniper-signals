@@ -1,0 +1,39 @@
+{
+  "filters": {
+    "minAgeMin": 20,
+    "maxAgeHours": 10,
+    "minMcUsd": 40000,
+    "maxMcUsd": 5000000,
+    "minLiqUsd": 6000,
+    "minLiqMcPct": 6,
+    "minHolders": 120,
+    "maxTop10AdjustedPct": 35,
+    "maxBundlePct": 12,
+    "minOrganicPct": 45,
+    "minVolumeM5Usd": 300,
+    "maxRiskScore": 62
+  },
+  "whales": {
+    "tradeSol": 1.0,
+    "positionSol": 3.0,
+    "windowMin": 60
+  },
+  "watchers": {
+    "windowMin": 5
+  },
+  "quota": {
+    "maxPerHour": 5,
+    "maxPerDay": 55,
+    "minGapMinutes": 3
+  },
+  "eval": {
+    "bucketsMin": [20, 60, 120, 240, 420],
+    "maxDeepPerRun": 4,
+    "maxDuePerRun": 30,
+    "trackHours": 12
+  },
+  "trades": {
+    "pumpLimit": 200,
+    "rpcLimit": 30
+  }
+}

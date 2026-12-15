@@ -1,0 +1,18 @@
+{
+  "name": "sniper-signals",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Telegram-канал сигналов pump.fun: рынок, холдеры, киты/инфлюенсеры, Social-Onchain Sync, объяснимый AI Risk Score",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "scan": "node src/scan.mjs",
+    "dry": "node src/scan.mjs --dry-run",
+    "diagnose": "node src/diagnose.mjs",
+    "run": "node src/run.mjs",
+    "check": "node --check src/scan.mjs",
+    "test": "node --test test/risk.test.mjs test/format.test.mjs test/parsers.test.mjs test/pipeline.test.mjs"
+  }
+}

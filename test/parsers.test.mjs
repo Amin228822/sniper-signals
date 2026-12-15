@@ -1,0 +1,226 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import crypto from "node:crypto";
+import { extractRug } from "../src/providers/rugcheck.mjs";
+import { normalizePumpTrade } from "../src/providers/pumpfun.mjs";
+import { parsePumpTradeTx, b58decode, PUMP_PROGRAM } from "../src/providers/trades.mjs";
+import { computeWatchers, computeWhales, computeOrganic, computeSocialHeat, computeOnChainFlow, syncLevel } from "../src/analysis/metrics.mjs";
+import { marketView, dataQuality, REQUIRED_FIELDS } from "../src/facts.mjs";
+import { passesFilters } from "../src/pipeline.mjs";
+import { riskScore } from "../src/analysis/risk.mjs";
+import { DEFAULTS } from "../src/config.mjs";
+
+const B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function b58encode(buf) {
+  let n = buf.length ? BigInt("0x" + buf.toString("hex")) : 0n;
+  let out = "";
+  while (n > 0n) {
+    out = B58[Number(n % 58n)] + out;
+    n /= 58n;
+  }
+  for (const b of buf) {
+    if (b === 0) out = "1" + out;
+    else break;
+  }
+  return out || "1";
+}
+
+const disc = (name) => crypto.createHash("sha256").update(`global:${name}`).digest().subarray(0, 8);
+
+test("extractRug: топ-10 adjusted исключает LP/пулы, bundle = insider-холдеры", () => {
+  const report = {
+    token: { supply: 1_000_000_000_000_000, decimals: 6, mintAuthority: null, freezeAuthority: null },
+    tokenMeta: { symbol: "TST", name: "Test" },
+    creator: "CREATOR",
+    creatorBalance: 5_000_000_000_000,
+    totalHolders: 450,
+    knownAccounts: { LPOWNER: { type: "AMM", name: "Raydium Pool" } },
+    topHolders: [
+      { owner: "LPOWNER", pct: 20, insider: false },
+      { owner: "W1", pct: 10, insider: false },
+      { owner: "W2", pct: 5, insider: true },
+      { owner: "W3", pct: 3, insider: false },
+    ],
+    graphInsidersDetected: 1,
+    markets: [{ lp: { lpLockedPct: 99.5, quoteUSD: 10_000, baseUSD: 2_000 } }],
+    risks: [{ name: "Low Liquidity", level: "warn", value: "5%", description: "x", score: 300 }],
+    score_normalised: 34,
+  };
+  const r = extractRug(report);
+  assert.equal(r.holders, 450);
+  assert.equal(r.top10AdjustedPct, 18);
+  assert.equal(r.top10RawPct, 38);
+  assert.equal(r.bundleWallets, 1);
+  assert.equal(r.bundlePct, 5);
+  assert.equal(r.creatorPct, 0.5);
+  assert.equal(r.lpLockedPct, 99.5);
+  assert.equal(r.marketLiquidityUsd, 12_000);
+  assert.equal(r.mintAuthority, null);
+  assert.equal(r.freezeAuthority, null);
+  assert.equal(r.score, 34);
+  assert.equal(r.risks[0].name, "Low Liquidity");
+  assert.equal(extractRug(null), null);
+});
+
+test("normalizePumpTrade: лампорты → SOL, сторона buy/sell, время", () => {
+  const now = 1_700_000_000_000;
+  const buy = normalizePumpTrade({ user: "U1", tx_type: "buy", sol_amount: 500_000_000, token_amount: 1_500_000_000, timestamp: 1_700_000_000 }, { now });
+  assert.equal(buy.user, "U1");
+  assert.equal(buy.side, "buy");
+  assert.equal(buy.sol, 0.5);
+  assert.equal(buy.tokens, 1500);
+  assert.equal(buy.at, 1_700_000_000_000);
+  const sell = normalizePumpTrade({ userAddress: "U2", txType: "sell", solAmount: 0.25 }, { now });
+  assert.equal(sell.side, "sell");
+  assert.equal(sell.sol, 0.25);
+  assert.equal(sell.at, now);
+  assert.equal(normalizePumpTrade({ side: "buy" }), null);
+});
+
+test("parsePumpTradeTx: разбирает инструкцию pump.fun buy и считает SOL из балансов", () => {
+  const user = "User1111111111111111111111111111111111111111";
+  const accs = Array.from({ length: 12 }, (_, i) => `Acc${i}`.padEnd(44, "x"));
+  accs[6] = user;
+  const data = Buffer.alloc(24);
+  disc("buy").copy(data, 0);
+  data.writeBigUInt64LE(1_000_000_000n, 8); // 1000 токенов (6 знаков)
+  data.writeBigUInt64LE(500_000_000n, 16); // maxSolCost 0.5 SOL
+  const fee = 5_000;
+  const spent = 500_000_000;
+  const tx = {
+    blockTime: 1_700_000_000,
+    meta: { err: null, fee, preBalances: [2_000_000_000], postBalances: [2_000_000_000 - spent - fee] },
+    transaction: {
+      signatures: ["sig1"],
+      message: { accountKeys: [{ pubkey: user }], instructions: [{ programId: PUMP_PROGRAM, data: b58encode(data), accounts: accs }] },
+    },
+  };
+  const t = parsePumpTradeTx(tx);
+  assert.equal(t.user, user);
+  assert.equal(t.side, "buy");
+  assert.equal(t.sol, 0.5);
+  assert.equal(t.tokens, 1000);
+  assert.equal(t.at, 1_700_000_000_000);
+  assert.equal(t.sig, "sig1");
+  assert.equal(t.src, "rpc");
+
+  assert.equal(parsePumpTradeTx(null), null);
+  assert.equal(parsePumpTradeTx({ meta: { err: { code: 1 } } }), null);
+  const broken = { ...tx, transaction: { message: { accountKeys: [user], instructions: [{ programId: PUMP_PROGRAM, data: "not-base58!", accounts: accs }] } } };
+  assert.equal(parsePumpTradeTx(broken), null);
+});
+
+test("b58decode: base58 ↔ байты", () => {
+  const data = Buffer.from("hello-solana-vm", "utf8");
+  assert.deepEqual(b58decode(b58encode(data)), data);
+  assert.deepEqual(b58decode("1"), Buffer.from([0]));
+});
+
+test("computeWatchers: 👁 = уникальные кошельки за окно", () => {
+  const now = 1_700_000_000_000;
+  const trades = [
+    { user: "A", side: "buy", sol: 0.5, at: now - 60_000 },
+    { user: "A", side: "buy", sol: 0.4, at: now - 30_000 },
+    { user: "B", side: "sell", sol: 0.2, at: now - 10_000 },
+    { user: "C", side: "buy", sol: 0.1, at: now - 20 * 60_000 },
+  ];
+  const w = computeWatchers(trades, { windowMin: 5, now });
+  assert.equal(w.watchers, 2);
+  assert.equal(w.uniqueBuyers, 1);
+  assert.equal(w.buys, 2);
+  assert.equal(w.sells, 1);
+  assert.equal(computeWatchers(null, { now }).watchers, null);
+});
+
+test("computeWhales: кит = крупная покупка или нетто-позиция; создатель и KOL отдельно", () => {
+  const now = 1_700_000_000_000;
+  const trades = [
+    { user: "CREATOR", side: "buy", sol: 5, at: now - 1_000 },
+    { user: "WHALE1", side: "buy", sol: 1.5, at: now - 2_000 },
+    { user: "SMALL", side: "buy", sol: 0.3, at: now - 3_000 },
+    { user: "SMALL", side: "buy", sol: 0.3, at: now - 2_500 },
+    { user: "SMALL", side: "buy", sol: 3.0, at: now - 2_000 },
+    { user: "KOL1", side: "buy", sol: 0.2, at: now - 4_000 },
+    { user: "KOLSELL", side: "sell", sol: 0.4, at: now - 5_000 },
+  ];
+  const w = computeWhales(trades, { kol: new Set(["KOL1", "KOLSELL"]), tradeSol: 1, positionSol: 3, windowMin: 60, now, creator: "CREATOR" });
+  assert.equal(w.whales, 2);
+  assert.equal(w.kols, 1);
+  assert.ok(!w.whaleWallets.includes("CREATOR"));
+  assert.equal(computeWhales(null, { now }).whales, null);
+});
+
+test("computeOrganic: объём создателя и «моющих» кошельков вычитается", () => {
+  const now = 1_700_000_000_000;
+  const trades = [
+    { user: "CREATOR", side: "buy", sol: 1, at: now - 10_000 },
+    { user: "W1", side: "buy", sol: 1, at: now - 9_000 },
+    { user: "W2", side: "buy", sol: 1, at: now - 8_000 },
+    { user: "WASH", side: "buy", sol: 0.5, at: now - 7_000 },
+    { user: "WASH", side: "sell", sol: 0.5, at: now - 6_000 },
+  ];
+  const pct = computeOrganic(trades, { creator: "CREATOR", windowMin: 60, now });
+  // органические: W1 + W2 = 2 SOL из 4 (создатель 1 + WASH 1) = 50%
+  assert.equal(pct, 50);
+  assert.equal(computeOrganic(null, { now }), null);
+});
+
+test("Social Heat / On-chain Flow / Sync", () => {
+  assert.equal(computeSocialHeat({ boostsTotal: null, replies: null }).socialHeat, null);
+  assert.equal(computeSocialHeat({ boostsTotal: 50, replies: 100, links: 3 }).socialHeat, 100);
+  const flow = computeOnChainFlow({ market: { mcUsd: 100_000, vol: { m5: 15_000 }, txns: { buys5: 80, sells5: 0 } }, watchers: { uniqueBuyers: 60 } });
+  assert.equal(flow.onChainFlow, 100);
+  assert.equal(computeOnChainFlow({}).onChainFlow, null);
+  assert.equal(syncLevel(95, 10).sync, "LOW");
+  assert.equal(syncLevel(95, 10).flag, true);
+  assert.equal(syncLevel(85, 60).sync, "HIGH");
+  assert.equal(syncLevel(30, 70).sync, "MEDIUM");
+  assert.equal(syncLevel(null, 60).sync, null);
+});
+
+test("marketView: цена, MC, Liq из кривой (vSol × цена SOL), возраст", () => {
+  const now = 1_700_000_000_000;
+  const m = marketView({
+    pair: null,
+    pumpCoin: { createdMs: now - 4 * 3_600_000, mcUsd: 85_000, vSol: 10, symbol: "TST", twitter: "https://x.com/t", website: "https://t.me/t" },
+    solUsd: 1200,
+    now,
+  });
+  assert.equal(m.ageMin, 240);
+  assert.equal(m.mcUsd, 85_000);
+  assert.equal(m.liqUsd, 12_000);
+  assert.ok(Math.abs(m.liqMcPct - 14.1176) < 0.01);
+  assert.equal(m.socialLinks, 2);
+});
+
+test("dataQuality и passesFilters: без обязательных данных или китов сигнал не публикуется", () => {
+  const goodFacts = {
+    mcUsd: 85_000,
+    liqUsd: 12_000,
+    liqMcPct: 14.1,
+    ageMin: 240,
+    holders: 450,
+    top10AdjustedPct: 18,
+    bundlePct: 2,
+    organicPct: 72,
+    whales: 3,
+    vol: { m5: 5_000 },
+    sync: "HIGH",
+    lpLockedPct: 95,
+    mintAuthority: null,
+    freezeAuthority: null,
+  };
+  assert.equal(REQUIRED_FIELDS.includes("whales"), true);
+  assert.equal(dataQuality(goodFacts).ok, true);
+  assert.equal(dataQuality({ ...goodFacts, whales: null }).ok, false);
+  assert.equal(passesFilters(goodFacts, riskScore(goodFacts), DEFAULTS.filters).ok, true);
+
+  const noWhales = passesFilters({ ...goodFacts, whales: null }, riskScore({ ...goodFacts, whales: null }), DEFAULTS.filters);
+  assert.equal(noWhales.ok, false);
+  assert.ok(noWhales.fail.some((x) => x.includes("нет данных")));
+
+  const weak = { ...goodFacts, mcUsd: 10_000, holders: 50, liqMcPct: 3 };
+  const low = passesFilters(weak, riskScore(weak), DEFAULTS.filters);
+  assert.equal(low.ok, false);
+  assert.ok(low.fail.length >= 3);
+});

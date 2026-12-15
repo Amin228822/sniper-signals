@@ -1,0 +1,368 @@
+/**
+ * Один цикл сканирования: кандидаты → быстрый фильтр → глубокая проверка →
+ * объяснимый риск-скор → публикация в Telegram → обновление состояния.
+ *
+ * Все источники бесплатные (см. README_RU.md). Если источник молчит — метрика
+ * остаётся null, и токен НЕ публикуется, если без этой метрики нельзя честно
+ * описать рынок (см. REQUIRED_FIELDS в facts.mjs).
+ */
+import { ENV, loadSettings, WSOL_MINT } from "./config.mjs";
+import { num, round } from "./lib/http.mjs";
+import * as State from "./state.mjs";
+import * as Pump from "./providers/pumpfun.mjs";
+import * as Dex from "./providers/dexscreener.mjs";
+import * as Gecko from "./providers/geckoterminal.mjs";
+import * as Rug from "./providers/rugcheck.mjs";
+import * as Rpc from "./providers/rpc.mjs";
+import { getTrades } from "./providers/trades.mjs";
+import { discoverSetFromAxiom } from "./providers/axiom.mjs";
+import { marketView, dataQuality } from "./facts.mjs";
+import { loadKol, loadDiscover } from "./datafiles.mjs";
+import {
+  computeWatchers,
+  computeWhales,
+  computeOrganic,
+  computeSocialHeat,
+  computeOnChainFlow,
+  syncLevel,
+} from "./analysis/metrics.mjs";
+import { riskScore } from "./analysis/risk.mjs";
+import { formatSignal } from "./analysis/format.mjs";
+import { aiVerdict } from "./analysis/llm.mjs";
+import { sendSignal } from "./telegram.mjs";
+
+const defaultLog = (...a) => console.log(...a);
+
+/**
+ * Финальные фильтры публикации. Возвращает { ok, fail[] }.
+ * Чистая функция — покрыта тестом.
+ */
+export function passesFilters(f, risk, fl) {
+  const fail = [];
+  if (f.ageMin == null) fail.push("возраст неизвестен");
+  else if (f.ageMin < fl.minAgeMin) fail.push(`возраст ${round(f.ageMin, 1)}м < ${fl.minAgeMin}м`);
+  else if (f.ageMin > fl.maxAgeHours * 60) fail.push(`возраст > ${fl.maxAgeHours}ч`);
+  if (!(f.mcUsd >= fl.minMcUsd)) fail.push(`MC ${Math.round(f.mcUsd || 0)} < ${fl.minMcUsd}`);
+  if (f.mcUsd > fl.maxMcUsd) fail.push(`MC > ${fl.maxMcUsd}`);
+  if (!(f.liqUsd >= fl.minLiqUsd)) fail.push(`Liq ${Math.round(f.liqUsd || 0)} < ${fl.minLiqUsd}`);
+  if (f.liqMcPct == null || f.liqMcPct < fl.minLiqMcPct) fail.push(`Liq/MC ${round(f.liqMcPct ?? 0, 1)}% < ${fl.minLiqMcPct}%`);
+  if (f.holders == null || f.holders < fl.minHolders) fail.push(`холдеры ${f.holders ?? "n/a"} < ${fl.minHolders}`);
+  if (f.top10AdjustedPct == null || f.top10AdjustedPct > fl.maxTop10AdjustedPct) fail.push(`топ-10 ${f.top10AdjustedPct ?? "n/a"}% > ${fl.maxTop10AdjustedPct}%`);
+  if (f.bundlePct != null && f.bundlePct > fl.maxBundlePct) fail.push(`bundle ${f.bundlePct}% > ${fl.maxBundlePct}%`);
+  if (f.organicPct != null && f.organicPct < fl.minOrganicPct) fail.push(`organic ${f.organicPct}% < ${fl.minOrganicPct}%`);
+  if (f.whales == null) fail.push("нет данных о сделках (киты)");
+  else if (f.whales < 1) fail.push("киты не зашли");
+  if (f.vol?.m5 == null || num(f.vol.m5) < fl.minVolumeM5Usd) fail.push(`vol5m ${Math.round(num(f.vol?.m5))} < ${fl.minVolumeM5Usd}`);
+  if (risk.hardBlock) fail.push(`hard block: ${risk.verdict}`);
+  if (f.sync === "LOW") fail.push("sync LOW (шум без денег)");
+  if (risk.score > fl.maxRiskScore) fail.push(`risk ${risk.score} > ${fl.maxRiskScore}`);
+  const q = dataQuality(f);
+  if (!q.ok) fail.push(`нет данных: ${q.missing.join(", ")}`);
+  return { ok: fail.length === 0, fail };
+}
+
+function buildSources({ pair, coin, rug, tradesSrc, holdersFallback }) {
+  const out = [];
+  if (pair) out.push("DexScreener");
+  if (coin) out.push("pump.fun");
+  if (rug) out.push("RugCheck");
+  if (tradesSrc === "rpc" || holdersFallback) out.push("on-chain");
+  return out;
+}
+
+/** Собрать кандидатов из всех бесплатных фидов. */
+async function collectCandidates({ state, now, log, report, d }) {
+  const cands = new Map();
+  const add = (mint, extra = {}) => {
+    const m = String(mint || "").trim();
+    if (m.length < 32 || m.length > 44 || m.startsWith("So111111")) return;
+    cands.set(m, { mint: m, ...(cands.get(m) || {}), ...extra });
+  };
+
+  try {
+    const list = await d.pump.listRecentCoins(50);
+    for (const c of list) add(c.mint, { symbol: c.symbol, name: c.name, createdAt: c.createdMs });
+    report.feeds.pumpfun = list.length;
+  } catch (e) {
+    report.feeds.pumpfun = `fail: ${String(e.message).slice(0, 60)}`;
+    log("[feed] pump.fun:", e.message);
+  }
+
+  try {
+    const pools = await d.gecko.getNewPools();
+    for (const p of pools) add(p.mint, { createdAt: p.createdAt });
+    report.feeds.gecko = pools.length;
+  } catch (e) {
+    report.feeds.gecko = `fail: ${String(e.message).slice(0, 60)}`;
+  }
+
+  let boosts = [];
+  try {
+    boosts = await d.dex.getTopBoosts();
+    let n = 0;
+    for (const b of boosts) {
+      if (String(b.chainId || "").toLowerCase() !== "solana") continue;
+      add(b.tokenAddress);
+      state.boosts[b.tokenAddress] = { at: now, amount: num(b.amount), total: num(b.totalAmount) };
+      n++;
+    }
+    report.feeds.boosts = n;
+  } catch (e) {
+    report.feeds.boosts = `fail: ${String(e.message).slice(0, 60)}`;
+  }
+
+  try {
+    const profs = await d.dex.getLatestProfiles();
+    let n = 0;
+    for (const p of profs) {
+      if (String(p.chainId || "").toLowerCase() !== "solana") continue;
+      add(p.tokenAddress);
+      n++;
+    }
+    report.feeds.profiles = n;
+  } catch (e) {
+    report.feeds.profiles = `fail: ${String(e.message).slice(0, 60)}`;
+  }
+
+  return cands;
+}
+
+/** Кого проверять в этом запуске (по возрастным «корзинам»). */
+function pickDue(state, cfg, now) {
+  const buckets = cfg.eval.bucketsMin;
+  const due = [];
+  for (const t of Object.values(state.tracked)) {
+    if (t.published || State.wasPublished(state, t.mint)) continue;
+    const born = num(t.createdAt) || num(t.firstSeenAt);
+    const ageMin = (now - born) / 60_000;
+    if (ageMin > cfg.filters.maxAgeHours * 60) continue;
+    let bi = -1;
+    for (let i = 0; i < buckets.length; i++) if (ageMin >= buckets[i]) bi = i;
+    if (bi < 0) continue;
+    if (Number(t.evalBucket ?? -1) >= bi) continue;
+    due.push({ t, bi, ageMin });
+  }
+  due.sort((a, b) => b.ageMin - a.ageMin);
+  return due;
+}
+
+/**
+ * Главная функция: один полный цикл.
+ * @param {{dryRun?:boolean, now?:number, log?:Function, settings?:object, send?:Function}} [opts]
+ */
+export async function runScan(opts = {}) {
+  const { dryRun = ENV.dryRun, now = Date.now(), log = defaultLog, send = null } = opts;
+  const statePath = opts.statePath || ENV.statePath;
+  const cfg = opts.settings || loadSettings();
+  /** Зависимости (в тестах подменяются фейками, в бою — реальные провайдеры). */
+  const d = {
+    pump: Pump,
+    dex: Dex,
+    gecko: Gecko,
+    rug: Rug,
+    rpc: Rpc,
+    trades: getTrades,
+    axiom: discoverSetFromAxiom,
+    ai: aiVerdict,
+    send: send || sendSignal,
+    ...(opts.deps || {}),
+  };
+  const sendFn = opts.send || (opts.deps && opts.deps.send) || null;
+  if (!dryRun && !sendFn && (!ENV.telegramToken || !ENV.telegramChatId)) {
+    throw new Error("TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID не заданы. Для проверки запусти с DRY_RUN=1.");
+  }
+
+  const state = State.loadState(statePath);
+  State.refreshCounters(state, now);
+  const report = { at: new Date(now).toISOString(), dryRun: Boolean(dryRun), feeds: {}, due: 0, survivors: 0, deep: 0, published: [], skipped: [] };
+
+  const kol = loadKol();
+  const manualDiscover = loadDiscover();
+  const axiomSet = await d.axiom().catch(() => null);
+  const discover = axiomSet ? new Set([...manualDiscover, ...axiomSet]) : manualDiscover;
+
+  // 1. Кандидаты
+  const cands = await collectCandidates({ state, now, log, report, d });
+  for (const [mint, c] of cands) {
+    const prev = state.tracked[mint];
+    if (!prev) {
+      state.tracked[mint] = {
+        mint,
+        symbol: c.symbol || "",
+        name: c.name || "",
+        createdAt: c.createdAt || 0,
+        firstSeenAt: now,
+        evalBucket: -1,
+        lastEvalAt: 0,
+        evalCount: 0,
+        lastSkip: "",
+      };
+    } else if (c.createdAt && !prev.createdAt) {
+      prev.createdAt = c.createdAt;
+    }
+  }
+
+  // 2. Быстрый фильтр по батчу DexScreener
+  const due = pickDue(state, cfg, now);
+  report.due = due.length;
+  const dueSel = due.slice(0, cfg.eval.maxDuePerRun);
+  let solUsd = 0;
+  try {
+    const solPair = await d.dex.getPairs([WSOL_MINT]);
+    solUsd = d.dex.pairFacts(solPair.get(WSOL_MINT))?.priceUsd || 0;
+  } catch {
+    /* без цены SOL ликвидность кривой не посчитать — остальное работает */
+  }
+  const pairs = dueSel.length ? await d.dex.getPairs(dueSel.map((it) => it.t.mint)) : new Map();
+
+  const survivors = [];
+  for (const item of dueSel) {
+    const { t, bi } = item;
+    t.evalBucket = bi;
+    t.lastEvalAt = now;
+    t.evalCount = Number(t.evalCount || 0) + 1;
+    const pair = d.dex.pairFacts(pairs.get(t.mint));
+    const m = marketView({ pair, pumpCoin: null, solUsd, firstSeenAt: t.firstSeenAt, now });
+    const skip = [];
+    if (m.ageMin == null || m.ageMin < cfg.filters.minAgeMin || m.ageMin > cfg.filters.maxAgeHours * 60) skip.push("возраст");
+    if (!(m.mcUsd >= cfg.filters.minMcUsd) || m.mcUsd > cfg.filters.maxMcUsd) skip.push("MC");
+    if (!(m.liqUsd >= cfg.filters.minLiqUsd)) skip.push("Liq");
+    if (m.liqMcPct == null || m.liqMcPct < cfg.filters.minLiqMcPct) skip.push("Liq/MC");
+    if (!(num(m.vol?.m5) >= cfg.filters.minVolumeM5Usd)) skip.push("vol5m");
+    if (skip.length) {
+      t.lastSkip = `light: ${skip.join(", ")}`;
+      continue;
+    }
+    survivors.push({ t, pair, m });
+  }
+  report.survivors = survivors.length;
+  survivors.sort((a, b) => num(b.m.vol?.m5) - num(a.m.vol?.m5));
+
+  // 3. Глубокая проверка + публикация
+  for (const s of survivors.slice(0, cfg.eval.maxDeepPerRun)) {
+    const mint = s.t.mint;
+    if (!dryRun) {
+      const q = State.quotaCheck(state, cfg.quota, now);
+      if (!q.ok) {
+        report.skipped.push({ mint, why: `quota: ${q.reason}` });
+        log(`[quota] ${q.reason} — стоп до следующего запуска`);
+        break;
+      }
+    }
+
+    const coin = await d.pump.getCoin(mint);
+    const market = marketView({ pair: s.pair, pumpCoin: coin, solUsd, firstSeenAt: s.t.firstSeenAt, now });
+
+    let rug = null;
+    try {
+      rug = d.rug.extractRug(await d.rug.getReport(mint));
+    } catch (e) {
+      log(`[rugcheck] ${mint.slice(0, 6)}…: ${e.message}`);
+    }
+
+    let holders = rug?.holders ?? null;
+    let holdersFallback = false;
+    if (holders == null) {
+      holders = await d.rpc.countTokenAccounts(mint);
+      holdersFallback = holders != null;
+    }
+
+    const tradesRes = await d.trades(mint, {
+      curve: coin?.bondingCurve || null,
+      pumpLimit: cfg.trades.pumpLimit,
+      rpcLimit: cfg.trades.rpcLimit,
+      now,
+    });
+    const trades = tradesRes.trades;
+
+    const creator = coin?.creator || rug?.creator || null;
+    const watchers = computeWatchers(trades, { windowMin: cfg.watchers.windowMin, now });
+    const whalesInfo = computeWhales(trades, {
+      kol,
+      tradeSol: cfg.whales.tradeSol,
+      positionSol: cfg.whales.positionSol,
+      windowMin: cfg.whales.windowMin,
+      now,
+      creator,
+    });
+    const organicPct = computeOrganic(trades, { creator, windowMin: cfg.whales.windowMin, now });
+
+    const boostRec = state.boosts[mint];
+    const boostsTotal = boostRec ? num(boostRec.total ?? boostRec.amount) : (s.pair?.boosts?.total ?? null);
+    const social = computeSocialHeat({ boostsTotal, replies: coin?.replies ?? null, links: market.socialLinks });
+    const flow = computeOnChainFlow({ market, watchers });
+    const syncInfo = syncLevel(social.socialHeat, flow.onChainFlow);
+
+    const facts = {
+      mint,
+      symbol: market.symbol || s.t.symbol || "",
+      name: market.name || s.t.name || "",
+      ageMin: market.ageMin,
+      mcUsd: market.mcUsd,
+      liqUsd: market.liqUsd,
+      liqMcPct: market.liqMcPct,
+      priceUsd: market.priceUsd,
+      vol: market.vol,
+      txns: market.txns,
+      holders,
+      top10AdjustedPct: rug?.top10AdjustedPct ?? null,
+      top10RawPct: rug?.top10RawPct ?? null,
+      bundleWallets: rug ? (rug.bundleWallets || rug.graphInsiders || 0) : null,
+      bundlePct: rug ? rug.bundlePct : null,
+      creatorPct: rug?.creatorPct ?? null,
+      lpLockedPct: rug?.lpLockedPct ?? null,
+      mintAuthority: rug?.mintAuthority ?? null,
+      freezeAuthority: rug?.freezeAuthority ?? null,
+      whales: whalesInfo.whales,
+      kols: whalesInfo.kols,
+      organicPct,
+      watchers: watchers.watchers,
+      uniqueBuyers5m: watchers.uniqueBuyers,
+      socialHeat: social.socialHeat,
+      onChainFlow: flow.onChainFlow,
+      sync: syncInfo.sync,
+      discover: discover.has(mint),
+      replies: coin?.replies ?? null,
+      boostsTotal,
+      tradesSrc: tradesRes.src,
+      sources: buildSources({ pair: Boolean(s.pair), coin: Boolean(coin), rug: Boolean(rug), tradesSrc: tradesRes.src, holdersFallback }),
+    };
+
+    const risk = riskScore(facts);
+    const verdict = passesFilters(facts, risk, cfg.filters);
+    report.deep += 1;
+    log(`[deep] $${facts.symbol || mint.slice(0, 6)} risk=${risk.score} ${verdict.ok ? "→ PASS" : "→ " + verdict.fail.join("; ")}`);
+    s.t.lastSkip = verdict.ok ? "" : verdict.fail.join("; ");
+    if (!verdict.ok) {
+      report.skipped.push({ mint, symbol: facts.symbol, why: verdict.fail });
+      continue;
+    }
+
+    const aiText = await d.ai(facts, risk).catch(() => null);
+    const html = formatSignal(facts, risk, { aiText, now });
+
+    if (dryRun) {
+      log(`\n----- DRY RUN: $${facts.symbol} -----\n${html.replace(/<[^>]+>/g, "")}\n----- /DRY RUN -----`);
+      report.published.push({ mint, symbol: facts.symbol, dryRun: true });
+      continue;
+    }
+
+    try {
+      const msg = await d.send(html);
+      State.markPublished(state, { mint, symbol: facts.symbol, msgId: msg?.message_id ?? null }, now);
+      s.t.published = true;
+      report.published.push({ mint, symbol: facts.symbol, msgId: msg?.message_id ?? null });
+      log(`[published] $${facts.symbol} risk=${risk.score} msg=${msg?.message_id ?? "?"}`);
+    } catch (e) {
+      report.skipped.push({ mint, symbol: facts.symbol, why: `telegram: ${e.message}` });
+      log(`[telegram] ${e.message}`);
+    }
+  }
+
+  State.pruneState(state, { trackHours: cfg.eval.trackHours, now });
+  State.saveState(state, statePath);
+  log(`[scan] candidates=${cands.size} due=${report.due} survivors=${report.survivors} deep=${report.deep} published=${report.published.length}`);
+  return report;
+}
+
+
