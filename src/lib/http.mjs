@@ -57,6 +57,7 @@ export async function fetchText(url, opts = {}) {
         const err = new Error(`HTTP ${res.status} ${safeUrl(url)}`);
         err.status = res.status;
         err.body = text.slice(0, 200);
+        err.retryAfter = Number(res.headers.get("retry-after")) || 0;
         // 4xx кроме 429 повторять бессмысленно
         if (res.status >= 400 && res.status < 500 && res.status !== 429) throw err;
         lastErr = err;
@@ -73,7 +74,12 @@ export async function fetchText(url, opts = {}) {
       lastErr = e;
       if (e && e.status >= 400 && e.status < 500 && e.status !== 429) break;
     }
-    if (attempt < retries) await sleep(350 * (attempt + 1));
+    if (attempt < retries) {
+      // 429 (лимит запросов): ждём заметно дольше; если сервер дал Retry-After — берём его
+      const ra = Number(lastErr?.retryAfter) || 0;
+      const wait = ra > 0 ? Math.min(ra, 15) * 1000 : lastErr?.status === 429 ? 1200 * (attempt + 1) : 350 * (attempt + 1);
+      await sleep(wait);
+    }
   }
   throw lastErr || new Error(`fetch failed ${safeUrl(url)}`);
 }

@@ -55,12 +55,34 @@ const coins = await probe("pump.fun список новых монет", () => P
 if (!coins) {
   console.log("     проверяю зеркала pump.fun по отдельности:");
   for (const r of await Pump.probeHosts()) row(r.ok, `  ${r.host}`, r.detail);
+  console.log("     пробую альтернативные пути pump.fun API:");
+  const PH = { accept: "application/json", origin: "https://pump.fun", referer: "https://pump.fun/", "user-agent": "Mozilla/5.0" };
+  const PROBE_MINT = "So11111111111111111111111111111111111111112";
+  for (const u of [
+    "https://frontend-api-v3.pump.fun/",
+    "https://frontend-api-v3.pump.fun/coins",
+    "https://frontend-api-v3.pump.fun/coins?limit=2",
+    "https://frontend-api-v3.pump.fun/v2/coins?limit=2",
+    "https://frontend-api-v3.pump.fun/coins/" + PROBE_MINT,
+    "https://frontend-api-v3.pump.fun/trades/all/" + PROBE_MINT + "?limit=2",
+    "https://swap-api.pump.fun/v1/coins?limit=2",
+    "https://swap-api.pump.fun/coins?limit=2",
+  ]) {
+    try {
+      const j = await fetchJson(u, { headers: PH, timeoutMs: 6000, retries: 0 });
+      console.log("       OK  ", u.replace("https://", ""), "→", JSON.stringify(j).slice(0, 120));
+    } catch (e) {
+      console.log("       FAIL", u.replace("https://", ""), "→", String(e.message).slice(0, 100));
+    }
+  }
 }
 let sample = coins && coins[0];
 if (!sample) {
-  // если pump.fun молчит, берём пример токена из GeckoTerminal (только pump.fun-экосистема)
+  // если pump.fun молчит, берём пример токена из GeckoTerminal (только pump.fun-экосистема;
+  // приоритет — bonding curve, по ней работает RPC-разбор сделок)
   const pools = (await Gecko.getNewPools()).filter((p) => !p.dex || Dex.isPumpDex(p.dex));
-  sample = pools[0] ? { mint: pools[0].mint, symbol: pools[0].name, bondingCurve: pools[0].pool || null, dex: pools[0].dex, replies: null, vSol: 0 } : null;
+  const pick = pools.find((p) => String(p.dex).toLowerCase() === "pumpfun") || pools[0];
+  sample = pick ? { mint: pick.mint, symbol: pick.name, bondingCurve: pick.pool || null, dex: pick.dex, replies: null, vSol: 0 } : null;
   if (sample) console.log(`     пример из GeckoTerminal: ${sample.symbol} ${sample.mint} pool=${sample.bondingCurve} dex=${sample.dex}`);
 }
 if (sample) {
@@ -73,26 +95,7 @@ const solUsd = Dex.pairFacts(solPairs?.get?.(WSOL_MINT))?.priceUsd || 0;
 await probe("DexScreener token-boosts", () => Dex.getTopBoosts(), (l) => `${l.length} шт.`);
 await probe("GeckoTerminal new_pools", () => Gecko.getNewPools(), (l) => `${l.length} шт.`);
 if (sample) {
-  const GH = { accept: "application/json;version=20230302" };
-  const GAPI = "https://api.geckoterminal.com/api/v2";
-  await probe(
-    "Gecko /tokens/{mint}/pools",
-    () => fetchJson(`${GAPI}/networks/solana/tokens/${sample.mint}/pools?page=1`, { headers: GH }),
-    (j) => `data=${(j?.data || []).length}`
-  );
-  const pool = sample.bondingCurve;
-  if (pool) {
-    await probe(
-      "Gecko /pools/{pool}",
-      () => fetchJson(`${GAPI}/networks/solana/pools/${pool}`, { headers: GH }),
-      (j) => `dex=${j?.data?.relationships?.dex?.data?.id}, name=${j?.data?.attributes?.name}`
-    );
-    await probe(
-      "Gecko /pools/{pool}/trades",
-      () => fetchJson(`${GAPI}/networks/solana/pools/${pool}/trades`, { headers: GH }),
-      (j) => `data=${(j?.data || []).length}${j?.data?.[0]?.attributes ? ", поля: " + Object.keys(j.data[0].attributes).join(",") : ""}`
-    );
-  }
+  console.log(`     пул: ${sample.bondingCurve} (dex=${sample.dex || "?"})`);
 }
 
 if (sample) {

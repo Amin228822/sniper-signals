@@ -26,8 +26,8 @@ function mapPool(d) {
   };
 }
 
-/** Новые пулы Solana. Одна страница = 20 пулов; pages=3 → 60 кандидатов за цикл. */
-export async function getNewPools({ pages = 3 } = {}) {
+/** Новые пулы Solana. Одна страница = 20 пулов; pages=2 → 40 кандидатов за цикл (лимит Gecko 30 запр/мин). */
+export async function getNewPools({ pages = 2 } = {}) {
   const out = [];
   const seen = new Set();
   for (let p = 1; p <= pages; p++) {
@@ -50,7 +50,7 @@ export async function getNewPools({ pages = 3 } = {}) {
 export async function getTrendingPools(duration = "5m") {
   const out = [];
   const seen = new Set();
-  for (const page of [1, 2]) {
+  for (const page of [1]) {
     try {
       const j = await fetchJson(`${BASE}/networks/solana/trending_pools?page=${page}&duration=${encodeURIComponent(duration)}`, { headers: HEADERS, retries: 1 });
       const list = (j?.data || []).map(mapPool).filter(Boolean);

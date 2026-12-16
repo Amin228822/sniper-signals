@@ -250,10 +250,11 @@ export async function runScan(opts = {}) {
       t.lastSkip = `light: ${skip.join(", ")}`;
       continue;
     }
-    survivors.push({ t, pair, m });
+    survivors.push({ t, pair, m, dexId: String(pair?.dexId || "").toLowerCase() });
   }
   report.survivors = survivors.length;
-  survivors.sort((a, b) => num(b.m.vol?.m5) - num(a.m.vol?.m5));
+  // сначала токены на bonding curve (по ним гарантированно работает RPC-разбор сделок), потом по объёму
+  survivors.sort((a, b) => (a.dexId === "pumpfun" ? 0 : 1) - (b.dexId === "pumpfun" ? 0 : 1) || num(b.m.vol?.m5) - num(a.m.vol?.m5));
 
   // 3. Глубокая проверка + публикация
   for (const s of survivors.slice(0, cfg.eval.maxDeepPerRun)) {
