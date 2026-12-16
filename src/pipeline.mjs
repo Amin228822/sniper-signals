@@ -97,6 +97,15 @@ async function collectCandidates({ state, now, log, report, d }) {
     report.feeds.gecko = `fail: ${String(e.message).slice(0, 60)}`;
   }
 
+  // Трендовые пулы — добираем активные токены, если свежие не прошли фильтры
+  try {
+    const hot = (await d.gecko.getTrendingPools?.("5m")) || [];
+    for (const p of hot) add(p.mint, { createdAt: p.createdAt, pool: p.pool || null });
+    report.feeds.trending = hot.length;
+  } catch (e) {
+    report.feeds.trending = `fail: ${String(e.message).slice(0, 60)}`;
+  }
+
   let boosts = [];
   try {
     boosts = await d.dex.getTopBoosts();

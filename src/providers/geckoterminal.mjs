@@ -25,22 +25,45 @@ function mapPool(d) {
   };
 }
 
-export async function getNewPools() {
-  try {
-    const j = await fetchJson(`${BASE}/networks/solana/new_pools?page=1`, { headers: HEADERS, retries: 1 });
-    return (j?.data || []).map(mapPool).filter(Boolean);
-  } catch {
-    return [];
+/** Новые пулы Solana. Одна страница = 20 пулов; pages=3 → 60 кандидатов за цикл. */
+export async function getNewPools({ pages = 3 } = {}) {
+  const out = [];
+  const seen = new Set();
+  for (let p = 1; p <= pages; p++) {
+    try {
+      const j = await fetchJson(`${BASE}/networks/solana/new_pools?page=${p}`, { headers: HEADERS, retries: 1 });
+      const list = (j?.data || []).map(mapPool).filter(Boolean);
+      if (!list.length) break;
+      for (const x of list) {
+        if (seen.has(x.mint)) continue;
+        seen.add(x.mint);
+        out.push(x);
+      }
+    } catch {
+      break;
+    }
   }
+  return out;
 }
 
 export async function getTrendingPools(duration = "5m") {
-  try {
-    const j = await fetchJson(`${BASE}/networks/solana/trending_pools?page=1&duration=${encodeURIComponent(duration)}`, { headers: HEADERS, retries: 1 });
-    return (j?.data || []).map(mapPool).filter(Boolean);
-  } catch {
-    return [];
+  const out = [];
+  const seen = new Set();
+  for (const page of [1, 2]) {
+    try {
+      const j = await fetchJson(`${BASE}/networks/solana/trending_pools?page=${page}&duration=${encodeURIComponent(duration)}`, { headers: HEADERS, retries: 1 });
+      const list = (j?.data || []).map(mapPool).filter(Boolean);
+      if (!list.length) break;
+      for (const x of list) {
+        if (seen.has(x.mint)) continue;
+        seen.add(x.mint);
+        out.push(x);
+      }
+    } catch {
+      break;
+    }
   }
+  return out;
 }
 
 /** Пулы токена (по минту) — нужны, чтобы взять сделки из GeckoTerminal. */
