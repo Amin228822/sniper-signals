@@ -13,6 +13,7 @@ import * as Rpc from "./providers/rpc.mjs";
 import { getTrades } from "./providers/trades.mjs";
 import { getMe, getChat } from "./telegram.mjs";
 import { loadKol, loadDiscover } from "./datafiles.mjs";
+import { computeWatchers, computeWhales, computeOrganic } from "./analysis/metrics.mjs";
 
 const rows = [];
 function row(ok, name, detail = "") {
@@ -65,12 +66,11 @@ if (sample) {
   if (coins) await probe("pump.fun детали монеты", () => Pump.getCoin(sample.mint), (c) => (c ? `created=${c.createdMs}, mc=$${Math.round(c.mcUsd)}` : "null"));
 }
 
-await probe("DexScreener getPairs(WSOL)", () => Dex.getPairs([WSOL_MINT]), (m) => `SOL=$${Dex.pairFacts(m.get(WSOL_MINT))?.priceUsd ?? "?"}`);
+const solPairs = await probe("DexScreener getPairs(WSOL)", () => Dex.getPairs([WSOL_MINT]), (m) => `SOL=$${Dex.pairFacts(m.get(WSOL_MINT))?.priceUsd ?? "?"}`);
+const solUsd = Dex.pairFacts(solPairs?.get?.(WSOL_MINT))?.priceUsd || 0;
 await probe("DexScreener token-boosts", () => Dex.getTopBoosts(), (l) => `${l.length} шт.`);
 await probe("GeckoTerminal new_pools", () => Gecko.getNewPools(), (l) => `${l.length} шт.`);
 if (sample) {
-  const solPair = await Dex.getPairs([WSOL_MINT]).catch(() => new Map());
-  const solUsd = Dex.pairFacts(solPair.get(WSOL_MINT))?.priceUsd || 0;
   await probe("GeckoTerminal пулы токена", () => Gecko.getTokenPools(sample.mint), (l) => `${l.length} шт.`);
   await probe("GeckoTerminal сделки пула", async () => {
     const pools = await Gecko.getTokenPools(sample.mint);
@@ -90,8 +90,18 @@ if (sample) {
     const rug = Rug.extractRug(report);
     console.log(`     holders=${rug.holders} top10adj=${rug.top10AdjustedPct}% bundle=${rug.bundlePct}% creator=${rug.creatorPct}% lp=${rug.lpLockedPct}%`);
   }
-  if (sample.bondingCurve) {
-    await probe("Сделки (pump.fun → RPC)", () => getTrades(sample.mint, { curve: sample.bondingCurve, pumpLimit: 50, rpcLimit: 15 }), (t) => `src=${t.src}, trades=${t.trades ? t.trades.length : 0}`);
+  const tr = await probe(
+    "Сделки (pump.fun → Gecko → RPC)",
+    () => getTrades(sample.mint, { curve: sample.bondingCurve, pool: sample.bondingCurve, solUsd, pumpLimit: 50, rpcLimit: 15 }),
+    (t) => `src=${t.src}, trades=${t.trades ? t.trades.length : 0}, diag=${JSON.stringify(t.diag || {})}`
+  );
+  if (tr?.trades?.length) {
+    const w = computeWatchers(tr.trades, {});
+    const wh = computeWhales(tr.trades, {});
+    const org = computeOrganic(tr.trades, {});
+    const first = tr.trades[0];
+    console.log(`     сделки: пример user=${String(first.user).slice(0, 6)}… side=${first.side} sol=${first.sol} tokens=${first.tokens} cena=${new Date(first.at).toISOString()}`);
+    console.log(`     метрики: 👁=${w.watchers} покупателей5м=${w.uniqueBuyers} buys=${w.buys} sells=${w.sells} китов60м=${wh.whales} organic=${org}%`);
   }
 }
 

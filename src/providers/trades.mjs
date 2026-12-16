@@ -153,11 +153,14 @@ export function normalizeGeckoTrade(a, { solUsd = 0, now = Date.now() } = {}) {
  * @returns {Promise<{trades: Array|null, src: string}>}
  */
 export async function getTrades(mint, { curve = null, pool = null, solUsd = 0, pumpLimit = 200, rpcLimit = 30, now = Date.now() } = {}) {
+  /** Диагностика для логов: какой источник сработал / почему нет сделок. */
+  const diag = { pump: 0, solUsd: round(solUsd, 2), pool: pool || null, geckoPool: null, attrs: 0, sigs: 0, parsed: 0 };
   // 1) frontend-API pump.fun — дёшево и быстро
   const raw = await getRawTrades(mint, pumpLimit);
   if (Array.isArray(raw) && raw.length) {
     const trades = raw.map((t) => normalizePumpTrade(t, { now })).filter(Boolean);
-    if (trades.length) return { trades, src: "pump" };
+    diag.pump = trades.length;
+    if (trades.length) return { trades, src: "pump", diag };
   }
   // 2) GeckoTerminal — работает без ключа, нужен адрес пула и цена SOL (для перевода объёма в SOL)
   if (solUsd > 0) {
@@ -166,21 +169,26 @@ export async function getTrades(mint, { curve = null, pool = null, solUsd = 0, p
       const pools = await Gecko.getTokenPools(mint);
       poolAddr = pools[0]?.pool || null;
     }
+    diag.geckoPool = poolAddr;
     if (poolAddr) {
       const attrs = await Gecko.getPoolTrades(poolAddr);
+      diag.attrs = attrs.length;
       const trades = attrs.map((a) => normalizeGeckoTrade(a, { solUsd, now })).filter(Boolean);
-      if (trades.length) return { trades, src: "gecko" };
+      if (trades.length) return { trades, src: "gecko", diag };
     }
   }
   // 3) RPC: подписи bonding curve → getTransaction → разбор инструкций
-  if (!curve) return { trades: null, src: "none" };
-  const sigs = await getSignaturesForAddress(curve, { limit: rpcLimit });
-  if (!sigs.length) return { trades: null, src: "none" };
+  const curveAddr = curve || diag.geckoPool;
+  if (!curveAddr) return { trades: null, src: "none", diag };
+  const sigs = await getSignaturesForAddress(curveAddr, { limit: rpcLimit });
+  diag.sigs = sigs.length;
+  if (!sigs.length) return { trades: null, src: "none", diag };
   const trades = [];
   for (const s of sigs) {
     const tx = await getTransaction(s.signature);
     const t = parsePumpTradeTx(tx);
     if (t) trades.push(t);
   }
-  return trades.length ? { trades, src: "rpc" } : { trades: null, src: "none" };
+  diag.parsed = trades.length;
+  return trades.length ? { trades, src: "rpc", diag } : { trades: null, src: "none", diag };
 }

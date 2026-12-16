@@ -349,7 +349,7 @@ export async function runScan(opts = {}) {
     const verdict = passesFilters(facts, risk, cfg.filters);
     report.deep += 1;
     log(
-      `[deep] $${facts.symbol || mint.slice(0, 6)} risk=${risk.score} trades=${tradesRes.src}:${Array.isArray(trades) ? trades.length : 0} pool=${poolHint ? String(poolHint).slice(0, 6) + "…" : "нет"} ${verdict.ok ? "→ PASS" : "→ " + verdict.fail.join("; ")}`
+      `[deep] $${facts.symbol || mint.slice(0, 6)} risk=${risk.score} trades=${tradesRes.src}:${Array.isArray(trades) ? trades.length : 0} diag=${JSON.stringify(tradesRes.diag || {})} ${verdict.ok ? "→ PASS" : "→ " + verdict.fail.join("; ")}`
     );
     s.t.lastSkip = verdict.ok ? "" : verdict.fail.join("; ");
     if (!verdict.ok) {
