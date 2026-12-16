@@ -279,9 +279,12 @@ export async function runScan(opts = {}) {
       holdersFallback = holders != null;
     }
 
+    // Адрес пула: из состояния (GeckoTerminal new_pools) или из пары DexScreener
+    // (у pump.fun-токенов это bonding curve, у Raydium — адрес AMM; оба подходят для GeckoTerminal и RPC)
+    const poolHint = s.t.pool || s.pair?.pairAddress || null;
     const tradesRes = await d.trades(mint, {
-      curve: coin?.bondingCurve || null,
-      pool: s.t.pool || null,
+      curve: coin?.bondingCurve || poolHint,
+      pool: poolHint,
       solUsd,
       pumpLimit: cfg.trades.pumpLimit,
       rpcLimit: cfg.trades.rpcLimit,
@@ -345,7 +348,9 @@ export async function runScan(opts = {}) {
     const risk = riskScore(facts);
     const verdict = passesFilters(facts, risk, cfg.filters);
     report.deep += 1;
-    log(`[deep] $${facts.symbol || mint.slice(0, 6)} risk=${risk.score} ${verdict.ok ? "→ PASS" : "→ " + verdict.fail.join("; ")}`);
+    log(
+      `[deep] $${facts.symbol || mint.slice(0, 6)} risk=${risk.score} trades=${tradesRes.src}:${Array.isArray(trades) ? trades.length : 0} pool=${poolHint ? String(poolHint).slice(0, 6) + "…" : "нет"} ${verdict.ok ? "→ PASS" : "→ " + verdict.fail.join("; ")}`
+    );
     s.t.lastSkip = verdict.ok ? "" : verdict.fail.join("; ");
     if (!verdict.ok) {
       report.skipped.push({ mint, symbol: facts.symbol, why: verdict.fail });
