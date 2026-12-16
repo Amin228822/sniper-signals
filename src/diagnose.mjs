@@ -96,6 +96,16 @@ await probe("DexScreener token-boosts", () => Dex.getTopBoosts(), (l) => `${l.le
 await probe("GeckoTerminal new_pools", () => Gecko.getNewPools(), (l) => `${l.length} шт.`);
 if (sample) {
   console.log(`     пул: ${sample.bondingCurve} (dex=${sample.dex || "?"})`);
+  // На frontend-api-v3.pump.fun путь /trades/all/{mint} существует (вернул 400 на неверный минт) — проверяем на реальном
+  const PH2 = { accept: "application/json", origin: "https://pump.fun", referer: "https://pump.fun/", "user-agent": "Mozilla/5.0" };
+  await probe(
+    "pump.fun /trades/all/{mint} (реальный минт)",
+    () => fetchJson(`https://frontend-api-v3.pump.fun/trades/all/${sample.mint}?limit=5&offset=0&minimumSize=0`, { headers: PH2, timeoutMs: 8000 }),
+    (j) => {
+      const list = Array.isArray(j) ? j : Array.isArray(j?.trades) ? j.trades : null;
+      return `items=${list ? list.length : "?"}${list?.[0] ? ", поля: " + Object.keys(list[0]).join(",") : ""}`;
+    }
+  );
 }
 
 if (sample) {
