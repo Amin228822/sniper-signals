@@ -12,6 +12,7 @@ import * as Rug from "./providers/rugcheck.mjs";
 import * as Rpc from "./providers/rpc.mjs";
 import { getTrades } from "./providers/trades.mjs";
 import { getMe, getChat } from "./telegram.mjs";
+import { fetchJson } from "./lib/http.mjs";
 import { loadKol, loadDiscover } from "./datafiles.mjs";
 import { computeWatchers, computeWhales, computeOrganic } from "./analysis/metrics.mjs";
 
@@ -28,7 +29,8 @@ async function probe(name, fn, describe = (v) => "") {
     row(true, name, `${Date.now() - t0}ms${describe(v) ? ", " + describe(v) : ""}`);
     return v;
   } catch (e) {
-    row(false, name, `${Date.now() - t0}ms, ${String(e?.message || e).slice(0, 120)}`);
+    const detail = `${String(e?.message || e).slice(0, 160)}${e?.body ? " | " + String(e.body).slice(0, 120) : ""}`;
+    row(false, name, `${Date.now() - t0}ms, ${detail}`);
     return null;
   }
 }
@@ -71,13 +73,26 @@ const solUsd = Dex.pairFacts(solPairs?.get?.(WSOL_MINT))?.priceUsd || 0;
 await probe("DexScreener token-boosts", () => Dex.getTopBoosts(), (l) => `${l.length} шт.`);
 await probe("GeckoTerminal new_pools", () => Gecko.getNewPools(), (l) => `${l.length} шт.`);
 if (sample) {
-  await probe("GeckoTerminal пулы токена", () => Gecko.getTokenPools(sample.mint), (l) => `${l.length} шт.`);
-  await probe("GeckoTerminal сделки пула", async () => {
-    const pools = await Gecko.getTokenPools(sample.mint);
-    const pool = pools[0]?.pool || sample.bondingCurve;
-    const attrs = await Gecko.getPoolTrades(pool);
-    return { attrs, pool };
-  }, (v) => `${v.attrs.length} шт. (pool=${String(v.pool).slice(0, 8)}…), первая: ${v.attrs[0] ? Object.keys(v.attrs[0]).slice(0, 6).join(",") + " kind=" + v.attrs[0].kind : "нет"}, solUsd=${solUsd}`);
+  const GH = { accept: "application/json;version=20230302" };
+  const GAPI = "https://api.geckoterminal.com/api/v2";
+  await probe(
+    "Gecko /tokens/{mint}/pools",
+    () => fetchJson(`${GAPI}/networks/solana/tokens/${sample.mint}/pools?page=1`, { headers: GH }),
+    (j) => `data=${(j?.data || []).length}`
+  );
+  const pool = sample.bondingCurve;
+  if (pool) {
+    await probe(
+      "Gecko /pools/{pool}",
+      () => fetchJson(`${GAPI}/networks/solana/pools/${pool}`, { headers: GH }),
+      (j) => `dex=${j?.data?.relationships?.dex?.data?.id}, name=${j?.data?.attributes?.name}`
+    );
+    await probe(
+      "Gecko /pools/{pool}/trades",
+      () => fetchJson(`${GAPI}/networks/solana/pools/${pool}/trades`, { headers: GH }),
+      (j) => `data=${(j?.data || []).length}${j?.data?.[0]?.attributes ? ", поля: " + Object.keys(j.data[0].attributes).join(",") : ""}`
+    );
+  }
 }
 
 if (sample) {
