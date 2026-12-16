@@ -13,6 +13,7 @@
 import crypto from "node:crypto";
 import { getSignaturesForAddress, getTransaction } from "./rpc.mjs";
 import { getRawTrades, normalizePumpTrade } from "./pumpfun.mjs";
+import * as Gecko from "./geckoterminal.mjs";
 import { num, round } from "../lib/http.mjs";
 
 export const PUMP_PROGRAM = "6EF8rrecthR5Dkzon8Nwu78hRvfCKubJ14M5uBEwF6P";
@@ -125,19 +126,53 @@ export function parsePumpTradeTx(tx) {
 }
 
 /**
- * Получить сделки по токену.
+ * Нормализация сделки из GeckoTerminal (attributes пула).
+ * SOL-объём = volume_in_usd / цена SOL (если цена SOL неизвестна — сделка не годится для китов).
+ * Чистая функция — покрыта тестом test/parsers.test.mjs.
+ */
+export function normalizeGeckoTrade(a, { solUsd = 0, now = Date.now() } = {}) {
+  if (!a || typeof a !== "object") return null;
+  const user = String(a.tx_from_address || "").trim();
+  if (!user) return null;
+  const kind = String(a.kind || "").toLowerCase();
+  const side = kind.includes("sell") ? "sell" : "buy";
+  const volUsd = num(a.volume_in_usd);
+  const sol = solUsd > 0 && volUsd > 0 ? round(volUsd / solUsd, 4) : 0;
+  const tokensRaw = side === "buy" ? num(a.to_token_amount) : num(a.from_token_amount);
+  const at = Date.parse(String(a.block_timestamp || "")) || 0;
+  return { user, side, sol, tokens: round(tokensRaw, 4), at: at || now, sig: a.tx_hash || null, src: "gecko" };
+}
+
+/**
+ * Получить сделки по токену. Три источника по очереди:
+ *   1) frontend-API pump.fun `/trades/all/{mint}`;
+ *   2) GeckoTerminal `/pools/{pool}/trades` (пул берём из кэша или ищем по минту);
+ *   3) Solana RPC по bonding curve (нужен адрес кривой).
  * @param {string} mint
- * @param {{curve?:string|null, pumpLimit?:number, rpcLimit?:number, now?:number}} opts
+ * @param {{curve?:string|null, pool?:string|null, solUsd?:number, pumpLimit?:number, rpcLimit?:number, now?:number}} opts
  * @returns {Promise<{trades: Array|null, src: string}>}
  */
-export async function getTrades(mint, { curve = null, pumpLimit = 200, rpcLimit = 30, now = Date.now() } = {}) {
+export async function getTrades(mint, { curve = null, pool = null, solUsd = 0, pumpLimit = 200, rpcLimit = 30, now = Date.now() } = {}) {
   // 1) frontend-API pump.fun — дёшево и быстро
   const raw = await getRawTrades(mint, pumpLimit);
   if (Array.isArray(raw) && raw.length) {
     const trades = raw.map((t) => normalizePumpTrade(t, { now })).filter(Boolean);
     if (trades.length) return { trades, src: "pump" };
   }
-  // 2) RPC: подписи bonding curve → getTransaction → разбор инструкций
+  // 2) GeckoTerminal — работает без ключа, нужен адрес пула и цена SOL (для перевода объёма в SOL)
+  if (solUsd > 0) {
+    let poolAddr = pool;
+    if (!poolAddr) {
+      const pools = await Gecko.getTokenPools(mint);
+      poolAddr = pools[0]?.pool || null;
+    }
+    if (poolAddr) {
+      const attrs = await Gecko.getPoolTrades(poolAddr);
+      const trades = attrs.map((a) => normalizeGeckoTrade(a, { solUsd, now })).filter(Boolean);
+      if (trades.length) return { trades, src: "gecko" };
+    }
+  }
+  // 3) RPC: подписи bonding curve → getTransaction → разбор инструкций
   if (!curve) return { trades: null, src: "none" };
   const sigs = await getSignaturesForAddress(curve, { limit: rpcLimit });
   if (!sigs.length) return { trades: null, src: "none" };

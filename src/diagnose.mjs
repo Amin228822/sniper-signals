@@ -49,15 +49,36 @@ if (ENV.telegramToken) {
 await probe("Solana RPC getTokenSupply(WSOL)", () => Rpc.getTokenSupply(WSOL_MINT), (v) => (v ? `decimals=${v.decimals}` : "null"));
 
 const coins = await probe("pump.fun список новых монет", () => Pump.listRecentCoins(5), (l) => `${l.length} шт.`);
+if (!coins) {
+  console.log("     проверяю зеркала pump.fun по отдельности:");
+  for (const r of await Pump.probeHosts()) row(r.ok, `  ${r.host}`, r.detail);
+}
 let sample = coins && coins[0];
+if (!sample) {
+  // если pump.fun молчит, берём пример токена из GeckoTerminal (он работает без ключа)
+  const pools = await Gecko.getNewPools();
+  sample = pools[0] ? { mint: pools[0].mint, symbol: pools[0].name, bondingCurve: pools[0].pool || null, replies: null, vSol: 0 } : null;
+  if (sample) console.log(`     пример из GeckoTerminal: ${sample.symbol} ${sample.mint} pool=${sample.bondingCurve}`);
+}
 if (sample) {
   console.log(`     пример: $${sample.symbol} ${sample.mint} reply_count=${sample.replies} vSol=${sample.vSol}`);
-  await probe("pump.fun детали монеты", () => Pump.getCoin(sample.mint), (c) => (c ? `created=${c.createdMs}, mc=$${Math.round(c.mcUsd)}` : "null"));
+  if (coins) await probe("pump.fun детали монеты", () => Pump.getCoin(sample.mint), (c) => (c ? `created=${c.createdMs}, mc=$${Math.round(c.mcUsd)}` : "null"));
 }
 
 await probe("DexScreener getPairs(WSOL)", () => Dex.getPairs([WSOL_MINT]), (m) => `SOL=$${Dex.pairFacts(m.get(WSOL_MINT))?.priceUsd ?? "?"}`);
 await probe("DexScreener token-boosts", () => Dex.getTopBoosts(), (l) => `${l.length} шт.`);
 await probe("GeckoTerminal new_pools", () => Gecko.getNewPools(), (l) => `${l.length} шт.`);
+if (sample) {
+  const solPair = await Dex.getPairs([WSOL_MINT]).catch(() => new Map());
+  const solUsd = Dex.pairFacts(solPair.get(WSOL_MINT))?.priceUsd || 0;
+  await probe("GeckoTerminal пулы токена", () => Gecko.getTokenPools(sample.mint), (l) => `${l.length} шт.`);
+  await probe("GeckoTerminal сделки пула", async () => {
+    const pools = await Gecko.getTokenPools(sample.mint);
+    const pool = pools[0]?.pool || sample.bondingCurve;
+    const attrs = await Gecko.getPoolTrades(pool);
+    return { attrs, pool };
+  }, (v) => `${v.attrs.length} шт. (pool=${String(v.pool).slice(0, 8)}…), первая: ${v.attrs[0] ? Object.keys(v.attrs[0]).slice(0, 6).join(",") + " kind=" + v.attrs[0].kind : "нет"}, solUsd=${solUsd}`);
+}
 
 if (sample) {
   const report = await probe("RugCheck report", () => Rug.getReport(sample.mint), (r) => {

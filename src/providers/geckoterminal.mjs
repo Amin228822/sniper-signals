@@ -42,3 +42,35 @@ export async function getTrendingPools(duration = "5m") {
     return [];
   }
 }
+
+/** Пулы токена (по минту) — нужны, чтобы взять сделки из GeckoTerminal. */
+export async function getTokenPools(mint) {
+  try {
+    const j = await fetchJson(`${BASE}/networks/solana/tokens/${mint}/pools?page=1`, { headers: HEADERS, retries: 1, timeoutMs: 12_000 });
+    return (j?.data || []).map((d) => ({
+      pool: d?.attributes?.address || String(d?.id || "").split("_").pop() || null,
+      dex: d?.relationships?.dex?.data?.id || "",
+      reserveUsd: num(d?.attributes?.reserve_in_usd),
+      createdAt: Date.parse(d?.attributes?.pool_created_at || "") || 0,
+    })).filter((p) => p.pool);
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * Последние сделки пула (бесплатно, без ключа). GeckoTerminal отдаёт до ~300 последних сделок.
+ * Формат: { attributes: { tx_hash, kind: "buy"|"sell", volume_in_usd, from_token_amount,
+ *   to_token_amount, block_timestamp, tx_from_address } }.
+ */
+export async function getPoolTrades(pool, { minVolumeUsd = 0 } = {}) {
+  try {
+    const j = await fetchJson(
+      `${BASE}/networks/solana/pools/${pool}/trades?trade_volume_in_usd_greater_than=${encodeURIComponent(minVolumeUsd)}`,
+      { headers: HEADERS, retries: 1, timeoutMs: 15_000 }
+    );
+    return Array.isArray(j?.data) ? j.data.map((d) => d?.attributes || null).filter(Boolean) : [];
+  } catch {
+    return [];
+  }
+}

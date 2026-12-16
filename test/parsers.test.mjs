@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import crypto from "node:crypto";
 import { extractRug } from "../src/providers/rugcheck.mjs";
 import { normalizePumpTrade } from "../src/providers/pumpfun.mjs";
-import { parsePumpTradeTx, b58decode, PUMP_PROGRAM } from "../src/providers/trades.mjs";
+import { parsePumpTradeTx, b58decode, PUMP_PROGRAM, normalizeGeckoTrade } from "../src/providers/trades.mjs";
 import { computeWatchers, computeWhales, computeOrganic, computeSocialHeat, computeOnChainFlow, syncLevel } from "../src/analysis/metrics.mjs";
 import { marketView, dataQuality, REQUIRED_FIELDS } from "../src/facts.mjs";
 import { passesFilters } from "../src/pipeline.mjs";
@@ -223,4 +223,40 @@ test("dataQuality и passesFilters: без обязательных данных
   const low = passesFilters(weak, riskScore(weak), DEFAULTS.filters);
   assert.equal(low.ok, false);
   assert.ok(low.fail.length >= 3);
+});
+
+test("normalizeGeckoTrade: buy/sell, SOL из volume_in_usd / цена SOL, время", () => {
+  const now = 1_700_000_000_000;
+  const buy = normalizeGeckoTrade(
+    {
+      tx_from_address: "WALLET1",
+      kind: "buy",
+      volume_in_usd: 500,
+      from_token_amount: "0",
+      to_token_amount: "12345.6",
+      block_timestamp: "2023-11-14T22:13:10Z",
+      tx_hash: "0xabc",
+    },
+    { solUsd: 100, now }
+  );
+  assert.equal(buy.user, "WALLET1");
+  assert.equal(buy.side, "buy");
+  assert.equal(buy.sol, 5);
+  assert.equal(buy.tokens, 12345.6);
+  assert.equal(buy.src, "gecko");
+  assert.equal(buy.at, Date.parse("2023-11-14T22:13:10Z"));
+
+  const sell = normalizeGeckoTrade(
+    { tx_from_address: "WALLET2", kind: "sell", volume_in_usd: 250, from_token_amount: "800", to_token_amount: "0", block_timestamp: "2023-11-14T22:13:10Z" },
+    { solUsd: 100, now }
+  );
+  assert.equal(sell.side, "sell");
+  assert.equal(sell.sol, 2.5);
+  assert.equal(sell.tokens, 800);
+
+  // без цены SOL объём в SOL неизвестен → 0 (киты не считаются выдуманно)
+  assert.equal(normalizeGeckoTrade({ tx_from_address: "W", kind: "buy", volume_in_usd: 500 }, { solUsd: 0, now }).sol, 0);
+  // нет кошелька → null
+  assert.equal(normalizeGeckoTrade({ kind: "buy", volume_in_usd: 500 }, { solUsd: 100, now }), null);
+  assert.equal(normalizeGeckoTrade(null), null);
 });

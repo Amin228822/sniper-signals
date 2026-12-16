@@ -6,11 +6,12 @@
 import { fetchJson, num } from "../lib/http.mjs";
 import { UA } from "../lib/http.mjs";
 
-const HOSTS = [
+export const HOSTS = [
   "https://frontend-api-v3.pump.fun",
-  "https://frontend-api.pump.fun",
   "https://frontend-api-v2.pump.fun",
+  "https://frontend-api.pump.fun",
   "https://client-api.pump.fun",
+  "https://advanced-api.pump.fun",
 ];
 let workingHost = null;
 
@@ -24,17 +25,32 @@ const HEADERS = {
 
 export async function pumpJson(pathname, { timeoutMs = 7000 } = {}) {
   const hosts = workingHost ? [workingHost, ...HOSTS.filter((h) => h !== workingHost)] : HOSTS;
-  let lastErr = null;
+  const errors = [];
   for (const host of hosts) {
     try {
       const j = await fetchJson(host + pathname, { headers: HEADERS, timeoutMs, retries: 0 });
       workingHost = host;
       return j;
     } catch (e) {
-      lastErr = e;
+      errors.push(`${host.replace("https://", "")}: ${String(e.message).slice(0, 80)}`);
     }
   }
-  throw lastErr || new Error("pump.fun feed unavailable");
+  throw new Error(`pump.fun недоступен (${errors.join(" | ")})`);
+}
+
+/** Проверка всех зеркал по отдельности (для diagnose). Возвращает список строк OK/FAIL. */
+export async function probeHosts() {
+  const out = [];
+  for (const host of HOSTS) {
+    try {
+      const j = await fetchJson(`${host}/coins?limit=1&sort=created_timestamp&order=DESC&includeNsfw=false`, { headers: HEADERS, timeoutMs: 6000, retries: 0 });
+      const n = Array.isArray(j) ? j.length : Array.isArray(j?.coins) ? j.coins.length : 0;
+      out.push({ host, ok: true, detail: `coins=${n}` });
+    } catch (e) {
+      out.push({ host, ok: false, detail: String(e.message).slice(0, 120) });
+    }
+  }
+  return out;
 }
 
 /** Секунды/миллисекунды → миллисекунды (pump.fun отдаёт секунды). */

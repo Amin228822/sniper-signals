@@ -64,6 +64,12 @@ export async function fetchText(url, opts = {}) {
         return text;
       }
     } catch (e) {
+      // Сетевые ошибки undici приходят как «fetch failed» без подробностей —
+      // добавляем причину (ENOTFOUND, ECONNRESET, таймаут и т.п.) в сообщение.
+      if (e && !e.status) {
+        const cause = e.cause?.code || e.cause?.message || (String(e.message).includes("timeout") ? "timeout" : "");
+        if (cause && !String(e.message).includes(cause)) e.message = `${e.message} [${cause}]`;
+      }
       lastErr = e;
       if (e && e.status >= 400 && e.status < 500 && e.status !== 429) break;
     }

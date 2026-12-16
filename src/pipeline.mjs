@@ -66,6 +66,7 @@ function buildSources({ pair, coin, rug, tradesSrc, holdersFallback }) {
   if (pair) out.push("DexScreener");
   if (coin) out.push("pump.fun");
   if (rug) out.push("RugCheck");
+  if (tradesSrc === "gecko") out.push("GeckoTerminal");
   if (tradesSrc === "rpc" || holdersFallback) out.push("on-chain");
   return out;
 }
@@ -90,7 +91,7 @@ async function collectCandidates({ state, now, log, report, d }) {
 
   try {
     const pools = await d.gecko.getNewPools();
-    for (const p of pools) add(p.mint, { createdAt: p.createdAt });
+    for (const p of pools) add(p.mint, { createdAt: p.createdAt, pool: p.pool || null });
     report.feeds.gecko = pools.length;
   } catch (e) {
     report.feeds.gecko = `fail: ${String(e.message).slice(0, 60)}`;
@@ -191,14 +192,16 @@ export async function runScan(opts = {}) {
         symbol: c.symbol || "",
         name: c.name || "",
         createdAt: c.createdAt || 0,
+        pool: c.pool || null,
         firstSeenAt: now,
         evalBucket: -1,
         lastEvalAt: 0,
         evalCount: 0,
         lastSkip: "",
       };
-    } else if (c.createdAt && !prev.createdAt) {
-      prev.createdAt = c.createdAt;
+    } else {
+      if (c.createdAt && !prev.createdAt) prev.createdAt = c.createdAt;
+      if (c.pool && !prev.pool) prev.pool = c.pool;
     }
   }
 
@@ -269,6 +272,8 @@ export async function runScan(opts = {}) {
 
     const tradesRes = await d.trades(mint, {
       curve: coin?.bondingCurve || null,
+      pool: s.t.pool || null,
+      solUsd,
       pumpLimit: cfg.trades.pumpLimit,
       rpcLimit: cfg.trades.rpcLimit,
       now,
