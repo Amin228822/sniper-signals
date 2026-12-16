@@ -130,6 +130,36 @@ if (sample) {
     const first = tr.trades[0];
     console.log(`     сделки: пример user=${String(first.user).slice(0, 6)}… side=${first.side} sol=${first.sol} tokens=${first.tokens} cena=${new Date(first.at).toISOString()}`);
     console.log(`     метрики: 👁=${w.watchers} покупателей5м=${w.uniqueBuyers} buys=${w.buys} sells=${w.sells} китов60м=${wh.whales} organic=${org}%`);
+    // распределение для настройки «органического объёма»
+    const byUser = new Map();
+    for (const t of tr.trades) {
+      const a = byUser.get(t.user) || [];
+      a.push(t);
+      byUser.set(t.user, a);
+    }
+    const totalSol = tr.trades.reduce((s, t) => s + (Number(t.sol) || 0), 0);
+    const share = (minTrades) => {
+      let bad = 0;
+      for (const a of byUser.values()) if (a.length > minTrades) for (const t of a) bad += Number(t.sol) || 0;
+      return totalSol > 0 ? (((totalSol - bad) / totalSol) * 100).toFixed(1) + "%" : "n/a";
+    };
+    const rt = (sec) => {
+      let bad = 0;
+      for (const a of byUser.values()) {
+        const s = a.slice().sort((x, y) => x.at - y.at);
+        for (let i = 1; i < s.length; i++) {
+          if (s[i].side !== s[i - 1].side && s[i].at - s[i - 1].at <= sec * 1000) {
+            for (const t of a) bad += Number(t.sol) || 0;
+            break;
+          }
+        }
+      }
+      return totalSol > 0 ? (((totalSol - bad) / totalSol) * 100).toFixed(1) + "%" : "n/a";
+    };
+    const counts = [...byUser.values()].map((a) => a.length).sort((a, b) => b - a);
+    console.log(
+      `     organic-распределение: кошельков=${byUser.size}, всего SOL=${totalSol.toFixed(1)}, топ-счётчики=${counts.slice(0, 8).join(",")}; органика без >4 сделок=${share(4)}, без >8=${share(8)}, без >15=${share(15)}, без >25=${share(25)}; без round-trip 120с=${rt(120)}, 30с=${rt(30)}, 10с=${rt(10)}`
+    );
   }
 }
 
