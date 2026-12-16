@@ -56,10 +56,10 @@ if (!coins) {
 }
 let sample = coins && coins[0];
 if (!sample) {
-  // если pump.fun молчит, берём пример токена из GeckoTerminal (он работает без ключа)
-  const pools = await Gecko.getNewPools();
-  sample = pools[0] ? { mint: pools[0].mint, symbol: pools[0].name, bondingCurve: pools[0].pool || null, replies: null, vSol: 0 } : null;
-  if (sample) console.log(`     пример из GeckoTerminal: ${sample.symbol} ${sample.mint} pool=${sample.bondingCurve}`);
+  // если pump.fun молчит, берём пример токена из GeckoTerminal (только pump.fun-экосистема)
+  const pools = (await Gecko.getNewPools()).filter((p) => !p.dex || Dex.isPumpDex(p.dex));
+  sample = pools[0] ? { mint: pools[0].mint, symbol: pools[0].name, bondingCurve: pools[0].pool || null, dex: pools[0].dex, replies: null, vSol: 0 } : null;
+  if (sample) console.log(`     пример из GeckoTerminal: ${sample.symbol} ${sample.mint} pool=${sample.bondingCurve} dex=${sample.dex}`);
 }
 if (sample) {
   console.log(`     пример: $${sample.symbol} ${sample.mint} reply_count=${sample.replies} vSol=${sample.vSol}`);

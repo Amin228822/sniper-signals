@@ -89,17 +89,21 @@ async function collectCandidates({ state, now, log, report, d }) {
     log("[feed] pump.fun:", e.message);
   }
 
+  // Только pump.fun-экосистема: bonding curve (pumpfun) и PumpSwap (pumpswap)
+  const pumpOnly = (p) => !p.dex || Dex.isPumpDex(p.dex);
+
   try {
     const pools = await d.gecko.getNewPools();
-    for (const p of pools) add(p.mint, { createdAt: p.createdAt, pool: p.pool || null });
-    report.feeds.gecko = pools.length;
+    const pumpPools = pools.filter(pumpOnly);
+    for (const p of pumpPools) add(p.mint, { createdAt: p.createdAt, pool: p.pool || null });
+    report.feeds.gecko = `${pumpPools.length}/${pools.length}`;
   } catch (e) {
     report.feeds.gecko = `fail: ${String(e.message).slice(0, 60)}`;
   }
 
   // Трендовые пулы — добираем активные токены, если свежие не прошли фильтры
   try {
-    const hot = (await d.gecko.getTrendingPools?.("5m")) || [];
+    const hot = ((await d.gecko.getTrendingPools?.("5m")) || []).filter(pumpOnly);
     for (const p of hot) add(p.mint, { createdAt: p.createdAt, pool: p.pool || null });
     report.feeds.trending = hot.length;
   } catch (e) {
@@ -236,6 +240,7 @@ export async function runScan(opts = {}) {
     const pair = d.dex.pairFacts(pairs.get(t.mint));
     const m = marketView({ pair, pumpCoin: null, solUsd, firstSeenAt: t.firstSeenAt, now });
     const skip = [];
+    if (pair?.dexId && !Dex.isPumpDex(pair.dexId)) skip.push(`не pump.fun (${pair.dexId})`);
     if (m.ageMin == null || m.ageMin < cfg.filters.minAgeMin || m.ageMin > cfg.filters.maxAgeHours * 60) skip.push("возраст");
     if (!(m.mcUsd >= cfg.filters.minMcUsd) || m.mcUsd > cfg.filters.maxMcUsd) skip.push("MC");
     if (!(m.liqUsd >= cfg.filters.minLiqUsd)) skip.push("Liq");

@@ -9,6 +9,10 @@ import { chunk, fetchJson, num } from "../lib/http.mjs";
 
 const BASE = "https://api.dexscreener.com";
 
+/** DEX-идентификаторы pump.fun: bonding curve (до выпуска) и PumpSwap (после). */
+export const PUMP_DEX_IDS = new Set(["pumpfun", "pumpswap"]);
+export const isPumpDex = (dexId) => PUMP_DEX_IDS.has(String(dexId || "").toLowerCase());
+
 function asArray(j) {
   if (Array.isArray(j)) return j;
   if (j && Array.isArray(j.pairs)) return j.pairs;
