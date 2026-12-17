@@ -10,6 +10,35 @@ Social-Onchain Sync, объяснимый AI Risk Score с причинами и
 
 ---
 
+## 0. Что уже развёрнуто и работает (без твоего участия)
+
+| Что | Значение |
+|---|---|
+| Репозиторий | https://github.com/Amin228822/sniper-signals (публичный, Actions бесплатно) |
+| Бот | @chain_radarr_bot (админ канала с правом публикации) |
+| Канал | https://t.me/Onchain_radar_alerts (задано как `@Onchain_radar_alerts`) |
+| Секреты репозитория | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (Settings → Secrets → Actions) |
+| Расписание | GitHub `cron: "*/10 * * * *"`, но cron GitHub срабатывает нестабильно (раз в 4–6 ч) |
+| Как решено | каждый запуск по расписанию работает как **loop**: `src/run.mjs` крутит циклы каждые 10 минут ~5ч45м и коммитит `state/` после каждого цикла. Одного срабатывания cron достаточно для непрерывной работы |
+| Локальный «будильник» | Планировщик задач Windows `sniper-signals-dispatch` каждые 10 минут запускает `tools/dispatch.mjs` → просит GitHub запустить workflow в режиме `loop` (нужен токен GitHub из хранилища Windows — берётся сам через `git credential fill`). Удалить: `schtasks /Delete /TN "sniper-signals-dispatch" /F` |
+| Статистика | `state/state.json` в репозитории: `tracked`, `published`, `day.count`, `hour.count` |
+
+Быстрая ручная проверка из этого ПК (когда он включён):
+```powershell
+cd C:\Users\amin\.cline\data\workspaces\chat\sniper-signals
+node tools/dispatch.mjs diagnose   # проверка источников (лог в GitHub → Actions)
+node tools/dispatch.mjs dry        # один цикл без отправки
+node tools/dispatch.mjs scan       # один боевой цикл
+node tools/dispatch.mjs loop       # ~5ч45м непрерывно
+```
+Логи: https://github.com/Amin228822/sniper-signals/actions
+
+Что реально доступно из GitHub Actions (проверено `diagnose`):
+- ✅ Telegram (getMe/getChat), DexScreener, RugCheck, GeckoTerminal (иногда 429 — лимит 30 запр/мин на общий IP), Solana RPC (публичный).
+- ❌ frontend-API pump.fun (`/coins` → 404/403/530). Поэтому: кандидаты — GeckoTerminal (new/trending пулы только `pumpfun`/`pumpswap`) + DexScreener boosts/profiles; сделки — GeckoTerminal `/pools/{pool}/trades`, фолбэк — разбор инструкций pump.fun из RPC; `комментарии pump.fun` в Social Heat недоступны (Social Heat считается по boosts + соцсетям).
+
+---
+
 ## 1. Как выглядит сообщение
 
 ```
@@ -125,13 +154,19 @@ GitHub → репозиторий → **Settings → Secrets and variables → A
    а детали токена — из DexScreener/RugCheck.
 
 ### Шаг 6. Расписание и лимиты
-Workflow уже содержит `cron: "*/10 * * * *"` — каждые 10 минут (GitHub может задержать
-запуск на 1–10 минут — это нормально). Состояние (`state/state.json`) workflow сам коммитит
-в репозиторий после каждого запуска: бот помнит, что уже видел и публиковал.
+Workflow содержит `cron: "*/10 * * * *"` и режим `loop`: каждый запуск **по расписанию**
+выполняет `MAX_RUNTIME_MIN=345 LOOP_COMMIT_STATE=1 node src/run.mjs` — то есть ~5ч45м
+циклов по 10 минут (`SCAN_INTERVAL_MIN`), после каждого цикла `state/state.json`
+коммитится в репозиторий. Пока один loop-запуск работает, остальные триггеры ждут
+в очереди (`concurrency: group: sniper-signals`) и подхватывают эстафету после него.
 
-- **Публичный** репозиторий — бесплатно без лимита минут (рекомендуется, cron каждые 10 мин).
-- **Приватный** — 2000 минут/мес: 1 запуск ≈ 1 минута, поэтому ставь `*/30 * * * *`
-  (48 запусков/сутки ≈ 1450 мин/мес).
+Зачем так: бесплатный cron GitHub для публичных репозиториев срабатывает нестабильно
+(наблюдались интервалы 4–6 часов). Loop-режим превращает одно срабатывание в почти
+непрерывную работу. Дополнительно можно «будить» workflow с любого ПК скриптом
+`tools/dispatch.mjs` (см. §0) или вручную: Actions → Signal scan → Run workflow → `mode=loop`.
+
+- **Публичный** репозиторий — Actions бесплатно без лимита минут (рекомендуется).
+- **Приватный** — 2000 минут/мес, loop-режим не подойдёт: используй `mode=scan` по `*/30 * * * *`.
 
 ### Шаг 7. Настроить пороги (`data/settings.json`)
 | Поле | Смысл | По умолчанию |
@@ -148,7 +183,8 @@ Workflow уже содержит `cron: "*/10 * * * *"` — каждые 10 ми
 | `whales.tradeSol` / `positionSol` | порог «кита» | 1 SOL / 3 SOL |
 | `quota.maxPerHour` / `maxPerDay` / `minGapMinutes` | ~50 сигналов/сутки | 5 / 55 / 3 |
 | `eval.bucketsMin` | в каком возрасте перепроверять токен | 20, 60, 120, 240, 420 мин |
-| `eval.maxDeepPerRun` | сколько токенов глубоко проверять за запуск | 4 |
+| `eval.maxDeepPerRun` | сколько токенов глубоко проверять за запуск | 8 |
+| `eval.maxDuePerRun` | сколько токенов проверять лёгким фильтром за запуск | 60 |
 
 Меняешь файл прямо в GitHub (карандаш → Commit) — следующий запуск уже с новыми порогами.
 Больше сигналов: ниже `minMcUsd`, `minHolders`, `minVolumeM5Usd`, `maxRiskScore`, выше
@@ -190,10 +226,10 @@ sniper-signals/
     providers/
       pumpfun.mjs           frontend-API pump.fun (зеркала + браузерные заголовки)
       dexscreener.mjs       батч пар (30 минтов/запрос), boosts, profiles
-      geckoterminal.mjs     новые/трендовые пулы
+      geckoterminal.mjs     новые/трендовые пулы + пулы токена + сделки пула
       rugcheck.mjs          отчёт RugCheck → плоские метрики (extractRug)
       rpc.mjs               Solana JSON-RPC (Helius/public)
-      trades.mjs            сделки: pump.fun /trades/all → RPC-разбор buy/sell
+      trades.mjs            сделки: pump.fun /trades/all → GeckoTerminal → RPC-разбор buy/sell
       axiom.mjs             Discover из Axiom (опционально: вручную/сессия)
     analysis/
       metrics.mjs           👁 наблюдатели, киты/KOL, organic, Social Heat, Flow, Sync
@@ -204,16 +240,18 @@ sniper-signals/
     state.mjs               state/state.json (трекинг, публикации, квоты)
     telegram.mjs            Bot API (sendMessage и т.д.)
     pipeline.mjs            один цикл: фиды → фильтр → проверка → публикация
-    scan.mjs                точка входа для cron (GitHub Actions)
-    run.mjs                 точка входа для 24/7-хоста (+ /health)
+    scan.mjs                точка входа: один цикл (scan/dry)
+    run.mjs                 точка входа: 24/7 или loop (MAX_RUNTIME_MIN, коммит state)
     diagnose.mjs            проверка всех источников
+  tools/
+    dispatch.mjs            «будильник»: просит GitHub запустить workflow (scan/dry/diagnose/loop)
   data/
     settings.json           пороги фильтров, киты, квоты, окна оценки
     kol.json                список KOL-кошельков (ручной)
     discover.json           токены Discover Axiom (ручной)
   state/                    состояние бота (коммитится workflow)
-  test/                     21 юнит-тест (risk / format / парсеры)
-  .github/workflows/scan.yml  cron каждые 10 минут + ручной запуск
+  test/                     27 юнит-тестов (risk / format / парсеры / pipeline)
+  .github/workflows/scan.yml  cron + ручной запуск; по расписанию — loop-режим
 ```
 
 Цикл:
@@ -241,12 +279,20 @@ sniper-signals/
   с платным X API, это уже не «0 рублей».
 - **Axiom Discover.** Публичного бесплатного API нет — `data/discover.json` вручную (или сессия, §8).
 - **👁 наблюдают** — уникальные торгующие кошельки за 5 минут, а не просмотры страницы Axiom.
-- **pump.fun frontend API неофициальный** — иногда 403/Cloudflare. Код пробует 4 зеркала; если все
-  закрыты, часть метрик приходит из DexScreener/RugCheck/RPC.
-- **Сделки (киты).** Источник 1 — `/trades/all/{mint}` (если доступен); источник 2 — RPC: подписи
-  bonding curve + разбор инструкций `buy`/`sell` (`trades.rpcLimit`, по умолчанию 30 транзакций на токен).
-  На мигрировавших токенах (Raydium/PumpSwap) RPC-путь по bonding curve сделок не даёт — тогда киты
-  берутся только из `/trades/all`, иначе сигнал не публикуется.
+- **pump.fun frontend API неофициальный** и с серверных IP часто закрыт (из GitHub Actions: `/coins` →
+  404/403/530). Код пробует 5 зеркал; если все закрыты, кандидаты приходят из GeckoTerminal
+  (`new_pools`/`trending_pools`, только пулы `pumpfun`/`pumpswap`) и DexScreener (boosts/profiles),
+  а метрики — из DexScreener/RugCheck/GeckoTerminal/RPC. `reply_count` (комментарии pump.fun) тогда
+  недоступен → Social Heat считается по boosts и соцсетям.
+- **Сделки (киты, 👁, organic).** Цепочка источников: 1) pump.fun `/trades/all/{mint}`; 2) GeckoTerminal
+  `/networks/solana/pools/{pool}/trades` (до 300 последних сделок, SOL = volume_in_usd / цена SOL;
+  лимит Gecko — 30 запросов/мин на IP, бывает 429 → тогда сделки будут при следующей проверке токена);
+  3) Solana RPC: подписи bonding curve + разбор инструкций pump.fun `buy`/`sell`
+  (`trades.rpcLimit`, по умолчанию 30 транзакций). Если ни один источник не дал сделок — киты `n/a`
+  и сигнал не публикуется (честно).
+- **Organic volume** = объём без создателя, insider-кошельков RugCheck и «моющих» кошельков
+  (> 8 сделок за окно или быстрый round-trip buy→sell ≤ 120 с). У свежих «хайповых» токенов
+  органика часто 5–25% из-за ботов — это нормальный результат измерения, а не ошибка.
 - **Лимиты бесплатных API.** DexScreener — без ключа (пауза 180 мс между запросами), RugCheck —
   350 мс и кэш 10 минут, GeckoTerminal — 500 мс, Helius free — 1M кредитов/мес (на ~50 сигналов/сутки
   хватает с запасом).
