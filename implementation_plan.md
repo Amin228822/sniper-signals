@@ -128,4 +128,34 @@ pump.fun (зеркала), GeckoTerminal, Solana JSON-RPC (Helius free или п
 | Раздувание state | `pruneState`: трекинг 12 ч, публикации 7 дней |
 | Локальная сеть блокирует API | всё исполняется в Actions; локально — правка кода и тесты |
 
+## [Обновление после боевого запуска (17.12.2026)]
+
+Развёрнуто без участия пользователя: репозиторий `Amin228822/sniper-signals` (публичный),
+секреты `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID=@Onchain_radar_alerts` (бот @chain_radarr_bot — админ канала),
+работу ведут GitHub Actions (локальная сеть в Китае режет api.telegram.org, pump.fun, solana RPC).
+
+Что выяснилось на живых данных и что изменено в коде:
+
+- **frontend-API pump.fun из Actions недоступен** (`/coins` → 404/403/530, `/trades/all/{mint}` → 400).
+  → Кандидаты: GeckoTerminal `new_pools` (2 стр.) + `trending_pools` (только dex `pumpfun`/`pumpswap`) + DexScreener boosts/profiles.
+- **Сделки**: добавлен 2-й источник — GeckoTerminal `/networks/solana/pools/{pool}/trades` (`normalizeGeckoTrade`,
+  SOL = volume_in_usd / цена SOL). Цепочка: pump.fun `/trades/all` → GeckoTerminal → RPC-разбор `buy`/`sell` по bonding curve.
+  Адрес пула берётся из `state.tracked[mint].pool` (Gecko `new_pools`) или `pairAddress` DexScreener.
+- **GeckoTerminal 429** (лимит 30 запр/мин на IP, у Actions IP общий): `http.mjs` ждёт `Retry-After`/бэкофф на 429;
+  число запросов к Gecko сокращено (2 стр. new_pools, 1 стр. trending).
+- **Light-фильтр (`passesFilters`/`pickDue`)**: порядок `due` — сначала неоценивавшиеся, затем самые свежие;
+  лимиты `maxDuePerRun 60`, `maxDeepPerRun 10`. Пороги в `data/settings.json` ослаблены под ~50 сигналов/сутки
+  (MC ≥ $20k, Liq ≥ $4k, Liq/MC ≥ 4%, холдеры ≥ 70, топ-10 ≤ 45%, органици ≥ 25%, risk ≤ 70, корзины с 15 мин, квоты 6/ч, 60/сут).
+- **Логи диагностики**: в `[scan]` добавлены `light={...}` и `deepFail={...}` (частота причин отсева),
+  в `[deep]` — `trades=src:N diag={...}` (источник и объём сделок), до 300 сделок из Gecko.
+- **Cron GitHub нестабилен** (~раз в 4–6 ч) → **loop-режим**: запуск по расписанию выполняет
+  `MAX_RUNTIME_MIN=345 LOOP_COMMIT_STATE=1 node src/run.mjs` (цикл каждые 10 мин, ~5ч45м, коммит `state/` после каждого
+  цикла с `pull --rebase` при конфликте пуша). `tools/dispatch.mjs` + задача Windows `sniper-signals-dispatch`
+  (каждые 10 мин, `loop`) — «будильник» из локальной сети.
+- **Инфраструктурный инцидент**: вспомогательный скрипт синхронизации загрузил устаревший локальный `state/state.json`
+  (57 tracked, 0 published) поверх актуального (120 tracked, 5 published). Исправлено: синхронизация больше не трогает
+  `state/`, состояние восстановлено из коммита `e9f917a` (5 публикаций: SONNY, Calla, FARTDRAFT, Achi, BROKBTC).
+- Тесты: 26 → **27** (добавлен `normalizeGeckoTrade`), все проходят.
+
+
 
