@@ -171,18 +171,18 @@ Workflow содержит `cron: "*/10 * * * *"` и режим `loop`: кажд�
 ### Шаг 7. Настроить пороги (`data/settings.json`)
 | Поле | Смысл | По умолчанию |
 |---|---|---|
-| `filters.minAgeMin` / `maxAgeHours` | возраст токена, когда оцениваем | 20 мин / 10 ч |
-| `filters.minMcUsd` / `maxMcUsd` | коридор капитализации | $40k / $5M |
-| `filters.minLiqUsd`, `minLiqMcPct` | ликвидность и Liq/MC | $6k, 6% |
-| `filters.minHolders` | минимум холдеров | 120 |
-| `filters.maxTop10AdjustedPct` | максимум топ-10 (adjusted) | 35% |
-| `filters.maxBundlePct` | максимум bundle/insider | 12% |
-| `filters.minOrganicPct` | минимум органического объёма | 45% |
-| `filters.minVolumeM5Usd` | минимум объёма за 5 минут | $300 |
-| `filters.maxRiskScore` | максимальный AI Risk Score для публикации | 62 |
+| `filters.minAgeMin` / `maxAgeHours` | возраст токена, когда оцениваем | 15 мин / 10 ч |
+| `filters.minMcUsd` / `maxMcUsd` | коридор капитализации | $20k / $3M |
+| `filters.minLiqUsd`, `minLiqMcPct` | ликвидность и Liq/MC | $4k, 4% |
+| `filters.minHolders` | минимум холдеров | 70 |
+| `filters.maxTop10AdjustedPct` | максимум топ-10 (adjusted) | 45% |
+| `filters.maxBundlePct` | максимум bundle/insider | 15% |
+| `filters.minOrganicPct` | минимум органического объёма | 25% |
+| `filters.minVolumeM5Usd` | минимум объёма за 5 минут | $150 |
+| `filters.maxRiskScore` | максимальный AI Risk Score для публикации | 70 |
 | `whales.tradeSol` / `positionSol` | порог «кита» | 1 SOL / 3 SOL |
-| `quota.maxPerHour` / `maxPerDay` / `minGapMinutes` | ~50 сигналов/сутки | 5 / 55 / 3 |
-| `eval.bucketsMin` | в каком возрасте перепроверять токен | 20, 60, 120, 240, 420 мин |
+| `quota.maxPerHour` / `maxPerDay` / `minGapMinutes` | ~50 сигналов/сутки | 6 / 60 / 2 |
+| `eval.bucketsMin` | в каком возрасте перепроверять токен | 15, 45, 90, 180, 360, 480 мин |
 | `eval.maxDeepPerRun` | сколько токенов глубоко проверять за запуск | 8 |
 | `eval.maxDuePerRun` | сколько токенов проверять лёгким фильтром за запуск | 60 |
 
