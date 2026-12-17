@@ -1,17 +1,17 @@
 {
   "filters": {
-    "minAgeMin": 20,
+    "minAgeMin": 15,
     "maxAgeHours": 10,
-    "minMcUsd": 40000,
-    "maxMcUsd": 5000000,
-    "minLiqUsd": 6000,
-    "minLiqMcPct": 6,
-    "minHolders": 120,
-    "maxTop10AdjustedPct": 35,
-    "maxBundlePct": 12,
-    "minOrganicPct": 45,
-    "minVolumeM5Usd": 300,
-    "maxRiskScore": 62
+    "minMcUsd": 20000,
+    "maxMcUsd": 3000000,
+    "minLiqUsd": 4000,
+    "minLiqMcPct": 4,
+    "minHolders": 70,
+    "maxTop10AdjustedPct": 45,
+    "maxBundlePct": 15,
+    "minOrganicPct": 25,
+    "minVolumeM5Usd": 150,
+    "maxRiskScore": 70
   },
   "whales": {
     "tradeSol": 1.0,
@@ -22,18 +22,18 @@
     "windowMin": 5
   },
   "quota": {
-    "maxPerHour": 5,
-    "maxPerDay": 55,
-    "minGapMinutes": 3
+    "maxPerHour": 6,
+    "maxPerDay": 60,
+    "minGapMinutes": 2
   },
   "eval": {
-    "bucketsMin": [20, 60, 120, 240, 420],
-    "maxDeepPerRun": 8,
+    "bucketsMin": [15, 45, 90, 180, 360, 480],
+    "maxDeepPerRun": 10,
     "maxDuePerRun": 60,
     "trackHours": 12
   },
   "trades": {
     "pumpLimit": 200,
-    "rpcLimit": 30
+    "rpcLimit": 20
   }
 }
