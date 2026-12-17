@@ -28,8 +28,8 @@
   },
   "eval": {
     "bucketsMin": [20, 60, 120, 240, 420],
-    "maxDeepPerRun": 4,
-    "maxDuePerRun": 30,
+    "maxDeepPerRun": 8,
+    "maxDuePerRun": 60,
     "trackHours": 12
   },
   "trades": {

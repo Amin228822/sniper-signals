@@ -156,7 +156,8 @@ function pickDue(state, cfg, now) {
     if (Number(t.evalBucket ?? -1) >= bi) continue;
     due.push({ t, bi, ageMin });
   }
-  due.sort((a, b) => b.ageMin - a.ageMin);
+  // сначала те, кого ещё ни разу не проверяли, среди них — самые свежие
+  due.sort((a, b) => (a.t.evalCount || 0) - (b.t.evalCount || 0) || a.ageMin - b.ageMin);
   return due;
 }
 
@@ -232,6 +233,7 @@ export async function runScan(opts = {}) {
   const pairs = dueSel.length ? await d.dex.getPairs(dueSel.map((it) => it.t.mint)) : new Map();
 
   const survivors = [];
+  const lightSkipStats = {};
   for (const item of dueSel) {
     const { t, bi } = item;
     t.evalBucket = bi;
@@ -248,6 +250,7 @@ export async function runScan(opts = {}) {
     if (!(num(m.vol?.m5) >= cfg.filters.minVolumeM5Usd)) skip.push("vol5m");
     if (skip.length) {
       t.lastSkip = `light: ${skip.join(", ")}`;
+      for (const k of skip) lightSkipStats[k] = (lightSkipStats[k] || 0) + 1;
       continue;
     }
     survivors.push({ t, pair, m, dexId: String(pair?.dexId || "").toLowerCase() });
@@ -257,6 +260,7 @@ export async function runScan(opts = {}) {
   survivors.sort((a, b) => (a.dexId === "pumpfun" ? 0 : 1) - (b.dexId === "pumpfun" ? 0 : 1) || num(b.m.vol?.m5) - num(a.m.vol?.m5));
 
   // 3. Глубокая проверка + публикация
+  const deepFailStats = {};
   for (const s of survivors.slice(0, cfg.eval.maxDeepPerRun)) {
     const mint = s.t.mint;
     if (!dryRun) {
@@ -359,6 +363,10 @@ export async function runScan(opts = {}) {
     );
     s.t.lastSkip = verdict.ok ? "" : verdict.fail.join("; ");
     if (!verdict.ok) {
+      for (const f of verdict.fail) {
+        const key = String(f).replace(/[\d.,%<>$]+/g, "#").slice(0, 34);
+        deepFailStats[key] = (deepFailStats[key] || 0) + 1;
+      }
       report.skipped.push({ mint, symbol: facts.symbol, why: verdict.fail });
       continue;
     }
@@ -386,7 +394,9 @@ export async function runScan(opts = {}) {
 
   State.pruneState(state, { trackHours: cfg.eval.trackHours, now });
   State.saveState(state, statePath);
-  log(`[scan] candidates=${cands.size} due=${report.due} survivors=${report.survivors} deep=${report.deep} published=${report.published.length}`);
+  log(
+    `[scan] candidates=${cands.size} due=${report.due} survivors=${report.survivors} deep=${report.deep} published=${report.published.length} light=${JSON.stringify(lightSkipStats)} deepFail=${JSON.stringify(deepFailStats)}`
+  );
   return report;
 }
 
