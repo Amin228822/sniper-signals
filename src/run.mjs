@@ -29,11 +29,23 @@ function commitState() {
   try {
     git("add", "state/");
     git("-c", "user.name=signal-bot", "-c", "user.email=signal-bot@users.noreply.github.com", "commit", "-m", "chore(state): update [skip ci]");
-    git("push", "--quiet");
-    return true;
   } catch {
-    return false; // нечего коммитить или пуш не прошёл — не страшно
+    return false; // нечего коммитить
   }
+  for (let i = 0; i < 3; i++) {
+    try {
+      git("push", "--quiet");
+      return true;
+    } catch {
+      // кто-то (например, ручной запуск) успел закоммитить в main — подтягиваем и пробуем ещё
+      try {
+        git("pull", "--rebase", "--autostash", "--quiet");
+      } catch {
+        try { git("rebase", "--abort"); } catch { /* ignore */ }
+      }
+    }
+  }
+  return false;
 }
 
 async function cycle() {
