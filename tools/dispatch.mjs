@@ -20,7 +20,7 @@ import { fileURLToPath } from "node:url";
 
 const OWNER = "Amin228822";
 const REPO = "sniper-signals";
-const mode = ["scan", "dry", "diagnose"].includes(process.argv[2]) ? process.argv[2] : "scan";
+const mode = ["scan", "dry", "diagnose", "loop"].includes(process.argv[2]) ? process.argv[2] : "loop";
 
 function token() {
   if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN.trim();

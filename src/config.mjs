@@ -84,6 +84,10 @@ export const ENV = {
   statePath: String(env.STATE_PATH || "").trim() || path.join(ROOT, "state", "state.json"),
   scanIntervalMin: Math.max(1, Number(env.SCAN_INTERVAL_MIN || 10)),
   port: Math.max(1, Number(env.PORT || 8790)),
+  /** Режим loop (GitHub Actions): сколько минут работать, затем выйти. 0 = бесконечно (24/7 на хосте). */
+  maxRuntimeMin: Math.max(0, Number(env.MAX_RUNTIME_MIN || 0)),
+  /** В loop-режиме коммитить state/ после каждого цикла (чтобы прогресс не терялся). */
+  loopCommitState: /^(1|true|yes)$/i.test(String(env.LOOP_COMMIT_STATE || "")),
 };
 
 export const LINKS = {

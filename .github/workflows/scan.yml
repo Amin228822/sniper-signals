@@ -2,18 +2,22 @@ name: Signal scan
 
 on:
   schedule:
-    # Каждые 10 минут (UTC). GitHub может задержать запуск на 1–10 мин при нагрузке.
+    # Каждые 10 минут (UTC). GitHub может задержать запуск; поэтому каждый запуск
+    # по расписанию работает как loop (~5ч45м циклами по 10 мин) — даже один
+    # сработавший cron даёт непрерывную работу. Пока loop активен, новые запуски
+    # ждут в очереди (concurrency) и подхватывают эстафету после его окончания.
     - cron: "*/10 * * * *"
   workflow_dispatch:
     inputs:
       mode:
-        description: "scan (боевой) | dry (только в лог) | diagnose (проверка источников)"
+        description: "scan (один цикл) | dry (в лог) | diagnose (источники) | loop (~5ч45м)"
         default: "scan"
         type: choice
         options:
           - scan
           - dry
           - diagnose
+          - loop
 
 permissions:
   contents: write
@@ -25,7 +29,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 357
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -43,9 +47,15 @@ jobs:
           HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          case "${{ github.event.inputs.mode || 'scan' }}" in
+          MODE="${{ github.event.inputs.mode }}"
+          if [ -z "$MODE" ]; then
+            if [ "${{ github.event_name }}" = "schedule" ]; then MODE=loop; else MODE=scan; fi
+          fi
+          echo "mode=$MODE"
+          case "$MODE" in
             diagnose) node src/diagnose.mjs ;;
             dry) node src/scan.mjs --dry-run ;;
+            loop) MAX_RUNTIME_MIN=345 LOOP_COMMIT_STATE=1 node src/run.mjs ;;
             *) node src/scan.mjs ;;
           esac
 
