@@ -16,6 +16,7 @@ function mapPool(d) {
     mint,
     pool: attr.address || null,
     name: attr.name || "",
+    symbol: String(attr.name || "").split("/")[0].trim(), // «TICKER / SOL» → TICKER
     dex: d?.relationships?.dex?.data?.id || "",
     createdAt: Number.isFinite(created) ? created : 0,
     mcUsd: num(attr.market_cap_usd) || num(attr.fdv_usd),

@@ -15,6 +15,10 @@ const EMPTY = () => ({
   day: { date: "", count: 0 },
   hour: { ts: 0, count: 0 },
   lastPublishAt: 0,
+  signals: [], // активные/закрытые сигналы: вход по MC, максимум, PNL, id сообщений (см. src/tracker.mjs)
+  daySummary: { date: "", at: 0 }, // за какой день UTC уже подведены итоги
+  smart: {}, // самообучение: wallet -> { hits, at } — ранние покупатели токенов, давших ≥ +100%
+  narratives: {}, // keyword -> at (когда последний раз постили «срочный нарратив»)
 });
 
 export function todayKey(now = Date.now()) {
@@ -24,7 +28,12 @@ export function todayKey(now = Date.now()) {
 export function loadState(file = ENV.statePath) {
   try {
     const raw = JSON.parse(readFileSync(file, "utf8"));
-    return { ...EMPTY(), ...raw, tracked: raw.tracked || {}, boosts: raw.boosts || {}, published: Array.isArray(raw.published) ? raw.published : [] };
+    const base = { ...EMPTY(), ...raw, tracked: raw.tracked || {}, boosts: raw.boosts || {}, published: Array.isArray(raw.published) ? raw.published : [] };
+    if (!Array.isArray(base.signals)) base.signals = [];
+    if (!base.daySummary || typeof base.daySummary !== "object") base.daySummary = { date: "", at: 0 };
+    if (!base.smart || typeof base.smart !== "object") base.smart = {};
+    if (!base.narratives || typeof base.narratives !== "object") base.narratives = {};
+    return base;
   } catch {
     return EMPTY();
   }
@@ -82,5 +91,16 @@ export function pruneState(state, { trackHours = 12, now = Date.now() } = {}) {
     if (now - Number(b.at || 0) > ttl) delete state.boosts[mint];
   }
   state.published = state.published.filter((p) => now - Number(p.at || 0) < 7 * 86_400_000);
+  // история сигналов: активные не трогаем, закрытые старше 14 дней — удаляем
+  if (Array.isArray(state.signals)) {
+    state.signals = state.signals.filter((s) => s.status === "active" || now - Number(s.at || 0) < 14 * 86_400_000);
+  }
+  // «смарт-кошельки» и нарративы: забываем то, что не подтверждалось 30 дней
+  for (const [w, rec] of Object.entries(state.smart || {})) {
+    if (now - Number(rec?.at || 0) > 30 * 86_400_000) delete state.smart[w];
+  }
+  for (const [k, at] of Object.entries(state.narratives || {})) {
+    if (now - Number(at || 0) > 7 * 86_400_000) delete state.narratives[k];
+  }
   return state;
 }

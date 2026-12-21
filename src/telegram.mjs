@@ -50,3 +50,8 @@ export async function editSignal(chatId, messageId, html) {
     link_preview_options: { is_disabled: true },
   });
 }
+
+/** Удалить сообщение бота (например, старый ИТОГ, когда пришёл новый сигнал). */
+export async function deleteMessage(chatId, messageId) {
+  return tgApi("deleteMessage", { chat_id: chatId, message_id: messageId });
+}

@@ -13,6 +13,17 @@ const BASE = "https://api.dexscreener.com";
 export const PUMP_DEX_IDS = new Set(["pumpfun", "pumpswap"]);
 export const isPumpDex = (dexId) => PUMP_DEX_IDS.has(String(dexId || "").toLowerCase());
 
+/**
+ * Токен уже мигрировал (выпущен с bonding curve)?
+ * Признаки: DexScreener отдаёт пару на `pumpswap` (пул создаётся при миграции),
+ * либо pump.fun пометил монету `complete: true`. `pumpfun` = ещё на кривой.
+ */
+export function isMigrated({ dexId = "", complete = false } = {}) {
+  if (complete === true) return true;
+  const d = String(dexId || "").toLowerCase();
+  return Boolean(d) && d !== "pumpfun";
+}
+
 function asArray(j) {
   if (Array.isArray(j)) return j;
   if (j && Array.isArray(j.pairs)) return j.pairs;

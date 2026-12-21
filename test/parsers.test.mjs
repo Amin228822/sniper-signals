@@ -4,7 +4,8 @@ import crypto from "node:crypto";
 import { extractRug } from "../src/providers/rugcheck.mjs";
 import { normalizePumpTrade } from "../src/providers/pumpfun.mjs";
 import { parsePumpTradeTx, b58decode, PUMP_PROGRAM, normalizeGeckoTrade } from "../src/providers/trades.mjs";
-import { computeWatchers, computeWhales, computeOrganic, computeSocialHeat, computeOnChainFlow, syncLevel } from "../src/analysis/metrics.mjs";
+import { computeWatchers, computeWhales, computeOrganic, computeSocialHeat, computeOnChainFlow, syncLevel, computeTraderProfile, pnlPct } from "../src/analysis/metrics.mjs";
+import { tokensOf, findHotNarrative, hasKeyword } from "../src/analysis/narrative.mjs";
 import { marketView, dataQuality, REQUIRED_FIELDS } from "../src/facts.mjs";
 import { passesFilters } from "../src/pipeline.mjs";
 import { riskScore } from "../src/analysis/risk.mjs";
@@ -259,4 +260,45 @@ test("normalizeGeckoTrade: buy/sell, SOL из volume_in_usd / цена SOL, вр
   // нет кошелька → null
   assert.equal(normalizeGeckoTrade({ kind: "buy", volume_in_usd: 500 }, { solUsd: 100, now }), null);
   assert.equal(normalizeGeckoTrade(null), null);
+});
+
+test("pnlPct и computeTraderProfile: смарт-кошельки, доля топа, сделки на кошелёк", () => {
+  assert.equal(pnlPct(40_000, 60_000), 50);
+  assert.equal(pnlPct(40_000, 30_000), -25);
+  assert.equal(pnlPct(0, 60_000), null);
+  const now = 1_700_000_000_000;
+  const created = now - 4 * 3_600_000;
+  const trades = [
+    { user: "EARLY", side: "buy", sol: 1, at: created + 60_000 },
+    { user: "FLIP", side: "buy", sol: 1, at: created + 90_000 },
+    { user: "FLIP", side: "sell", sol: 1, at: created + 300_000 }, // продал → не держит
+    { user: "A", side: "buy", sol: 1, at: now - 60_000 },
+    { user: "B", side: "buy", sol: 1, at: now - 30_000 },
+    { user: "B", side: "buy", sol: 1, at: now - 20_000 },
+  ];
+  const p = computeTraderProfile(trades, { now, tokenCreatedAt: created, windowMin: 60, earlyMin: 5 });
+  assert.equal(p.wallets, 2); // в окне 60 мин: A и B
+  assert.equal(p.tradesPerWallet, 1.5); // 3 сделки / 2 кошелька
+  assert.equal(p.topWalletSharePct, 66.7); // B: 2 SOL из 3
+  assert.equal(p.earlyHolders, 1); // EARLY держит, FLIP продал
+  assert.deepEqual(p.earlyWallets, ["EARLY"]);
+  assert.equal(computeTraderProfile(null, { now }), null);
+});
+
+test("narrative: одно слово у нескольких токенов → горячий нарратив", () => {
+  const items = [
+    { mint: "M1", symbol: "AICAT", name: "AI Cat" },
+    { mint: "M2", symbol: "AIDOG", name: "AI Dog" },
+    { mint: "M3", symbol: "AIFROG", name: "AI Frog" },
+    { mint: "M4", symbol: "SOLPEPE", name: "Sol Pepe" },
+  ];
+  const hot = findHotNarrative(items, { minTokens: 3 });
+  assert.equal(hot.keyword, "AI");
+  assert.equal(hot.count, 3);
+  assert.ok(hot.mints.includes("M2"));
+  assert.equal(findHotNarrative(items, { minTokens: 5 }), null);
+  assert.equal(hasKeyword({ symbol: "AIDOG", name: "AI Dog" }, "ai"), true);
+  assert.equal(hasKeyword({ symbol: "SOLPEPE", name: "Sol Pepe" }, "AI"), false);
+  assert.ok(tokensOf("$AI / SOL").has("AI"));
+  assert.equal(tokensOf("SOL / SOLANA").size, 0);
 });

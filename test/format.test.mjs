@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { formatSignal, fmtUsd, fmtAge, plural, esc } from "../src/analysis/format.mjs";
+import { formatSignal, fmtStage, fmtUsd, fmtAge, plural, esc } from "../src/analysis/format.mjs";
 import { riskScore } from "../src/analysis/risk.mjs";
 
 const MINT = "2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump";
@@ -29,27 +29,46 @@ const facts = {
   lpLockedPct: 95,
   mintAuthority: null,
   freezeAuthority: null,
+  migrated: false,
+  vol: { m5: 5000 },
+  txns: { buys5: 30, sells5: 10 },
   sources: ["DexScreener", "pump.fun", "RugCheck"],
 };
 
-test("формат сообщения совпадает с макетом и содержит новые блоки", () => {
+test("формат сообщения: читаемые блоки (шапка, рынок, холдеры, активность, ИИ, ссылки)", () => {
   const html = formatSignal(facts, riskScore(facts), { now });
-  assert.match(html, /<b>ALERT: \$TEST \(SOL\)<\/b> · Discover ✓/);
-  assert.match(html, /👁 38 наблюдают/);
-  assert.match(html, /MC: \$85k \| Liq: \$12k \(Liq\/MC 14\.1%\) \| возраст: 4ч/);
-  assert.match(html, /Холдеры: 450 \| Топ-10 \(Adjusted\): 18%/);
-  assert.match(html, /Активность: 3 кита · 1 инфлюенсер зашли \| Organic 72%/);
-  assert.match(html, /🔗 Sync: Social 85 \| On-chain 60 → <b>HIGH<\/b>/);
-  assert.match(html, /AI Risk Score: <b>\d+\/100<\/b> \((low|medium|high)\)/);
-  assert.match(html, /Причины: /);
-  assert.match(html, /Риск рагпула: \d+% \(/);
-  assert.match(html, /Bundle\/Cluster: 1 кошелёк \(2% supply\)/);
-  assert.match(html, /Organic volume: 72%/);
-  assert.match(html, /Вердикт: <b>/);
+  assert.match(html, /^🚨 <b>\$TEST<\/b> · Solana · Discover ✓/);
+  assert.match(html, /🟢 Bonding curve — ещё не мигрировал/);
+  assert.match(html, /📊 <b>Рынок<\/b>/);
+  assert.match(html, /• MC: <b>\$85k<\/b>/);
+  assert.match(html, /• Ликвидность: \$12k · 14\.1% от MC/);
+  assert.match(html, /• объём 5м: \$5k · сделки 5м: 30🟢 \/ 10🔴/);
+  assert.match(html, /• Возраст: 4ч/);
+  assert.match(html, /👥 <b>Холдеры<\/b>/);
+  assert.match(html, /• Всего: 450/);
+  assert.match(html, /• Топ-10 \(Adjusted\): 18%/);
+  assert.match(html, /• Bundle\/Cluster: 1 кошелёк \(2% supply\)/);
+  assert.match(html, /🐋 <b>Активность<\/b>/);
+  assert.match(html, /• Киты: 3 · инфлюенсеры: 1/);
+  assert.match(html, /• Organic volume: 72%/);
+  assert.match(html, /• Sync: Social 85 · On-chain 60 → <b>HIGH<\/b>/);
+  assert.match(html, /• 👁 Наблюдают за 5 мин: 38/);
+  assert.match(html, /🤖 <b>ИИ-анализ<\/b>/);
+  assert.match(html, /<blockquote>AI Risk Score: <b>\d+\/100<\/b> · (низкий|средний|высокий)/);
+  assert.match(html, /Риск рагпула: \d+% · (низкий|средний|высокий)/);
+  assert.match(html, /Причины:\n• .+ — .+ \(\+\d+\)/);
+  assert.match(html, /Вердикт: <b>покупать — да<\/b><\/blockquote>/);
   assert.match(html, new RegExp(`<code>${MINT}</code>`));
   assert.match(html, /axiom\.trade\/meme\//);
-  assert.match(html, /Данные: DexScreener · pump\.fun · RugCheck · 12:40 UTC/);
+  assert.match(html, /<i>Данные: DexScreener · pump\.fun · RugCheck · 12:40 UTC<\/i>/);
   assert.ok(html.length < 4096);
+});
+
+test("стадия токена: bonding curve или PumpSwap", () => {
+  const html = formatSignal({ ...facts, migrated: true }, riskScore(facts), { now });
+  assert.match(html, /🔵 PumpSwap — уже мигрировал/);
+  assert.equal(fmtStage(true), "🔵 PumpSwap — уже мигрировал");
+  assert.equal(fmtStage(false), "🟢 Bonding curve — ещё не мигрировал");
 });
 
 test("Discover показывается только когда флаг true; eye и Sync скрываются без данных", () => {
@@ -58,8 +77,8 @@ test("Discover показывается только когда флаг true; e
   assert.ok(!html.includes("Discover"));
   assert.ok(!html.includes("👁"));
   assert.ok(!html.includes("Sync:"));
-  assert.match(html, /Активность: n\/a зашли/);
-  assert.match(html, /Bundle\/Cluster: 1 кошелёк/);
+  assert.match(html, /• Киты: n\/a · инфлюенсеры: n\/a/);
+  assert.match(html, /• Bundle\/Cluster: 1 кошелёк/);
 });
 
 test("Sync LOW помечается предупреждением", () => {
@@ -71,7 +90,7 @@ test("Sync LOW помечается предупреждением", () => {
 test("экранирование HTML в символе и ИИ-тексте", () => {
   const html = formatSignal({ ...facts, symbol: "<b>x&y" }, riskScore(facts), { aiText: "a < b & c", now });
   assert.ok(!html.includes("<b>x&y"));
-  assert.match(html, /\$&lt;b&gt;x&amp;y \(SOL\)/);
+  assert.match(html, /🚨 <b>\$&lt;b&gt;x&amp;y<\/b> · Solana/);
   assert.match(html, /Итог ИИ: a &lt; b &amp; c/);
 });
 

@@ -16,29 +16,52 @@ export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 /** Дефолты: data/settings.json может переопределить любые поля. */
 export const DEFAULTS = {
   filters: {
-    minAgeMin: 20,
+    minAgeMin: 15,
     maxAgeHours: 10,
-    minMcUsd: 40_000,
-    maxMcUsd: 5_000_000,
-    minLiqUsd: 6_000,
-    minLiqMcPct: 6,
-    minHolders: 120,
-    maxTop10AdjustedPct: 35,
+    // Только ранние токены: $17k…$60k; пока токен на bonding curve (не мигрировал) —
+    // допускается до maxMcCurveUsd (миграция у pump.fun происходит около $65–70k).
+    minMcUsd: 17_000,
+    maxMcUsd: 60_000,
+    maxMcCurveUsd: 100_000,
+    minLiqUsd: 5_000,
+    minLiqMcPct: 4,
+    minHolders: 100,
+    maxTop10AdjustedPct: 40,
     maxBundlePct: 12,
-    minOrganicPct: 45,
-    minVolumeM5Usd: 300,
-    maxRiskScore: 62,
+    minOrganicPct: 40,
+    minVolumeM5Usd: 500,
+    maxRiskScore: 65,
+    // «Живой» график, а не боты/свежие кошельки (см. computeTraderProfile / freshWalletShare)
+    minWallets: 12,
+    maxTradesPerWallet: 4.5,
+    maxTopWalletSharePct: 30,
+    maxFreshWalletsPct: 35,
+    freshWalletSamples: 6,
+    freshWalletHours: 24,
+    minSmartMoney: 2,
+    minKols: 1, // применяется только если data/kol.json не пуст
   },
   whales: { tradeSol: 1.0, positionSol: 3.0, windowMin: 60 },
   watchers: { windowMin: 5 },
   quota: { maxPerHour: 5, maxPerDay: 55, minGapMinutes: 3 },
   eval: {
-    bucketsMin: [20, 60, 120, 240, 420],
-    maxDeepPerRun: 4,
-    maxDuePerRun: 30,
+    bucketsMin: [15, 45, 90, 180, 360, 480],
+    maxDeepPerRun: 10,
+    maxDuePerRun: 60,
     trackHours: 12,
   },
   trades: { pumpLimit: 200, rpcLimit: 30 },
+  // Живые карточки, результаты (макс. PNL) и итоги дня UTC — см. src/tracker.mjs
+  results: {
+    winPnlPct: 25, // «зачёт»: максимум после входа ≥ +25%
+    liveMinutes: 180, // сколько минут сигнал остаётся «живой карточкой»
+  },
+  // «TWITTER NARRATIVE»: одно слово в тикерах сразу у нескольких горячих токенов
+  narrative: {
+    enabled: true,
+    minTokens: 3, // сколько разных токенов должны нести одно слово
+    cooldownHours: 6, // не чаще одного срочного поста по одному нарративу
+  },
 };
 
 function isObject(v) {

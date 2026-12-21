@@ -70,6 +70,51 @@ export async function getSignaturesForAddress(address, { limit = 30 } = {}) {
   }
 }
 
+/**
+ * «Свежесть» кошелька по истории транзакций.
+ * getSignaturesForAddress отдаёт подписи от новых к старым; если их меньше лимита —
+ * последняя в списке и есть первая транзакция кошелька (знаем её время).
+ * Если подписей ровно limit — история длиннее выборки (кошелёк не новый, capped=true).
+ * @returns {Promise<{count:number, firstAt:number, capped:boolean}|null>}
+ */
+export async function walletHistory(address, { limit = 100 } = {}) {
+  try {
+    const r = await rpc("getSignaturesForAddress", [address, { limit }], { timeoutMs: 8000, retries: 0 });
+    if (!Array.isArray(r)) return null;
+    if (!r.length) return { count: 0, firstAt: 0, capped: false };
+    const oldest = r[r.length - 1];
+    return {
+      count: r.length,
+      firstAt: Number(oldest?.blockTime) * 1000 || 0,
+      capped: r.length >= limit,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Доля «свежих» кошельков среди выборки (до maxWallets адресов).
+ * Свежий = вся история ≤ 2 транзакций ИЛИ первая транзакция моложе freshHours.
+ * Возвращает { pct, fresh, sampled } или null, если RPC не ответил ни по одному адресу.
+ */
+export async function freshWalletShare(wallets, { now = Date.now(), freshHours = 24, limit = 100, maxWallets = 6 } = {}) {
+  const list = [...new Set((wallets || []).filter((w) => typeof w === "string" && w.length >= 32))].slice(0, maxWallets);
+  if (!list.length) return null;
+  let sampled = 0;
+  let fresh = 0;
+  for (const w of list) {
+    const h = await walletHistory(w, { limit });
+    if (!h) continue;
+    sampled++;
+    if (h.capped) continue; // длинная история — точно не новый
+    const ageMs = h.firstAt ? now - h.firstAt : null;
+    if (h.count <= 2 || (ageMs != null && ageMs < freshHours * 3_600_000)) fresh++;
+  }
+  if (!sampled) return null;
+  return { pct: Math.round((fresh / sampled) * 1000) / 10, fresh, sampled };
+}
+
 export async function getTransaction(signature) {
   try {
     return await rpc("getTransaction", [signature, { maxSupportedTransactionVersion: 0, encoding: "jsonParsed", commitment: "confirmed" }]);

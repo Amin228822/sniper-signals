@@ -103,6 +103,87 @@ export function computeOrganic(trades, { creator = null, insiderOwners = [], win
 }
 
 /**
+ * PNL% если войти по entryMc и выйти по valueMc (например, по максимуму после сигнала).
+ * @returns {number|null}
+ */
+export function pnlPct(entryMc, valueMc) {
+  const e = num(entryMc);
+  const v = num(valueMc);
+  if (!(e > 0) || !(v > 0)) return null;
+  return round(((v - e) / e) * 100, 1);
+}
+
+/**
+ * Профиль трейдеров в окне (по сделкам) — «живой» график или ботовый:
+ *   • wallets / tradesPerWallet — много сделок от пары кошельков = бот/моющий;
+ *   • topWalletSharePct — доля объёма у одного кошелька (у живого токена размазана);
+ *   • earlyHolders — кошельки, купившие в первые earlyMin минут после создания и
+ *     НЕ продавшие (держат ≥ 40% купленного) = «смарт-мани»/ранние покупатели;
+ *   • topBuyers — крупнейшие покупатели (для проверки «свежести» кошельков через RPC).
+ */
+export function computeTraderProfile(trades, { windowMin = 60, now = Date.now(), creator = null, tokenCreatedAt = 0, earlyMin = 5, minBuySol = 0.2, maxSellRatio = 0.6 } = {}) {
+  if (!Array.isArray(trades) || !trades.length) return null;
+  // «Ранние и держат» считаем по всей выборке сделок (включая первые минуты после создания),
+  // а активность за окно (кошельки/сделки на кошелёк/доля топа) — только по свежим сделкам.
+  const all = trades.filter((t) => Number.isFinite(t.at) && t.at <= now + 60_000);
+  if (!all.length) return null;
+  const per = new Map();
+  let startAt = 0;
+  for (const t of all) {
+    if (!t.user) continue;
+    const sol = num(t.sol);
+    if (!startAt || t.at < startAt) startAt = t.at;
+    const p = per.get(t.user) || { trades: 0, buySol: 0, sellSol: 0, firstBuyAt: 0 };
+    p.trades++;
+    if (t.side === "buy") {
+      p.buySol += sol;
+      if (!p.firstBuyAt || t.at < p.firstBuyAt) p.firstBuyAt = t.at;
+    } else {
+      p.sellSol += sol;
+    }
+    per.set(t.user, p);
+  }
+  const win = inWindow(trades, windowMin, now);
+  const winPer = new Map();
+  let winTotal = 0;
+  let winCount = 0;
+  for (const t of win) {
+    if (!t.user) continue;
+    const sol = num(t.sol);
+    winTotal += sol;
+    winCount++;
+    winPer.set(t.user, (winPer.get(t.user) || 0) + sol);
+  }
+  const wallets = winPer.size || per.size;
+  if (!wallets) return null;
+  let topVol = 0;
+  for (const v of winPer.values()) if (v > topVol) topVol = v;
+  const start = num(tokenCreatedAt) || startAt;
+  const early = [];
+  for (const [user, p] of per) {
+    if (creator && user === creator) continue;
+    if (!p.firstBuyAt || p.firstBuyAt - start > earlyMin * 60_000) continue;
+    if (p.buySol < minBuySol) continue;
+    if (p.sellSol >= p.buySol * maxSellRatio) continue; // продал — не «держит»
+    early.push({ user, buySol: round(p.buySol, 2) });
+  }
+  early.sort((a, b) => b.buySol - a.buySol);
+  const topBuyers = [...per.entries()]
+    .filter(([user, p]) => p.buySol > 0 && user !== creator)
+    .sort((a, b) => b[1].buySol - a[1].buySol)
+    .slice(0, 10)
+    .map(([user]) => user);
+  return {
+    wallets,
+    tradesPerWallet: round(winCount / winPer.size || 0, 2) || null,
+    topWalletSharePct: winTotal > 0 ? round((topVol / winTotal) * 100, 1) : null,
+    earlyHolders: early.length,
+    earlyWallets: early.slice(0, 12).map((x) => x.user),
+    topBuyers,
+  };
+}
+
+/**
  * Social Heat (0..100) из измеримых бесплатных сигналов:
  *   • boosts DexScreener (активные продвижения токена) — вес 0.6;
  *   • комментарии pump.fun (reply_count) — вес 0.4;

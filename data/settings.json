@@ -2,16 +2,25 @@
   "filters": {
     "minAgeMin": 15,
     "maxAgeHours": 10,
-    "minMcUsd": 20000,
-    "maxMcUsd": 3000000,
-    "minLiqUsd": 4000,
+    "minMcUsd": 17000,
+    "maxMcUsd": 60000,
+    "maxMcCurveUsd": 100000,
+    "minLiqUsd": 5000,
     "minLiqMcPct": 4,
-    "minHolders": 70,
-    "maxTop10AdjustedPct": 45,
-    "maxBundlePct": 15,
-    "minOrganicPct": 25,
-    "minVolumeM5Usd": 150,
-    "maxRiskScore": 70
+    "minHolders": 100,
+    "maxTop10AdjustedPct": 40,
+    "maxBundlePct": 12,
+    "minOrganicPct": 40,
+    "minVolumeM5Usd": 500,
+    "maxRiskScore": 65,
+    "minWallets": 12,
+    "maxTradesPerWallet": 4.5,
+    "maxTopWalletSharePct": 30,
+    "maxFreshWalletsPct": 35,
+    "freshWalletSamples": 6,
+    "freshWalletHours": 24,
+    "minSmartMoney": 2,
+    "minKols": 1
   },
   "whales": {
     "tradeSol": 1.0,
@@ -35,5 +44,14 @@
   "trades": {
     "pumpLimit": 200,
     "rpcLimit": 20
+  },
+  "results": {
+    "winPnlPct": 25,
+    "liveMinutes": 180
+  },
+  "narrative": {
+    "enabled": true,
+    "minTokens": 3,
+    "cooldownHours": 6
   }
 }

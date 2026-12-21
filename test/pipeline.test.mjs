@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { runScan } from "../src/pipeline.mjs";
+import { runScan, passesFilters } from "../src/pipeline.mjs";
 import * as Dex from "../src/providers/dexscreener.mjs";
 import * as Rug from "../src/providers/rugcheck.mjs";
 import { loadSettings } from "../src/config.mjs";
@@ -32,17 +32,28 @@ const RUG_REPORT = {
   score_normalised: 20,
 };
 
-const TRADES = [
-  { user: "W1", side: "buy", sol: 2, at: now - 60_000, tokens: 1000 },
-  { user: "W2", side: "buy", sol: 0.1, at: now - 30_000, tokens: 50 },
-  { user: "W3", side: "sell", sol: 0.1, at: now - 20_000, tokens: 50 },
-];
+/**
+ * «Живой» токен: 3 ранних покупателя (купили в первые минуты и держат) +
+ * активные торги в последний час от 14 разных кошельков (кит W1 на 1.2 SOL).
+ */
+function liveTrades() {
+  const t = [
+    { user: "EARLY1", side: "buy", sol: 1.0, at: CREATED + 60_000, tokens: 1000 },
+    { user: "EARLY2", side: "buy", sol: 0.8, at: CREATED + 90_000, tokens: 800 },
+    { user: "EARLY3", side: "buy", sol: 0.5, at: CREATED + 2 * 60_000, tokens: 500 },
+    { user: "W1", side: "buy", sol: 1.2, at: now - 60_000, tokens: 100 },
+  ];
+  for (let k = 2; k <= 13; k++) t.push({ user: `W${k}`, side: "buy", sol: 0.25, at: now - k * 60_000, tokens: 20 });
+  t.push({ user: "SELLER", side: "sell", sol: 0.1, at: now - 30_000, tokens: 20 });
+  return t;
+}
+const TRADES = liveTrades();
 
 function tmpState() {
   return path.join(mkdtempSync(path.join(os.tmpdir(), "sniper-signals-")), "state.json");
 }
 
-function fakes({ trades = TRADES, rugReport = RUG_REPORT } = {}) {
+function fakes({ trades = TRADES, rugReport = RUG_REPORT, pairExtra = {} } = {}) {
   const sent = [];
   const deps = {
     pump: {
@@ -80,6 +91,7 @@ function fakes({ trades = TRADES, rugReport = RUG_REPORT } = {}) {
               txns: { m5: { buys: 30, sells: 10 }, m15: { buys: 60, sells: 20 }, h1: { buys: 100, sells: 50 } },
               pairCreatedAt: CREATED,
               info: { socials: [], websites: [] },
+              ...pairExtra,
             });
           }
         }
@@ -89,6 +101,9 @@ function fakes({ trades = TRADES, rugReport = RUG_REPORT } = {}) {
     rug: { ...Rug, getReport: async () => rugReport },
     rpc: { countTokenAccounts: async () => null },
     trades: async () => ({ trades, src: trades ? "pump" : "none" }),
+    freshWallets: async () => ({ pct: 10, fresh: 1, sampled: 6 }),
+    edit: async () => true,
+    del: async () => true,
     axiom: async () => null,
     ai: async () => null,
     send: async (html) => {
@@ -110,16 +125,25 @@ test("полный цикл: находит токен, считает факт�
   assert.equal(report.published[0].msgId, 42);
   assert.equal(sent.length, 1);
   const html = sent[0];
-  assert.match(html, /<b>ALERT: \$TST \(SOL\)<\/b>/);
-  assert.match(html, /👁 3 наблюдают/);
-  assert.match(html, /MC: \$85k \| Liq: \$12k \(Liq\/MC 14\.1%\) \| возраст: 4ч/);
-  assert.match(html, /Холдеры: 450 \| Топ-10 \(Adjusted\): 18%/);
-  assert.match(html, /Активность: 1 кит · 0 инфлюенсеров зашли \| Organic 100%/);
-  assert.match(html, /🔗 Sync: Social \d+ \| On-chain \d+ → <b>HIGH<\/b>/);
-  assert.match(html, /AI Risk Score: <b>\d+\/100<\/b> \(low\)/);
-  assert.match(html, /Bundle\/Cluster: 1 кошелёк \(5% supply\)/);
+  assert.match(html, /🚨 <b>\$TST<\/b> · Solana/);
+  assert.match(html, /🟢 Bonding curve — ещё не мигрировал/);
+  assert.match(html, /💎 <b>СИЛЬНЫЙ СИГНАЛ<\/b> — /);
+  assert.match(html, /• MC: <b>\$85k<\/b>/);
+  assert.match(html, /• Ликвидность: \$12k · 14\.1% от MC/);
+  assert.match(html, /• Возраст: 4ч/);
+  assert.match(html, /• Всего: 450/);
+  assert.match(html, /• Топ-10 \(Adjusted\): 18%/);
+  assert.match(html, /• Киты: 1 · инфлюенсеры: 0/);
+  assert.match(html, /• Смарт-кошельки \(рано купили и держат\): 3/);
+  assert.match(html, /• Organic volume: 100%/);
+  assert.match(html, /• кошельков 14 · сделок\/кошелёк 1 · топ-кошелёк 27\.9% объёма/);
+  assert.match(html, /• 🆕 Fresh wallets: 10%/);
+  assert.match(html, /→ <b>HIGH<\/b>/);
+  assert.match(html, /• 👁 Наблюдают за 5 мин: 6/);
+  assert.match(html, /AI Risk Score: <b>\d+\/100<\/b> · (низкий|средний|высокий)/);
+  assert.match(html, /• Bundle\/Cluster: 1 кошелёк \(5% supply\)/);
   assert.match(html, /Вердикт: <b>покупать — да<\/b>/);
-  assert.match(html, /Данные: DexScreener · pump\.fun · RugCheck/);
+  assert.match(html, /<i>Данные: DexScreener · pump\.fun · RugCheck/);
   assert.ok(!html.includes("Discover"));
 
   const st = JSON.parse(readFileSync(statePath, "utf8"));
@@ -168,4 +192,65 @@ test("dry-run печатает сообщение, но не отправляе�
   assert.equal(sent.length, 0);
   const st = JSON.parse(readFileSync(statePath, "utf8"));
   assert.equal(st.published.length, 0);
+});
+
+test("MC-коридор: мигрировавший токен с MC > $60k отсеивается лёгким фильтром", async () => {
+  const { deps, sent } = fakes({ pairExtra: { dexId: "pumpswap" } });
+  const statePath = tmpState();
+  const report = await runScan({ now, dryRun: false, statePath, deps, settings: loadSettings(), log: quiet });
+  assert.equal(report.published.length, 0);
+  assert.equal(sent.length, 0);
+  const st = JSON.parse(readFileSync(statePath, "utf8"));
+  assert.match(st.tracked[MINT].lastSkip, /MC>max/);
+});
+
+test("MC-коридор: токен на bonding curve с MC $70k ещё проходит", async () => {
+  const { deps, sent } = fakes({ pairExtra: { dexId: "pumpfun", marketCap: 70_000, fdv: 70_000 } });
+  const statePath = tmpState();
+  const report = await runScan({ now, dryRun: false, statePath, deps, settings: loadSettings(), log: quiet });
+  assert.equal(report.published.length, 1);
+  assert.equal(sent.length, 1);
+  assert.match(sent[0], /🟢 Bonding curve — ещё не мигрировал/);
+});
+
+test("MC-коридор: токен ниже $17k не публикуется", async () => {
+  const { deps, sent } = fakes({ pairExtra: { marketCap: 12_000, fdv: 12_000 } });
+  const statePath = tmpState();
+  const report = await runScan({ now, dryRun: false, statePath, deps, settings: loadSettings(), log: quiet });
+  assert.equal(report.published.length, 0);
+  assert.equal(sent.length, 0);
+  const st = JSON.parse(readFileSync(statePath, "utf8"));
+  assert.match(st.tracked[MINT].lastSkip, /MC<min/);
+});
+
+test("passesFilters: правило «не мигрировал ИЛИ MC ≤ maxMcUsd»", () => {
+  const fl = loadSettings().filters;
+  assert.equal(fl.minMcUsd, 17_000);
+  assert.equal(fl.maxMcUsd, 60_000);
+  const base = {
+    ageMin: 60,
+    mcUsd: 50_000,
+    liqUsd: 9_000,
+    liqMcPct: 18,
+    holders: 200,
+    top10AdjustedPct: 20,
+    bundlePct: 1,
+    organicPct: 80,
+    whales: 2,
+    vol: { m5: 500 },
+    sync: "HIGH",
+    migrated: false,
+  };
+  const risk = { score: 10, hardBlock: false, verdict: "покупать — да" };
+  assert.equal(passesFilters(base, risk, fl).ok, true);
+  // на bonding curve можно и выше $60k (миграция у pump.fun ~$65–70k)
+  assert.equal(passesFilters({ ...base, mcUsd: 70_000, migrated: false }, risk, fl).ok, true);
+  // мигрировавший токен — только до $60k
+  const migrated = passesFilters({ ...base, mcUsd: 70_000, migrated: true }, risk, fl);
+  assert.equal(migrated.ok, false);
+  assert.ok(migrated.fail.some((x) => x.includes("уже мигрировал")));
+  assert.equal(passesFilters({ ...base, mcUsd: 59_000, migrated: true }, risk, fl).ok, true);
+  // нижняя граница и защитный потолок для кривой
+  assert.equal(passesFilters({ ...base, mcUsd: 15_000 }, risk, fl).ok, false);
+  assert.equal(passesFilters({ ...base, mcUsd: 120_000, migrated: false }, risk, fl).ok, false);
 });

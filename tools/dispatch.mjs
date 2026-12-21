@@ -3,24 +3,24 @@
  * «Будильник» для бота: запускает цикл в GitHub Actions (workflow_dispatch).
  *
  * Зачем: бесплатный cron GitHub иногда задерживает запуск на 5–20 минут.
- * Этот скрипт можно поставить в Планировщик задач Windows (каждые 10 минут) —
- * он лишь просит GitHub запустить тот же workflow, ничего не публикует сам.
+ * Скрипт можно поставить в Планировщик задач Windows — он лишь просит GitHub
+ * запустить тот же workflow, ничего не публикует сам. Если workflow уже идёт
+ * (loop-режим работает ~6 часов) или стоит в очереди — новый запуск НЕ создаётся.
  * Токен GitHub берётся из хранилища учётных данных Windows (git credential fill)
  * и нигде не сохраняется.
  *
- * Запуск вручную:  node tools/dispatch.mjs [scan|dry|diagnose]
- * Поставить в Планировщик (один раз, из PowerShell):
- *   schtasks /Create /SC MINUTE /MO 10 /TN "sniper-signals-dispatch" ^
- *     /TR "\"C:\Program Files\nodejs\node.exe\" \"<путь>\sniper-signals\tools\dispatch.mjs\" scan" /F
+ * Запуск вручную:  node tools/dispatch.mjs [scan|dry|diagnose|loop]
+ * Поставить в Планировщик БЕЗ окна консоли (один раз, из PowerShell):
+ *   schtasks /Create /F /SC MINUTE /MO 10 /TN "sniper-signals-dispatch" ^
+ *     /TR "wscript.exe //B //Nologo \"<путь>\sniper-signals\tools\dispatch-hidden.vbs\""
  * Убрать:  schtasks /Delete /TN "sniper-signals-dispatch" /F
  */
 import { execFileSync } from "node:child_process";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 
 const OWNER = "Amin228822";
 const REPO = "sniper-signals";
 const mode = ["scan", "dry", "diagnose", "loop"].includes(process.argv[2]) ? process.argv[2] : "loop";
+const BUSY = new Set(["in_progress", "queued", "waiting", "requested", "pending"]);
 
 function token() {
   if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN.trim();
@@ -33,15 +33,35 @@ function token() {
   return m[1].trim();
 }
 
+const headers = {
+  authorization: `Bearer ${token()}`,
+  accept: "application/vnd.github+json",
+  "x-github-api-version": "2022-11-28",
+  "user-agent": "sniper-signals-dispatch",
+};
+
+// 1) Не плодим запуски: если workflow уже выполняется или ждёт в очереди — выходим.
+try {
+  const runsRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/scan.yml/runs?per_page=15`, {
+    headers,
+    signal: AbortSignal.timeout(30000),
+  });
+  if (runsRes.ok) {
+    const j = await runsRes.json();
+    const busy = (j.workflow_runs || []).find((r) => BUSY.has(r.status));
+    if (busy) {
+      console.log(`[dispatch] уже идёт run #${busy.run_number} (${busy.status}) — пропускаю`);
+      process.exit(0);
+    }
+  }
+} catch (e) {
+  console.error(`[dispatch] не смог проверить активные запуски: ${e.message}`);
+}
+
+// 2) Запуск
 const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/scan.yml/dispatches`, {
   method: "POST",
-  headers: {
-    authorization: `Bearer ${token()}`,
-    accept: "application/vnd.github+json",
-    "x-github-api-version": "2022-11-28",
-    "content-type": "application/json",
-    "user-agent": "sniper-signals-dispatch",
-  },
+  headers: { ...headers, "content-type": "application/json" },
   body: JSON.stringify({ ref: "main", inputs: { mode } }),
   signal: AbortSignal.timeout(30000),
 });
