@@ -240,12 +240,12 @@ Workflow содержит `cron: "*/10 * * * *"` и режим `loop`: кажд�
 | `filters.minMcUsd` | минимальная капитализация | $17k |
 | `filters.maxMcUsd` | максимум для токена, который **уже мигрировал** (PumpSwap) | $60k |
 | `filters.maxMcCurveUsd` | максимум для токена **на bonding curve** (миграция у pump.fun ~$65–70k) | $100k |
-| `filters.minLiqUsd`, `minLiqMcPct` | ликвидность и Liq/MC | $5k, 4% |
-| `filters.minHolders` | минимум холдеров | 100 |
-| `filters.maxTop10AdjustedPct` | максимум топ-10 (adjusted) | 40% |
+| `filters.minLiqUsd`, `minLiqMcPct` | ликвидность и Liq/MC | $4k, 4% |
+| `filters.minHolders` | минимум холдеров | 70 |
+| `filters.maxTop10AdjustedPct` | максимум топ-10 (adjusted) | 45% |
 | `filters.maxBundlePct` | максимум bundle/insider | 12% |
 | `filters.minOrganicPct` | минимум органического объёма | 40% |
-| `filters.minVolumeM5Usd` | минимум объёма за 5 минут | $500 |
+| `filters.minVolumeM5Usd` | минимум объёма за 5 минут | $150 |
 | `filters.maxRiskScore` | максимальный AI Risk Score для публикации | 65 |
 | `filters.minWallets` | минимум уникальных кошельков за час (живой график, не бот) | 12 |
 | `filters.maxTradesPerWallet` | максимум сделок на кошелёк (много = бот/моющий) | 4.5 |
