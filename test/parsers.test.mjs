@@ -285,6 +285,25 @@ test("pnlPct и computeTraderProfile: смарт-кошельки, доля то
   assert.equal(computeTraderProfile(null, { now }), null);
 });
 
+test("computeTraderProfile: выборка не покрывает первые минуты → «ранние» = первые 5 минут выборки", () => {
+  const now = 1_700_000_000_000;
+  const created = now - 4 * 3_600_000; // токену 4 часа
+  const t0 = now - 20 * 60_000; // выборка начинается 20 минут назад
+  const trades = [
+    { user: "FIRST", side: "buy", sol: 1, at: t0 - 60_000 }, // самая ранняя сделка выборки, держит
+    { user: "EARLY", side: "buy", sol: 0.5, at: t0 + 60_000 }, // в первых 5 мин выборки, держит
+    { user: "FLIP", side: "buy", sol: 0.5, at: t0 + 120_000 },
+    { user: "FLIP", side: "sell", sol: 0.5, at: t0 + 180_000 }, // продал → не держит
+    { user: "OTHER", side: "buy", sol: 0.3, at: t0 + 10 * 60_000 }, // позже 5 мин → не «ранний»
+  ];
+  const p = computeTraderProfile(trades, { now, tokenCreatedAt: created, windowMin: 60, earlyMin: 5 });
+  assert.equal(p.earlyHolders, 2);
+  assert.ok(p.earlyWallets.includes("FIRST"));
+  assert.ok(p.earlyWallets.includes("EARLY"));
+  assert.ok(!p.earlyWallets.includes("FLIP"));
+  assert.ok(!p.earlyWallets.includes("OTHER"));
+});
+
 test("narrative: одно слово у нескольких токенов → горячий нарратив", () => {
   const items = [
     { mint: "M1", symbol: "AICAT", name: "AI Cat" },

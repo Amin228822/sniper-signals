@@ -158,7 +158,12 @@ export function computeTraderProfile(trades, { windowMin = 60, now = Date.now(),
   if (!wallets) return null;
   let topVol = 0;
   for (const v of winPer.values()) if (v > topVol) topVol = v;
-  const start = num(tokenCreatedAt) || startAt;
+  // Если выборка сделок НЕ покрывает первые минуты жизни токена (Gecko отдаёт ≤300 последних сделок,
+  // а токену уже час и больше), «ранними» считаем первые earlyMin минут выборки — иначе у таких
+  // токенов метрика была бы структурно 0 (и фильтр minSmartMoney резал бы всё).
+  const created = num(tokenCreatedAt) || startAt;
+  const coversBirth = startAt <= created + earlyMin * 60_000;
+  const start = coversBirth ? created : startAt;
   const early = [];
   for (const [user, p] of per) {
     if (creator && user === creator) continue;

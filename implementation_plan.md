@@ -191,5 +191,21 @@ pump.fun (зеркала), GeckoTerminal, Solana JSON-RPC (Helius free или п
    посты тоже живут карточками и входят в итоги дня.
 7. Тесты: 27 → **39** (трекер, профиль трейдеров, нарративы, MC-коридор, обновлённые форматы).
 
+---
+
+## Выкат v2 в Actions и связка с Chain Radar (support-bot + Mini App)
+
+- **Chain Radar** (`../chain-radar/`): support-bot (Node 18+, CommonJS, 0 зависимостей: меню, категории поддержки,
+  тикеты админам, Reply-ответы, VIP-заглушка, кнопка Mini App) + Mini App (`webapp/app.js`: проверка mint по
+  DexScreener, карточка метрик, риск-бейдж, ссылки DexScreener/Axiom, VIP-модалка, поддержка/канал) + README.
+  Проверки: `node --check` app.js/bot.js OK; 36/36 проверок чистой логики в vm-песочнице; id из `app.js` == id в `index.html`.
+- **Выкат v2**: старый код в Actions (`run #223`, head `4e5667e`) отменён; в работу встал run `50814555564`
+  (head `b423a5c`). Первый цикл v2 (14:42Z) создал в state ключи `signals`, `daySummary`, `smart`, `narratives`
+  (`daySummary.date=2026-12-21`). Но до глубокой проверки никто не дошёл — light-фильтр отсекал всё
+  (`MC<min`, `Liq`, `Liq/MC`, `vol5m`), поэтому light-пороги возвращены к значениям v1
+  (Liq $4k, holders 70, top-10 45%, vol5m $150), коридор MC не менялся.
+- **Тюнинг v2** (по `lastSkip`/`deepFail`): `minSmartMoney`/`earlyMinutes`, `freshWalletSamples`/`maxFreshWalletsPct`,
+  `minWallets`, `minOrganicPct` — см. таблицу в корневом `implementation_plan.md`.
+
 
 

@@ -10,9 +10,9 @@
  *     после каждого цикла коммитит state/, чтобы прогресс не терялся.
  */
 import http from "node:http";
-import { execFileSync } from "node:child_process";
-import { ENV, ROOT } from "./config.mjs";
+import { ENV } from "./config.mjs";
 import { runScan } from "./pipeline.mjs";
+import { commitState } from "./statecommit.mjs";
 
 let last = null;
 let busy = false;
@@ -23,30 +23,8 @@ const server = http.createServer((req, res) => {
 });
 server.listen(ENV.port, () => console.log(`[run] health-check на :${ENV.port}, интервал ${ENV.scanIntervalMin} мин`));
 
-/** Закоммитить state/ в текущую ветку (в Actions — main). Ошибки не критичны. */
-function commitState() {
-  const git = (...args) => execFileSync("git", args, { cwd: ROOT, stdio: "ignore" });
-  try {
-    git("add", "state/");
-    git("-c", "user.name=signal-bot", "-c", "user.email=signal-bot@users.noreply.github.com", "commit", "-m", "chore(state): update [skip ci]");
-  } catch {
-    return false; // нечего коммитить
-  }
-  for (let i = 0; i < 3; i++) {
-    try {
-      git("push", "--quiet");
-      return true;
-    } catch {
-      // кто-то (например, ручной запуск) успел закоммитить в main — подтягиваем и пробуем ещё
-      try {
-        git("pull", "--rebase", "--autostash", "--quiet");
-      } catch {
-        try { git("rebase", "--abort"); } catch { /* ignore */ }
-      }
-    }
-  }
-  return false;
-}
+// commitState() живёт в ./statecommit.mjs: в Actions — через REST API (без git-конфликтов),
+// локально — git-фолбэк с явным user.* и логом ошибок.
 
 async function cycle() {
   if (busy) return;
@@ -55,7 +33,7 @@ async function cycle() {
     last = await runScan({});
     last = { at: last.at, dryRun: last.dryRun, due: last.due, deep: last.deep, published: last.published.length };
     console.log(`[cycle] готово: published=${last.published}`);
-    if (ENV.loopCommitState) commitState();
+    if (ENV.loopCommitState) await commitState({ log: console.log });
   } catch (e) {
     console.error("[cycle] ошибка:", e?.message || e);
   } finally {
