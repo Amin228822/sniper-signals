@@ -207,5 +207,19 @@ pump.fun (зеркала), GeckoTerminal, Solana JSON-RPC (Helius free или п
 - **Тюнинг v2** (по `lastSkip`/`deepFail`): `minSmartMoney`/`earlyMinutes`, `freshWalletSamples`/`maxFreshWalletsPct`,
   `minWallets`, `minOrganicPct` — см. таблицу в корневом `implementation_plan.md`.
 
+### (продолжение) Что показал живой лог loop-запуска и что исправлено
+
+- Loop-запуск `50814555564` (head `b423a5c`) **не зависал**: циклы шли каждые 10 мин (14:42, 14:52, 15:02, 15:12, 15:22, 15:32),
+  с 15:02 — уже с новыми порогами (`6855456` подтянулся через `pull --rebase`). Но **state перестал коммититься**
+  после внешнего пуша `6855456`: `commitState()` в `run.mjs` падал на `git push` → `git pull --rebase --autostash`
+  (молча, `stdio: ignore`). Исправлено: `src/statecommit.mjs` — коммит `state/state.json` через **GitHub REST API**
+  (contents API, при 409 — повтор с новым sha), git-фолбэк с явным `user.*` и логом ошибок; `run.mjs` вызывает
+  `commitState({ log })`; шаг workflow `Save state` теперь `node src/state-push.mjs`; в Run-шаг добавлен `GH_TOKEN`.
+- Причина `deepFail: смарт-кошельков 0 < 2`: у токенов старше нескольких минут выборка Gecko (≤300 последних сделок)
+  не покрывает первые 5 минут жизни → «ранних» структурно нет. В `computeTraderProfile()` добавлен фолбэк:
+  если выборка не покрывает старт токена, «ранними» считаются первые `earlyMinutes` **выборки** (кто купил раньше
+  остальных в видимом окне и держит ≥ 40% купленного).
+- Тесты: **40/40 pass** (добавлен кейс на фолбэк «ранних»).
+
 
 

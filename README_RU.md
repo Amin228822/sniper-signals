@@ -244,7 +244,7 @@ Workflow содержит `cron: "*/10 * * * *"` и режим `loop`: кажд�
 | `filters.minHolders` | минимум холдеров | 70 |
 | `filters.maxTop10AdjustedPct` | максимум топ-10 (adjusted) | 45% |
 | `filters.maxBundlePct` | максимум bundle/insider | 12% |
-| `filters.minOrganicPct` | минимум органического объёма | 40% |
+| `filters.minOrganicPct` | минимум органического объёма | 30% |
 | `filters.minVolumeM5Usd` | минимум объёма за 5 минут | $150 |
 | `filters.maxRiskScore` | максимальный AI Risk Score для публикации | 65 |
 | `filters.minWallets` | минимум уникальных кошельков за час (живой график, не бот) | 12 |

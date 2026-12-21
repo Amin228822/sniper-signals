@@ -28,7 +28,7 @@ export const DEFAULTS = {
     minHolders: 70,
     maxTop10AdjustedPct: 45,
     maxBundlePct: 12,
-    minOrganicPct: 40,
+    minOrganicPct: 30,
     minVolumeM5Usd: 150,
     maxRiskScore: 65,
     // «Живой» график, а не боты/свежие кошельки (см. computeTraderProfile / freshWalletShare)
