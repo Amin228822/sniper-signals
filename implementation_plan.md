@@ -226,5 +226,38 @@ pump.fun (зеркала), GeckoTerminal, Solana JSON-RPC (Helius free или п
 - Боевой `run #234` (head `4ccbd53`, loop, запущен локальным «будильником») — первый цикл 15:57:33Z закоммитил state
   через API (`a44cbc9`, author/committer `signal-bot`, parent `4ccbd53`, только `state/state.json`).
 
+---
+
+## v3 — PNL на выходе, AI Risk v2, NARRATIVE KOL, Premium-эмодзи, справки, support-bot (24.12.2026 UTC)
+
+- **Код в `main`**: `b398b78` (49 файлов). Тесты: **52/52 pass** (`node --test test/`), файлы `test/{risk,format,parsers,tracker,pipeline,emoji}.test.mjs`.
+- **AI Risk v2** (`src/analysis/risk.mjs`): 14 факторов, у каждого — `note` для новичка; `RISK_MAX=218` (сумма весов),
+  практическая шкала `SCALE=150` (≈150 «сырых» баллов = 100/100); уровни: ≤15 низкий, ≤30 умеренный, ≤55 повышенный, >55 высокий;
+  строка «Вердикт: покупать — да» из сообщений убрана (`verdictCode` остался внутри).
+- **Формат v3** (`src/analysis/format.mjs`): `formatSignal`, `formatLiveCard`, `formatResultCard`, `formatNarrative`,
+  `formatDaySummary`; `caLine()` («📜 Контракт (CA)»), `fmtPnl` (типографский минус), `exitReasonText`, новые подписи
+  («Топ-10 держателей (без пула)», «Свежие кошельки…», «Киты: 3 (держат 2 · продают 1)», «Смарт-кошельки (проверенные)»).
+- **Трекер v3** (`src/tracker.mjs`): `shouldExit` — держим 30–50 мин, при `maxPnl ≥ 30%` продление до 180 мин и трейлинг −35 %,
+  обвал −30 % за цикл закрывает сразу; `closeSignal` — удалить карточку → отправить ИТОГ → удалить прошлый ИТОГ;
+  `dayStats` — винрейт и симуляция «100 % баланса» (`results.dayStartSol`); `trackCycle` — смена суток UTC:
+  тихое закрытие → ИТОГИ ДНЯ → удаление всех сигналов/итогов дня.
+- **Пайплайн**: `postedRecently(mint)` (один пост на минт), narrative заменяет обычный сигнал, `smart`-набор в `computeWhales`,
+  `factsSnapshot` в записи сигнала, фильтр `filters.minSmartBuyers`, `strongReasons` (KOL/смарт держат, organic ≥ 60 %,
+  свежие ≤ 15 %, риск ≤ 30).
+- **Premium-эмодзи**: `src/lib/emoji.mjs` (`applyCustomEmoji`/`stripCustomEmoji`, ленивый кэш карты), `tools/emoji-ids.mjs`
+  (режим `emoji`), `data/emoji.json` — **18/26** эмодзи из 6 паков; `telegram.mjs` подставляет `<tg-emoji>` с фолбэком.
+- **Закрепы**: `src/content/pinned.mjs`, `docs/pinned/{howto,glossary,risk,day}.md`, `tools/post-pinned.mjs` (режим `pin`,
+  идемпотентно по `data/pinned.json`); в канале закреплены 4 поста (354/356/358/360).
+- **Support bot + Mini App**: `support-bot/bot.js` (админы из `TELEGRAM_ADMIN_IDS`, `commitDataApi`/`PERSIST_DATA`,
+  `SUPPORT_MAX_RUNTIME_MIN`, ответ «тикет устарел»), `docs/` → GitHub Pages (https://amin228822.github.io/sniper-signals/, 200),
+  workflow `.github/workflows/support-bot.yml` (concurrency `chain-radar-support`), `tools/dispatch.mjs` знает `support`
+  и новые режимы.
+- **Проверено в проде**: `mode=emoji` (18/26), `mode=pin` (4 закрепа), `mode=dry` (success; `candidates=51 due=37 survivors=0` —
+  тихий рынок), `mode=loop` (run `51503395838`): `Christmas` опубликован с новыми полями, `bankrupt` закрыт новым сигналом
+  (`exitPnlPct=-7.4`, `exitReason=new_signal`) — карточка удалена, ИТОГ отправлен.
+- **Важно для локальной синхронизации**: `data/emoji.json` и `data/pinned.json` генерируются в Actions — их нельзя
+  перезаписывать локальными копиями (были затёрты и восстановлены: `f32e5c8`).
+
+
 
 
