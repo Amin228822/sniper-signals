@@ -40,6 +40,8 @@ export const DEFAULTS = {
     freshWalletHours: 24,
     minSmartMoney: 2,
     minKols: 1, // применяется только если data/kol.json не пуст
+    minSmartBuyers: 0, // проверенные смарт-кошельки (state.smart ∪ kol) — порог включаем по замеру
+    earlyMinutes: 5,
   },
   whales: { tradeSol: 1.0, positionSol: 3.0, windowMin: 60 },
   watchers: { windowMin: 5 },
@@ -51,10 +53,15 @@ export const DEFAULTS = {
     trackHours: 12,
   },
   trades: { pumpLimit: 200, rpcLimit: 30 },
-  // Живые карточки, результаты (макс. PNL) и итоги дня UTC — см. src/tracker.mjs
+  // Живые карточки → выход → ИТОГ (PNL на выходе) → ИТОГИ ДНЯ UTC — см. src/tracker.mjs
   results: {
-    winPnlPct: 25, // «зачёт»: максимум после входа ≥ +25%
-    liveMinutes: 180, // сколько минут сигнал остаётся «живой карточкой»
+    holdMinMinutes: 30, // раньше не выходим
+    holdBaseMinutes: 50, // обычное время удержания
+    holdExtendedMinutes: 180, // максимум, если монета растёт (maxPnl ≥ extendMinPnlPct)
+    extendMinPnlPct: 30,
+    trailingStopFromPeakPct: 35, // откат от пика → выход
+    crashOneCyclePct: 30, // обвал за один цикл → выход
+    dayStartSol: 1, // симуляция итогов дня: старт 1 SOL
   },
   // «TWITTER NARRATIVE»: одно слово в тикерах сразу у нескольких горячих токенов
   narrative: {

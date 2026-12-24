@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>Chain Radar</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo">CR</div>
+        <div class="brand-text">
+          <h1>Chain Radar</h1>
+          <a class="channel" id="channelLink" href="https://t.me/Onchain_radar_alerts" target="_blank" rel="noopener">@Onchain_radar_alerts</a>
+        </div>
+      </div>
+      <div class="greet" id="greet">Привет 👋</div>
+    </header>
+
+    <section class="panel">
+      <h2>🔍 Быстрая проверка токена (Solana)</h2>
+      <p class="hint">Вставь mint-адрес — покажем цену, капитализацию, ликвидность и риск по публичным данным DexScreener.</p>
+      <input id="mintInput" class="input" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+             placeholder="Mint-адрес (Base58, 32–44 символа)" />
+      <button id="checkBtn" class="btn btn-primary">Проверить</button>
+      <div id="error" class="error hidden"></div>
+      <div id="card" class="card hidden"></div>
+    </section>
+
+    <section class="panel">
+      <h2>💎 VIP (скоро)</h2>
+      <p class="hint">Мгновенные сигналы, глубокие метрики и PnL-аудит — в планах.</p>
+      <button id="vipBtn" class="btn btn-ghost">💎 VIP</button>
+    </section>
+
+    <section class="panel">
+      <h2>🛠 Поддержка и канал</h2>
+      <div class="stack">
+        <button id="supportBtn" class="btn btn-ghost">🛠 Написать в поддержку</button>
+        <button id="channelBtn" class="btn btn-ghost">📡 Канал @Onchain_radar_alerts</button>
+      </div>
+    </section>
+
+    <footer class="foot">Данные: DexScreener · Это не финансовая рекомендация (NFA / DYOR)</footer>
+  </main>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <h3 id="modalTitle">VIP-раздел скоро</h3>
+      <p id="modalText">VIP-раздел скоро. Спасибо за интерес!</p>
+      <button id="modalClose" class="btn btn-primary">Понятно</button>
+    </div>
+  </div>
+
+  <script src="app.js?v=1"></script>
+</body>
+</html>

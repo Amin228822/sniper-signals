@@ -148,7 +148,30 @@ test("computeWhales: кит = крупная покупка или нетто-п
   assert.equal(w.whales, 2);
   assert.equal(w.kols, 1);
   assert.ok(!w.whaleWallets.includes("CREATOR"));
+  assert.equal(w.whalesHolding, 2);
+  assert.equal(w.whalesSelling, 0);
+  assert.equal(w.kolsHolding, 1);
   assert.equal(computeWhales(null, { now }).whales, null);
+});
+
+test("computeWhales: держат / продают (sell ≥ 50% buy) и проверенные смарт-кошельки", () => {
+  const now = 1_700_000_000_000;
+  const trades = [
+    { user: "HOLD", side: "buy", sol: 2, at: now - 5_000 }, // кит, держит
+    { user: "SELL", side: "buy", sol: 2, at: now - 6_000 }, // кит, продал 60%
+    { user: "SELL", side: "sell", sol: 1.2, at: now - 4_000 },
+    { user: "SM1", side: "buy", sol: 0.3, at: now - 3_000 }, // смарт, держит
+    { user: "SM2", side: "buy", sol: 0.4, at: now - 2_500 }, // смарт, продал ≥ 50%
+    { user: "SM2", side: "sell", sol: 0.25, at: now - 2_000 },
+  ];
+  const w = computeWhales(trades, { smart: new Set(["SM1", "SM2"]), tradeSol: 1, positionSol: 3, windowMin: 60, now });
+  assert.equal(w.whales, 2);
+  assert.equal(w.whalesHolding, 1);
+  assert.equal(w.whalesSelling, 1);
+  assert.equal(w.smartBuyers, 2);
+  assert.equal(w.smartHolding, 1);
+  assert.equal(w.smartSelling, 1);
+  assert.deepEqual(w.smartWallets.sort(), ["SM1", "SM2"]);
 });
 
 test("computeOrganic: объём создателя и «моющих» кошельков вычитается", () => {

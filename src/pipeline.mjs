@@ -73,6 +73,9 @@ export function passesFilters(f, risk, fl) {
     fail.push(`смарт-кошельков ${f.earlyHolders} < ${fl.minSmartMoney}`);
   }
   if (f.kolListSize > 0 && fl.minKols && (f.kols ?? 0) < fl.minKols) fail.push(`инфлюенсеров ${f.kols ?? 0} < ${fl.minKols}`);
+  if (f.smartBuyers != null && fl.minSmartBuyers && f.smartBuyers < fl.minSmartBuyers) {
+    fail.push(`проверенных смарт-кошельков ${f.smartBuyers} < ${fl.minSmartBuyers}`);
+  }
   if (f.whales == null) fail.push("нет данных о сделках (киты)");
   else if (f.whales < 1) fail.push("киты не зашли");
   if (f.vol?.m5 == null || num(f.vol.m5) < fl.minVolumeM5Usd) fail.push(`vol5m ${Math.round(num(f.vol?.m5))} < ${fl.minVolumeM5Usd}`);
@@ -190,6 +193,13 @@ function pickDue(state, cfg, now) {
   return due;
 }
 
+/** Был ли этот минт уже опубликован (сигнал/нарратив) за последние `hours` часов (защита от дублей). */
+function postedRecently(state, mint, now, hours = 24) {
+  const ttl = hours * 3_600_000;
+  if ((state.signals || []).some((s) => s.mint === mint && s.at && now - Number(s.at) < ttl)) return true;
+  return State.wasPublished(state, mint);
+}
+
 /**
  * Главная функция: один полный цикл.
  * @param {{dryRun?:boolean, now?:number, log?:Function, settings?:object, send?:Function}} [opts]
@@ -226,7 +236,7 @@ export async function runScan(opts = {}) {
     pairFor: async (mint) => {
       const map = await d.dex.getPairs([mint]);
       const pf = d.dex.pairFacts(map.get(mint));
-      return pf ? { mcUsd: pf.mcUsd, priceUsd: pf.priceUsd } : null;
+      return pf ? { mcUsd: pf.mcUsd, priceUsd: pf.priceUsd, liqUsd: pf.liqUsd, priceChange1h: pf.priceChange?.h1 ?? null } : null;
     },
     edit: (opts.deps && opts.deps.edit) || ((msgId, html) => editSignal(ENV.telegramChatId, msgId, html)),
     del: (opts.deps && opts.deps.del) || ((msgId) => deleteMessage(ENV.telegramChatId, msgId)),
@@ -389,6 +399,7 @@ export async function runScan(opts = {}) {
     const watchers = computeWatchers(trades, { windowMin: cfg.watchers.windowMin, now });
     const whalesInfo = computeWhales(trades, {
       kol,
+      smart: new Set(Object.keys(state.smart || {})),
       tradeSol: cfg.whales.tradeSol,
       positionSol: cfg.whales.positionSol,
       windowMin: cfg.whales.windowMin,
@@ -441,7 +452,15 @@ export async function runScan(opts = {}) {
       mintAuthority: rug?.mintAuthority ?? null,
       freezeAuthority: rug?.freezeAuthority ?? null,
       whales: whalesInfo.whales,
+      whalesHolding: whalesInfo.whalesHolding ?? null,
+      whalesSelling: whalesInfo.whalesSelling ?? null,
       kols: whalesInfo.kols,
+      kolsHolding: whalesInfo.kolsHolding ?? null,
+      kolsSelling: whalesInfo.kolsSelling ?? null,
+      smartBuyers: whalesInfo.smartBuyers ?? null,
+      smartHolding: whalesInfo.smartHolding ?? null,
+      smartSelling: whalesInfo.smartSelling ?? null,
+      priceChange1h: s.pair?.priceChange?.h1 ?? null,
       organicPct,
       wallets: profile?.wallets ?? null,
       tradesPerWallet: profile?.tradesPerWallet ?? null,
@@ -449,6 +468,7 @@ export async function runScan(opts = {}) {
       earlyHolders: profile?.earlyHolders ?? null,
       freshWalletsPct: freshInfo?.pct ?? null,
       kolListSize: kol.size,
+      smartListSize: Object.keys(state.smart || {}).length,
       watchers: watchers.watchers,
       uniqueBuyers5m: watchers.uniqueBuyers,
       socialHeat: social.socialHeat,
@@ -464,12 +484,12 @@ export async function runScan(opts = {}) {
     const risk = riskScore(facts);
     // «Хороший токен»: смарт-мани/инфлюенсеры покупают и держат + чистый ончейн → особый баннер в сообщении
     const strongReasons = [];
-    if ((facts.kols ?? 0) >= 1) strongReasons.push(`инфлюенсеры покупают (${facts.kols})`);
-    if ((facts.earlyHolders ?? 0) >= 3) strongReasons.push(`ранние кошельки держат (${facts.earlyHolders})`);
+    if ((facts.kolsHolding ?? 0) >= 1) strongReasons.push(`KOL держат (${facts.kolsHolding})`);
+    if ((facts.smartHolding ?? 0) >= 1) strongReasons.push(`смарт-кошельки держат (${facts.smartHolding})`);
     if ((facts.organicPct ?? 0) >= 60) strongReasons.push(`organic ${Math.round(facts.organicPct)}%`);
-    if (facts.freshWalletsPct != null && facts.freshWalletsPct <= 15) strongReasons.push(`fresh wallets ${facts.freshWalletsPct}%`);
-    if (risk.score <= 40) strongReasons.push(`риск ${risk.score}/100`);
-    facts.strong = strongReasons.length >= 3 && ((facts.kols ?? 0) >= 1 || (facts.earlyHolders ?? 0) >= 3);
+    if (facts.freshWalletsPct != null && facts.freshWalletsPct <= 15) strongReasons.push(`свежие кошельки ${facts.freshWalletsPct}%`);
+    if (risk.score <= 30) strongReasons.push(`риск ${risk.score}/100`);
+    facts.strong = strongReasons.length >= 3 && ((facts.kolsHolding ?? 0) >= 1 || (facts.smartHolding ?? 0) >= 1);
     facts.strongReasons = strongReasons;
     const verdict = passesFilters(facts, risk, cfg.filters);
     report.deep += 1;
@@ -486,14 +506,28 @@ export async function runScan(opts = {}) {
       continue;
     }
 
-    const aiText = await d.ai(facts, risk).catch(() => null);
-    const html = formatSignal(facts, risk, { aiText, now });
-
-    if (dryRun) {
-      log(`\n----- DRY RUN: $${facts.symbol} -----\n${html.replace(/<[^>]+>/g, "")}\n----- /DRY RUN -----`);
-      report.published.push({ mint, symbol: facts.symbol, dryRun: true });
+    // Один минт — одно сообщение: если токен уже выходил за сутки, пропускаем (защита от дублей)
+    if (postedRecently(state, mint, now, 24)) {
+      s.t.lastSkip = "dedupe: уже публиковали за 24ч";
+      report.skipped.push({ mint, symbol: facts.symbol, why: "dedupe" });
+      log(`[dedupe] $${facts.symbol || mint.slice(0, 6)} уже был — пропускаю`);
       continue;
     }
+
+    const aiText = await d.ai(facts, risk).catch(() => null);
+
+    // Горячий нарратив → пост NARRATIVE KOL (заменяет обычный сигнал, не добавляется к нему)
+    let narrKeyword = null;
+    let narrCount = 0;
+    if (cfg.narrative?.enabled && hotNarrative && hasKeyword({ symbol: facts.symbol, name: facts.name }, hotNarrative.keyword)) {
+      const lastAt = num(state.narratives?.[hotNarrative.keyword]);
+      const cooldownMs = (num(cfg.narrative.cooldownHours) || 6) * 3_600_000;
+      if (!lastAt || now - lastAt >= cooldownMs) {
+        narrKeyword = hotNarrative.keyword;
+        narrCount = hotNarrative.hotCount || hotNarrative.count;
+      }
+    }
+    const kind = narrKeyword ? "narrative" : "signal";
 
     // Запись для трекера: вход по текущему MC, мета для живых карточек и итогов дня
     const recBase = {
@@ -501,57 +535,57 @@ export async function runScan(opts = {}) {
       symbol: facts.symbol,
       name: facts.name,
       migrated,
-      keyword: null,
-      narrativeCount: 0,
+      keyword: narrKeyword,
+      narrativeCount: narrCount,
       entryMc: Math.round(num(facts.mcUsd) || 0),
       entryPrice: num(facts.priceUsd) || 0,
+      factsSnapshot: facts,
       meta: {
         holders,
         top10AdjustedPct: facts.top10AdjustedPct,
         organicPct,
         whales: facts.whales,
+        whalesHolding: facts.whalesHolding,
+        whalesSelling: facts.whalesSelling,
         kols: facts.kols,
+        kolsHolding: facts.kolsHolding,
+        kolsSelling: facts.kolsSelling,
+        smartBuyers: facts.smartBuyers,
+        smartHolding: facts.smartHolding,
+        smartSelling: facts.smartSelling,
         smartWallets: facts.earlyHolders,
         freshWalletsPct: facts.freshWalletsPct,
         riskScore: risk.score,
-        verdict: risk.verdict,
+        riskLevel: risk.levelRu,
         watchers: facts.watchers,
         earlyWallets: profile?.earlyWallets || [],
       },
     };
 
-    try {
-      // Прошлый сигнал превращается в «ИТОГ» (с макс. PNL), старые итоги удаляются —
-      // в канале остаются два сообщения: итог прошлого и текущий сигнал.
-      await Tracker.prepareSlot({ state, kind: "signal", now, cfg, d: trackDeps, log, out: {} });
-      const msg = await d.send(html);
-      Tracker.registerSignal({ state, now, rec: { ...recBase, kind: "signal", msgId: msg?.message_id ?? null } });
-      State.markPublished(state, { mint, symbol: facts.symbol, msgId: msg?.message_id ?? null }, now);
-      s.t.published = true;
-      report.published.push({ mint, symbol: facts.symbol, msgId: msg?.message_id ?? null });
-      log(`[published] $${facts.symbol} risk=${risk.score} msg=${msg?.message_id ?? "?"}`);
+    const html = kind === "narrative"
+      ? formatNarrative({ ...recBase }, { risk, count: narrCount, now })
+      : formatSignal(facts, risk, { aiText, now });
 
-      // Срочный пост «TWITTER NARRATIVE», если тема разгоняется (не чаще cooldownHours по слову)
-      if (cfg.narrative?.enabled && hotNarrative && hasKeyword({ symbol: facts.symbol, name: facts.name }, hotNarrative.keyword)) {
-        const lastAt = num(state.narratives?.[hotNarrative.keyword]);
-        const cooldownMs = (num(cfg.narrative.cooldownHours) || 6) * 3_600_000;
-        if (!lastAt || now - lastAt >= cooldownMs) {
-          const count = hotNarrative.hotCount || hotNarrative.count;
-          const narrRec = { ...recBase, kind: "narrative", keyword: hotNarrative.keyword, narrativeCount: count, msgId: null };
-          try {
-            await Tracker.prepareSlot({ state, kind: "narrative", now, cfg, d: trackDeps, log, out: {} });
-            const nMsg = await d.send(formatNarrative(narrRec, { count }));
-            narrRec.msgId = nMsg?.message_id ?? null;
-            Tracker.registerSignal({ state, now, rec: narrRec });
-            state.narratives = state.narratives || {};
-            state.narratives[hotNarrative.keyword] = now;
-            report.published.push({ mint, symbol: facts.symbol, narrative: hotNarrative.keyword, msgId: narrRec.msgId });
-            log(`[narrative] $${facts.symbol} keyword=${hotNarrative.keyword} hot=${count} msg=${narrRec.msgId ?? "?"}`);
-          } catch (e) {
-            log(`[narrative] не отправлен: ${e.message}`);
-          }
-        }
+    if (dryRun) {
+      log(`\n----- DRY RUN: $${facts.symbol} (${kind}) -----\n${html.replace(/<[^>]+>/g, "")}\n----- /DRY RUN -----`);
+      report.published.push({ mint, symbol: facts.symbol, dryRun: true, kind });
+      continue;
+    }
+
+    try {
+      // Прошлый активный того же типа закрывается: его карточка удаляется, публикуется ИТОГ
+      // (старый ИТОГ при этом удаляется) — в канале один ИТОГ + активные карточки.
+      await Tracker.prepareSlot({ state, kind, now, cfg, d: trackDeps, log, out: {} });
+      const msg = await d.send(html);
+      Tracker.registerSignal({ state, now, rec: { ...recBase, kind, msgId: msg?.message_id ?? null } });
+      State.markPublished(state, { mint, symbol: facts.symbol, msgId: msg?.message_id ?? null }, now);
+      if (narrKeyword) {
+        state.narratives = state.narratives || {};
+        state.narratives[narrKeyword] = now;
       }
+      s.t.published = true;
+      report.published.push({ mint, symbol: facts.symbol, kind, msgId: msg?.message_id ?? null });
+      log(`[published] $${facts.symbol} kind=${kind}${narrKeyword ? ` keyword=${narrKeyword} hot=${narrCount}` : ""} risk=${risk.score} msg=${msg?.message_id ?? "?"}`);
     } catch (e) {
       report.skipped.push({ mint, symbol: facts.symbol, why: `telegram: ${e.message}` });
       log(`[telegram] ${e.message}`);

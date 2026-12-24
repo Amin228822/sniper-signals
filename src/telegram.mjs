@@ -4,6 +4,9 @@
  */
 import { ENV } from "./config.mjs";
 import { fetchJson } from "./lib/http.mjs";
+import { applyCustomEmoji, stripCustomEmoji } from "./lib/emoji.mjs";
+
+const EMOJI_ERR = /emoji|entities|parse/i;
 
 export async function tgApi(method, payload = {}, { token = ENV.telegramToken } = {}) {
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN не задан");
@@ -28,27 +31,38 @@ export async function getChat(chatId = ENV.telegramChatId, opts = {}) {
 
 /**
  * Отправить сигнал (HTML). Возвращает отправленное сообщение (message_id и т.д.).
+ * Перед отправкой эмодзи из data/emoji.json оборачиваются в <tg-emoji> (Telegram Premium);
+ * если Telegram не принял разметку — автоматический повтор с обычными эмодзи.
  */
-export async function sendSignal(html, { chatId = ENV.telegramChatId, disablePreview = true } = {}) {
+export async function sendSignal(html, { chatId = ENV.telegramChatId, disablePreview = true, emojiMap = null } = {}) {
   if (!chatId) throw new Error("TELEGRAM_CHAT_ID не задан");
   if (String(html).length > 4096) throw new Error("сообщение длиннее 4096 символов");
-  return tgApi("sendMessage", {
-    chat_id: chatId,
-    text: html,
-    parse_mode: "HTML",
-    link_preview_options: { is_disabled: Boolean(disablePreview) },
-  });
+  const rich = applyCustomEmoji(html, emojiMap || undefined);
+  const payload = { chat_id: chatId, parse_mode: "HTML", link_preview_options: { is_disabled: Boolean(disablePreview) } };
+  try {
+    return await tgApi("sendMessage", { ...payload, text: rich });
+  } catch (e) {
+    if (rich !== html && EMOJI_ERR.test(String(e.message))) {
+      console.log("[tg] custom emoji не приняты — отправляю без них");
+      return tgApi("sendMessage", { ...payload, text: stripCustomEmoji(html) });
+    }
+    throw e;
+  }
 }
 
-/** Редактирование ранее отправленного сообщения (если понадобится обновлять цифры). */
-export async function editSignal(chatId, messageId, html) {
-  return tgApi("editMessageText", {
-    chat_id: chatId,
-    message_id: messageId,
-    text: html,
-    parse_mode: "HTML",
-    link_preview_options: { is_disabled: true },
-  });
+/** Редактирование ранее отправленного сообщения (живая карточка / ИТОГ). */
+export async function editSignal(chatId, messageId, html, { emojiMap = null } = {}) {
+  const rich = applyCustomEmoji(html, emojiMap || undefined);
+  const payload = { chat_id: chatId, message_id: messageId, parse_mode: "HTML", link_preview_options: { is_disabled: true } };
+  try {
+    return await tgApi("editMessageText", { ...payload, text: rich });
+  } catch (e) {
+    if (rich !== html && EMOJI_ERR.test(String(e.message))) {
+      console.log("[tg] custom emoji не приняты — редактирую без них");
+      return tgApi("editMessageText", { ...payload, text: stripCustomEmoji(html) });
+    }
+    throw e;
+  }
 }
 
 /** Удалить сообщение бота (например, старый ИТОГ, когда пришёл новый сигнал). */

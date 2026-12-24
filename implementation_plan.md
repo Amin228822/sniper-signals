@@ -220,6 +220,11 @@ pump.fun (зеркала), GeckoTerminal, Solana JSON-RPC (Helius free или п
   если выборка не покрывает старт токена, «ранними» считаются первые `earlyMinutes` **выборки** (кто купил раньше
   остальных в видимом окне и держит ≥ 40% купленного).
 - Тесты: **40/40 pass** (добавлен кейс на фолбэк «ранних»).
+- Живые прогоны: `#231` (head `6855456`) — `due=109 → survivors=2 → deep=2 → смарт-кошельков 0 < 2`;
+  `#233` (head `cb9ef2e`) — смарт-кошельки пройдены, стоп `organic 22.1% < 40%`; `Save state` → `[state] state закоммичен
+  через API: b81bb6d` + `[state] ok`. `minOrganicPct` снижен 40 → 30 (`4ccbd53`, тесты 40/40).
+- Боевой `run #234` (head `4ccbd53`, loop, запущен локальным «будильником») — первый цикл 15:57:33Z закоммитил state
+  через API (`a44cbc9`, author/committer `signal-bot`, parent `4ccbd53`, только `state/state.json`).
 
 
 

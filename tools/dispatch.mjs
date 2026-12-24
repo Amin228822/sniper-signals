@@ -9,7 +9,8 @@
  * Токен GitHub берётся из хранилища учётных данных Windows (git credential fill)
  * и нигде не сохраняется.
  *
- * Запуск вручную:  node tools/dispatch.mjs [scan|dry|diagnose|loop]
+ * Запуск вручную:  node tools/dispatch.mjs [scan|dry|diagnose|loop|emoji|pin|support]
+ *   support — отдельный workflow support-bot.yml (бот поддержки, тот же приём: один run за раз).
  * Поставить в Планировщик БЕЗ окна консоли (один раз, из PowerShell):
  *   schtasks /Create /F /SC MINUTE /MO 10 /TN "sniper-signals-dispatch" ^
  *     /TR "wscript.exe //B //Nologo \"<путь>\sniper-signals\tools\dispatch-hidden.vbs\""
@@ -19,8 +20,13 @@ import { execFileSync } from "node:child_process";
 
 const OWNER = "Amin228822";
 const REPO = "sniper-signals";
-const mode = ["scan", "dry", "diagnose", "loop"].includes(process.argv[2]) ? process.argv[2] : "loop";
+const MODES = ["scan", "dry", "diagnose", "loop", "emoji", "pin", "support"];
+const want = MODES.includes(process.argv[2]) ? process.argv[2] : "loop";
+const isSupport = want === "support";
+const workflow = isSupport ? "support-bot.yml" : "scan.yml";
+const mode = want;
 const BUSY = new Set(["in_progress", "queued", "waiting", "requested", "pending"]);
+const wfUrl = (suffix) => `https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/${workflow}/${suffix}`;
 
 function token() {
   if (process.env.GITHUB_TOKEN) return process.env.GITHUB_TOKEN.trim();
@@ -42,7 +48,7 @@ const headers = {
 
 // 1) Не плодим запуски: если workflow уже выполняется или ждёт в очереди — выходим.
 try {
-  const runsRes = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/scan.yml/runs?per_page=15`, {
+  const runsRes = await fetch(wfUrl("runs?per_page=15"), {
     headers,
     signal: AbortSignal.timeout(30000),
   });
@@ -59,10 +65,10 @@ try {
 }
 
 // 2) Запуск
-const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/scan.yml/dispatches`, {
+const res = await fetch(wfUrl("dispatches"), {
   method: "POST",
   headers: { ...headers, "content-type": "application/json" },
-  body: JSON.stringify({ ref: "main", inputs: { mode } }),
+  body: JSON.stringify(isSupport ? { ref: "main" } : { ref: "main", inputs: { mode } }),
   signal: AbortSignal.timeout(30000),
 });
 

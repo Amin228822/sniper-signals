@@ -1,0 +1,45 @@
+name: Support bot
+
+on:
+  schedule:
+    # Подхват каждые 10 минут: бот работает циклами ~5ч45м (лимит Actions 6ч); пока
+    # запуск активен, новые ждут в очереди (concurrency) и стартуют следом.
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chain-radar-support
+  cancel-in-progress: false
+
+jobs:
+  support:
+    runs-on: ubuntu-latest
+    timeout-minutes: 357
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # Зависимостей нет — npm ci не нужен.
+      - name: Run
+        env:
+          BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          ADMIN_IDS: ${{ secrets.TELEGRAM_ADMIN_IDS }}
+          WEBAPP_URL: https://amin228822.github.io/sniper-signals/
+          CHANNEL_USERNAME: "@Onchain_radar_alerts"
+          SUPPORT_BOT_NAME: Chain Radar Bot
+          PERSIST_DATA: "0"
+          SUPPORT_MAX_RUNTIME_MIN: "345"
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          MAX=$(( SUPPORT_MAX_RUNTIME_MIN * 60 ))
+          code=0
+          timeout --signal=TERM "$MAX" node support-bot/bot.js || code=$?
+          echo "support-bot exit=$code"

@@ -1,0 +1,13 @@
+{
+  "name": "chain-radar-support-bot",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Chain Radar: Telegram-бот поддержки и меню (без зависимостей, long polling)",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

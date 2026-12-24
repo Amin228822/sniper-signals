@@ -105,6 +105,7 @@ export function pairFacts(pair) {
       : [],
     websites: Array.isArray(pair?.info?.websites) ? pair.info.websites.map((w) => w.url || "") : [],
     boosts: pair.boosts && typeof pair.boosts === "object" ? { active: num(pair.boosts.active), total: num(pair.boosts.total) } : null,
+    priceChange: { m5: num(pair?.priceChange?.m5), m15: num(pair?.priceChange?.m15), h1: num(pair?.priceChange?.h1) },
     dexId: pair.dexId || "",
     pairAddress: pair.pairAddress || "",
     name: pair?.baseToken?.name || "",

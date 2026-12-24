@@ -126,25 +126,27 @@ test("полный цикл: находит токен, считает факт�
   assert.equal(sent.length, 1);
   const html = sent[0];
   assert.match(html, /🚨 <b>\$TST<\/b> · Solana/);
-  assert.match(html, /🟢 Bonding curve — ещё не мигрировал/);
-  assert.match(html, /💎 <b>СИЛЬНЫЙ СИГНАЛ<\/b> — /);
+  assert.match(html, /· 🟢 Bonding curve/);
   assert.match(html, /• MC: <b>\$85k<\/b>/);
   assert.match(html, /• Ликвидность: \$12k · 14\.1% от MC/);
   assert.match(html, /• Возраст: 4ч/);
   assert.match(html, /• Всего: 450/);
-  assert.match(html, /• Топ-10 \(Adjusted\): 18%/);
-  assert.match(html, /• Киты: 1 · инфлюенсеры: 0/);
-  assert.match(html, /• Смарт-кошельки \(рано купили и держат\): 3/);
+  assert.match(html, /• Топ-10 держателей \(без пула\): 18%/);
+  assert.match(html, /• Киты: 1 \(держат 1 · продают 0\)/);
+  assert.match(html, /• Инфлюенсеры \(KOL\): 0 \(держат 0 · продают 0\)/);
+  assert.match(html, /• Ранние покупатели \(держат\): 3/);
   assert.match(html, /• Organic volume: 100%/);
   assert.match(html, /• кошельков 14 · сделок\/кошелёк 1 · топ-кошелёк 27\.9% объёма/);
-  assert.match(html, /• 🆕 Fresh wallets: 10%/);
+  assert.match(html, /• Свежие кошельки \(новые, без истории\): 10%/);
   assert.match(html, /→ <b>HIGH<\/b>/);
   assert.match(html, /• 👁 Наблюдают за 5 мин: 6/);
-  assert.match(html, /AI Risk Score: <b>\d+\/100<\/b> · (низкий|средний|высокий)/);
-  assert.match(html, /• Bundle\/Cluster: 1 кошелёк \(5% supply\)/);
-  assert.match(html, /Вердикт: <b>покупать — да<\/b>/);
+  assert.match(html, /AI Risk Score: <b>\d+\/100<\/b> · (низкий|умеренный|повышенный|высокий)/);
+  assert.match(html, /• Бандлы\/кластеры: 1 кошелёк \(5% supply\)/);
+  assert.ok(!html.includes("Вердикт"), "строки «Вердикт: покупать — да» больше нет");
+  assert.match(html, new RegExp(`📜 Контракт \\(CA\\): <code>${MINT}</code>`));
   assert.match(html, /<i>Данные: DexScreener · pump\.fun · RugCheck/);
   assert.ok(!html.includes("Discover"));
+  assert.equal(report.published[0].kind, "signal");
 
   const st = JSON.parse(readFileSync(statePath, "utf8"));
   assert.equal(st.published.length, 1);
@@ -160,6 +162,25 @@ test("повторный запуск не публикует тот же ток
   const second = await runScan({ now: now + 15 * 60_000, dryRun: false, statePath, deps, settings: s, log: quiet });
   assert.equal(second.published.length, 0);
   assert.equal(sent.length, 1);
+});
+
+test("дедупликация: если минт уже выходил за сутки (есть в state.signals) — второй пост не уходит", async () => {
+  const { writeFileSync } = await import("node:fs");
+  const { deps, sent } = fakes();
+  const statePath = tmpState();
+  // симулируем, что этот минт уже публиковался час назад (старая версия состояния без published)
+  writeFileSync(
+    statePath,
+    JSON.stringify({
+      daySummary: { date: "2026-01-02", at: 0 },
+      signals: [{ mint: MINT, symbol: "TST", kind: "signal", status: "closed", at: now - 3_600_000, day: "2026-01-02", msgId: 5 }],
+    }),
+    "utf8"
+  );
+  const report = await runScan({ now, dryRun: false, statePath, deps, settings: loadSettings(), log: quiet });
+  assert.equal(report.published.length, 0);
+  assert.equal(sent.length, 0);
+  assert.ok(report.skipped.some((x) => x.why === "dedupe"), "должен сработать dedupe");
 });
 
 test("квота maxPerDay блокирует публикацию", async () => {
@@ -210,7 +231,7 @@ test("MC-коридор: токен на bonding curve с MC $70k ещё про�
   const report = await runScan({ now, dryRun: false, statePath, deps, settings: loadSettings(), log: quiet });
   assert.equal(report.published.length, 1);
   assert.equal(sent.length, 1);
-  assert.match(sent[0], /🟢 Bonding curve — ещё не мигрировал/);
+  assert.match(sent[0], /· 🟢 Bonding curve/);
 });
 
 test("MC-коридор: токен ниже $17k не публикуется", async () => {

@@ -38,8 +38,14 @@ export function computeWatchers(trades, { windowMin = 5, now = Date.now() } = {}
  * Киты (крупные кошельки) и инфлюенсеры (KOL из data/kol.json), которые ЗАШЛИ (купили).
  * Кит = покупка на сумму ≥ tradeSol SOL или нетто-позиция ≥ positionSol SOL за окно.
  */
-export function computeWhales(trades, { kol = new Set(), tradeSol = 1, positionSol = 3, windowMin = 60, now = Date.now(), creator = null } = {}) {
-  if (!Array.isArray(trades) || !trades.length) return { whales: null, whaleWallets: [], kols: null, kolWallets: [] };
+export function computeWhales(trades, { kol = new Set(), smart = new Set(), tradeSol = 1, positionSol = 3, windowMin = 60, now = Date.now(), creator = null } = {}) {
+  if (!Array.isArray(trades) || !trades.length) {
+    return {
+      whales: null, whaleWallets: [], whalesHolding: null, whalesSelling: null,
+      kols: null, kolWallets: [], kolsHolding: null, kolsSelling: null,
+      smartBuyers: null, smartWallets: [], smartHolding: null, smartSelling: null,
+    };
+  }
   const win = inWindow(trades, windowMin, now);
   const net = new Map();
   for (const t of win) {
@@ -59,7 +65,49 @@ export function computeWhales(trades, { kol = new Set(), tradeSol = 1, positionS
   for (const t of win) {
     if (t.side === "buy" && kol.has(t.user)) kolSet.add(t.user);
   }
-  return { whales: whaleSet.size, whaleWallets: [...whaleSet].slice(0, 12), kols: kolSet.size, kolWallets: [...kolSet].slice(0, 12) };
+  // Поток «держат / продают»: продал ≥ 50% купленного → активно продаёт (selling).
+  const flows = new Map();
+  for (const t of win) {
+    if (!t.user) continue;
+    const f = flows.get(t.user) || { buy: 0, sell: 0 };
+    if (t.side === "buy") f.buy += num(t.sol);
+    else f.sell += num(t.sol);
+    flows.set(t.user, f);
+  }
+  const isSelling = (w) => {
+    const f = flows.get(w);
+    return Boolean(f) && f.sell > 0 && f.sell >= 0.5 * f.buy;
+  };
+  const countFlow = (set) => {
+    let holding = 0;
+    let selling = 0;
+    for (const w of set) {
+      if (isSelling(w)) selling++;
+      else holding++;
+    }
+    return { holding, selling };
+  };
+  const whaleFlow = countFlow(whaleSet);
+  const kolFlow = countFlow(kolSet);
+  const smartSet = new Set();
+  for (const t of win) {
+    if (t.side === "buy" && smart && typeof smart.has === "function" && smart.has(t.user)) smartSet.add(t.user);
+  }
+  const smartFlow = countFlow(smartSet);
+  return {
+    whales: whaleSet.size,
+    whaleWallets: [...whaleSet].slice(0, 12),
+    whalesHolding: whaleFlow.holding,
+    whalesSelling: whaleFlow.selling,
+    kols: kolSet.size,
+    kolWallets: [...kolSet].slice(0, 12),
+    kolsHolding: kolFlow.holding,
+    kolsSelling: kolFlow.selling,
+    smartBuyers: smartSet.size,
+    smartWallets: [...smartSet].slice(0, 12),
+    smartHolding: smartFlow.holding,
+    smartSelling: smartFlow.selling,
+  };
 }
 
 /**
