@@ -1,18 +1,6 @@
 {
  "v": 1,
  "tracked": {
-  "4VGwosqWWhKGN2znULxte6aNfcow2fphH9L7Aq3Dpump": {
-   "mint": "4VGwosqWWhKGN2znULxte6aNfcow2fphH9L7Aq3Dpump",
-   "symbol": "mittens",
-   "name": "mittens",
-   "createdAt": 0,
-   "pool": null,
-   "firstSeenAt": 1798265891320,
-   "evalBucket": 5,
-   "lastEvalAt": 1798295840801,
-   "evalCount": 6,
-   "lastSkip": "light: возраст, vol5m"
-  },
   "2Rkrqh3soasScZrUCRGbehViSBKotsA6XXgY2Fxp2XyM": {
    "mint": "2Rkrqh3soasScZrUCRGbehViSBKotsA6XXgY2Fxp2XyM",
    "symbol": "JELLYT",
@@ -22,66 +10,6 @@
    "firstSeenAt": 1798266491328,
    "evalBucket": 5,
    "lastEvalAt": 1798295840801,
-   "evalCount": 6,
-   "lastSkip": "light: MC<min, Liq, Liq/MC, vol5m"
-  },
-  "8w5Kq94zThn7szR5axwJTvU6HdB8UHztJgR8K4rnpump": {
-   "mint": "8w5Kq94zThn7szR5axwJTvU6HdB8UHztJgR8K4rnpump",
-   "symbol": "$GOAT",
-   "name": "$GOAT / SOL",
-   "createdAt": 1798266406000,
-   "pool": "9XZiyRpfFG2dxsAU5GqK4uDdJFnABTgMCAeyVwKazKTK",
-   "firstSeenAt": 1798266491328,
-   "evalBucket": 5,
-   "lastEvalAt": 1798295231682,
-   "evalCount": 6,
-   "lastSkip": "light: MC<min, Liq, vol5m"
-  },
-  "AC5YRpmvcMxJpZkfdDoiwgF1bRDP6qNRBd25aCq6CZvE": {
-   "mint": "AC5YRpmvcMxJpZkfdDoiwgF1bRDP6qNRBd25aCq6CZvE",
-   "symbol": "FlyTrader",
-   "name": "FlyTrader / SOL",
-   "createdAt": 1798266400000,
-   "pool": "EMuCFinJpQJw8TfNqZs2grXzEgEyeyzg88XePySFR4V9",
-   "firstSeenAt": 1798266491328,
-   "evalBucket": 5,
-   "lastEvalAt": 1798295231682,
-   "evalCount": 6,
-   "lastSkip": "light: MC>max, Liq, Liq/MC, vol5m"
-  },
-  "bd2qjouVEb1hHN3R9Vqrs4U6D8Jg9fVSv6oSvQs8D8w": {
-   "mint": "bd2qjouVEb1hHN3R9Vqrs4U6D8Jg9fVSv6oSvQs8D8w",
-   "symbol": "JESUS",
-   "name": "JESUS / SOL",
-   "createdAt": 1798266397000,
-   "pool": "38PpWuUGAYamDstzUwf95beMQyv2jjjmuviJWijPq64m",
-   "firstSeenAt": 1798266491328,
-   "evalBucket": 5,
-   "lastEvalAt": 1798295231682,
-   "evalCount": 6,
-   "lastSkip": "light: MC>max, Liq, Liq/MC, vol5m"
-  },
-  "DJaxFSz68bF9H6sJSXrso7KXgPdDFr5mos3rJs7Q9XkL": {
-   "mint": "DJaxFSz68bF9H6sJSXrso7KXgPdDFr5mos3rJs7Q9XkL",
-   "symbol": "LIBRE",
-   "name": "LIBRE / SOL",
-   "createdAt": 1798266228000,
-   "pool": "6433jfL3sBZcBaNgzeSkcB7VJGnojaESCNxmLbduAoNm",
-   "firstSeenAt": 1798266491328,
-   "evalBucket": 5,
-   "lastEvalAt": 1798295231682,
-   "evalCount": 6,
-   "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
-  },
-  "9EjYuyqMRMjt9P9svx88T4KVdVDWGzhgHVkgB2YCan5h": {
-   "mint": "9EjYuyqMRMjt9P9svx88T4KVdVDWGzhgHVkgB2YCan5h",
-   "symbol": "Prompt",
-   "name": "Prompt / SOL",
-   "createdAt": 1798266105000,
-   "pool": "7N7QE6AMziRSzv8NygsRJR8h3do4GhiiWFUKEMQaYikC",
-   "firstSeenAt": 1798266491328,
-   "evalBucket": 5,
-   "lastEvalAt": 1798295231682,
    "evalCount": 6,
    "lastSkip": "light: MC<min, Liq, Liq/MC, vol5m"
   },
@@ -349,18 +277,6 @@
    "lastEvalAt": 1798297640820,
    "evalCount": 6,
    "lastSkip": "light: MC>max, Liq, Liq/MC, vol5m"
-  },
-  "HAPAzuVfxSpBncsXSQeQnoQ68Q9ZTXh4uUEU5MoM64pi": {
-   "mint": "HAPAzuVfxSpBncsXSQeQnoQ68Q9ZTXh4uUEU5MoM64pi",
-   "symbol": "SANT",
-   "name": "SANT / SOL",
-   "createdAt": 1798265955000,
-   "pool": "6ZmvNBcKzfYUQnSkchx7q2YB8sLY44BcNFvBLiy4H7i8",
-   "firstSeenAt": 1798268891395,
-   "evalBucket": 5,
-   "lastEvalAt": 1798295231682,
-   "evalCount": 5,
-   "lastSkip": "light: Liq, Liq/MC, vol5m"
   },
   "4b36A1GbBNDnv1ULAb6miL1PKxoUP4JigazgxkmYnyPF": {
    "mint": "4b36A1GbBNDnv1ULAb6miL1PKxoUP4JigazgxkmYnyPF",
@@ -710,18 +626,6 @@
    "lastEvalAt": 1798299440837,
    "evalCount": 6,
    "lastSkip": "light: Liq, Liq/MC, vol5m"
-  },
-  "BWmE62aj1c5dgZMM1D5zrJgPBbJxicgDVz2DEUTpump": {
-   "mint": "BWmE62aj1c5dgZMM1D5zrJgPBbJxicgDVz2DEUTpump",
-   "symbol": "USOV",
-   "name": "USOV / SOL",
-   "createdAt": 1798266248000,
-   "pool": "5YTbpj3w7ZsCfCrWk1Tf747vhaeU53Newmmgxpak9H5d",
-   "firstSeenAt": 1798271291493,
-   "evalBucket": 5,
-   "lastEvalAt": 1798295231682,
-   "evalCount": 5,
-   "lastSkip": "light: возраст, MC>max, Liq/MC"
   },
   "J9YbX4cv93K8tWgpybnHGfVvjUR32dUobbvDMo74pump": {
    "mint": "J9YbX4cv93K8tWgpybnHGfVvjUR32dUobbvDMo74pump",
@@ -1909,9 +1813,9 @@
    "createdAt": 1798280496000,
    "pool": "Gzy8pdKk16fxgrmBqymynfk6uZgmyjdfWe7fQRXRNDE5",
    "firstSeenAt": 1798280579291,
-   "evalBucket": 4,
-   "lastEvalAt": 1798302440859,
-   "evalCount": 5,
+   "evalBucket": 5,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 6,
    "lastSkip": "light: MC<min, Liq, Liq/MC, vol5m"
   },
   "8CJwPQ3H5eNuSjDAKvgRumcb9tD8NKxVG32926hj1Ksn": {
@@ -2030,9 +1934,9 @@
    "createdAt": 1798280542000,
    "pool": "GzXdvFTwacFyS2g5NadqzLeRdTRUx8u7nF4NUrhtvr7P",
    "firstSeenAt": 1798281179295,
-   "evalBucket": 4,
-   "lastEvalAt": 1798302440859,
-   "evalCount": 5,
+   "evalBucket": 5,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 6,
    "lastSkip": "light: Liq, Liq/MC, vol5m"
   },
   "7taDJJokqQLFyNBhNgzK782aPQ2cpWSTxCre7SjjLCtz": {
@@ -2871,9 +2775,9 @@
    "createdAt": 1798287721000,
    "pool": "9tLJMt718QEgtB2TwU4tNJQXnrsY8iZ4pVq2SFy9kVf1",
    "firstSeenAt": 1798287779437,
-   "evalBucket": 3,
-   "lastEvalAt": 1798298840830,
-   "evalCount": 4,
+   "evalBucket": 4,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 5,
    "lastSkip": "light: MC<min, Liq, Liq/MC, vol5m"
   },
   "GYzCe5z79vakHyTWipefgmB6a9jXk6KVhocpSvnotEHG": {
@@ -2883,9 +2787,9 @@
    "createdAt": 1798287695000,
    "pool": "4Z7RQqQKynp1eQffn1AxXuGe28aD5uVee3ocxv4iBzeB",
    "firstSeenAt": 1798287779437,
-   "evalBucket": 3,
-   "lastEvalAt": 1798298840830,
-   "evalCount": 4,
+   "evalBucket": 4,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 5,
    "lastSkip": "light: MC<min, Liq, Liq/MC, vol5m"
   },
   "BMHZfLBn9MYAAQcg9eZMqARvWJv7RJXWcbxnKFTFyq25": {
@@ -2955,9 +2859,9 @@
    "createdAt": 0,
    "pool": null,
    "firstSeenAt": 1798287779437,
-   "evalBucket": 3,
-   "lastEvalAt": 1798298840830,
-   "evalCount": 4,
+   "evalBucket": 4,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 5,
    "lastSkip": "light: возраст, Liq, Liq/MC, vol5m"
   },
   "2KeRyQACSUpvkVQu4aryfT9AQk5ngfPc48PJiN5Apump": {
@@ -2967,9 +2871,9 @@
    "createdAt": 0,
    "pool": null,
    "firstSeenAt": 1798287779437,
-   "evalBucket": 3,
-   "lastEvalAt": 1798298840830,
-   "evalCount": 4,
+   "evalBucket": 4,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 5,
    "lastSkip": "light: MC<min, Liq, vol5m"
   },
   "3YZLbKDnc4S8KzXTjrWaEJex3EmbFPHCnXb9DSJJ4jbJ": {
@@ -3039,9 +2943,9 @@
    "createdAt": 1798287462000,
    "pool": "2MnppjTM4qWWnMqnzkuotwQGYZeDDd7vBjSy1t5each4",
    "firstSeenAt": 1798288379465,
-   "evalBucket": 3,
-   "lastEvalAt": 1798298840830,
-   "evalCount": 4,
+   "evalBucket": 4,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 5,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "E1Bz2ou1wMPfjBMY13ENzBeJD7qfogEgP1thu4zvGA3S": {
@@ -3051,9 +2955,9 @@
    "createdAt": 1798287983000,
    "pool": "67fxxFoWMZwuWE2THk1LDazsDRgPGkqzkTi4FWNu9KKV",
    "firstSeenAt": 1798288379465,
-   "evalBucket": 3,
-   "lastEvalAt": 1798298840830,
-   "evalCount": 4,
+   "evalBucket": 4,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 5,
    "lastSkip": "light: MC>max, Liq, Liq/MC, vol5m"
   },
   "AwidcbKenBVgYfDPbMJPXYT79u8FQM6uUfTXLmKNX6Go": {
@@ -3063,9 +2967,9 @@
    "createdAt": 1798287498000,
    "pool": "Hv7XK5SKy5JK933gMgfxj45rTnACo89ryxKSWK1Exe4s",
    "firstSeenAt": 1798288379465,
-   "evalBucket": 3,
-   "lastEvalAt": 1798298840830,
-   "evalCount": 4,
+   "evalBucket": 4,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 5,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "89VZ6qqfS6HwSuC1FGqNx4nxDpmtEmEhMq9diYjGpump": {
@@ -3219,9 +3123,9 @@
    "createdAt": 1798287672000,
    "pool": "B1dqBcmdGy3h81fvdpCLCJCQcBf8pDi4AkoYRJAxUQzz",
    "firstSeenAt": 1798289579511,
-   "evalBucket": 3,
-   "lastEvalAt": 1798298840830,
-   "evalCount": 4,
+   "evalBucket": 4,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 5,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "DJzxcW61pXvrWqacgtR3A2ToknvC6cMkREARuwtMrdCw": {
@@ -5060,9 +4964,9 @@
    "createdAt": 1798298792000,
    "pool": "9ABVP829j6JbDReMSmBFVpNGTetZ7QgmjZ5rss8YJwat",
    "firstSeenAt": 1798298840830,
-   "evalBucket": 2,
-   "lastEvalAt": 1798304240868,
-   "evalCount": 3,
+   "evalBucket": 3,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 4,
    "lastSkip": "light: MC<min, Liq, Liq/MC, vol5m"
   },
   "4FZcoZCzPaUNvuE1EQi1c6rWfaQ8HtcVAnkHH5btpump": {
@@ -5085,9 +4989,9 @@
    "createdAt": 1798298782000,
    "pool": "Ez1XZm3ueBcrmpgY2rRa6T2Yt7LaUn3H9LyKtk8pQoxk",
    "firstSeenAt": 1798298840830,
-   "evalBucket": 2,
-   "lastEvalAt": 1798304240868,
-   "evalCount": 3,
+   "evalBucket": 3,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 4,
    "lastSkip": "light: MC<min, Liq, Liq/MC, vol5m"
   },
   "9oRTA1rHNbh2NqPaq7NNwBX447q9JLtKXRk6zM83BAGS": {
@@ -5097,9 +5001,9 @@
    "createdAt": 1798298733000,
    "pool": "61DyvVWKvB6hswhBuWmpWGdY2ffWva6weuaqkeZ7eWEJ",
    "firstSeenAt": 1798298840830,
-   "evalBucket": 2,
-   "lastEvalAt": 1798304240868,
-   "evalCount": 3,
+   "evalBucket": 3,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 4,
    "lastSkip": "light: Liq, Liq/MC, vol5m"
   },
   "GMnzDRyYxZkNCFrDk29YoH6WaAQTDgx7nMTyFCaLPXu2": {
@@ -5121,9 +5025,9 @@
    "createdAt": 1798298486000,
    "pool": "6ApxZoAD1LZTEDubVfFRArZPAA3iPpXdd9FEQ4odmwEK",
    "firstSeenAt": 1798298840830,
-   "evalBucket": 2,
-   "lastEvalAt": 1798304240868,
-   "evalCount": 3,
+   "evalBucket": 3,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 4,
    "lastSkip": "light: MC<min, Liq, vol5m"
   },
   "6EjApF44eXpiSVmia7su1a2nm1NzYjFksWhvyzBepUim": {
@@ -5145,9 +5049,9 @@
    "createdAt": 1798298595000,
    "pool": "4mhq7HqY6Jfz92KrhpbvKCS9cMxtiRxx7o7AMKgTHEWS",
    "firstSeenAt": 1798298840830,
-   "evalBucket": 2,
-   "lastEvalAt": 1798304240868,
-   "evalCount": 3,
+   "evalBucket": 3,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 4,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "7SAzp4skm2TfidyvtCUNvVt6gmCaftcT79cqN4FxtjR": {
@@ -5157,9 +5061,9 @@
    "createdAt": 1798298286000,
    "pool": "HzjsuTou9RJMyxorSvMDZX2YwXX2oM18XGBmFdW8Km7e",
    "firstSeenAt": 1798298840830,
-   "evalBucket": 2,
-   "lastEvalAt": 1798304240868,
-   "evalCount": 3,
+   "evalBucket": 3,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 4,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "CTxjXVM8PmmSiZxHr9gbm2De4G4hgv7XnwMunidB51LH": {
@@ -5205,9 +5109,9 @@
    "createdAt": 1798298435000,
    "pool": "DwXmsTdhdgEJbExYVpU49jQH1fb1K1DnxBsCVeobqxpq",
    "firstSeenAt": 1798299440837,
-   "evalBucket": 2,
-   "lastEvalAt": 1798304240868,
-   "evalCount": 3,
+   "evalBucket": 3,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 4,
    "lastSkip": "light: Liq, Liq/MC, vol5m"
   },
   "54S8Tb7r6zwaimSgNxHTbmstcvag4Zr2McjtTPX6pump": {
@@ -5217,9 +5121,9 @@
    "createdAt": 1798298473000,
    "pool": "BZrJmZWvCuG6fqr93YsE8Y3zVd5fYmwupLb4v4VjMVET",
    "firstSeenAt": 1798299440837,
-   "evalBucket": 2,
-   "lastEvalAt": 1798304240868,
-   "evalCount": 3,
+   "evalBucket": 3,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 4,
    "lastSkip": "light: MC<min, Liq, vol5m"
   },
   "95W1M17MvEe24beSf4PmmuKKVmxZo3BQKcMckcXzbXYN": {
@@ -5433,9 +5337,9 @@
    "createdAt": 1798298673000,
    "pool": "B1dxyyATikbR85PGZB3cFyN14RrCDs7gYGveW7am1WGy",
    "firstSeenAt": 1798300040842,
-   "evalBucket": 2,
-   "lastEvalAt": 1798304240868,
-   "evalCount": 3,
+   "evalBucket": 3,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 4,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "ARFfA63coNk1GpeENETFdWsYwfRpxeVPSr2dbFoEpump": {
@@ -6073,9 +5977,9 @@
    "createdAt": 1798304197000,
    "pool": "Fkbf4C6hPxSzvYZ4eZV5Z5CPK7UDsuKWz61xE3RsvudN",
    "firstSeenAt": 1798304240868,
-   "evalBucket": 1,
-   "lastEvalAt": 1798307240879,
-   "evalCount": 2,
+   "evalBucket": 2,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 3,
    "lastSkip": "light: MC<min, Liq, Liq/MC, vol5m"
   },
   "AX44haDFgS9wMb5qAKEq4m26aiSE2R6tN1fbie2xpump": {
@@ -6085,9 +5989,9 @@
    "createdAt": 1798304195000,
    "pool": "4LX8wF27XpwbTBW2616yAzUJZnsupRmjp4rTxiHdbAzi",
    "firstSeenAt": 1798304240868,
-   "evalBucket": 1,
-   "lastEvalAt": 1798307240879,
-   "evalCount": 2,
+   "evalBucket": 2,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 3,
    "lastSkip": "light: MC<min, Liq, vol5m"
   },
   "6eyzr9KsRcSQTtef2uavQ7RHjA2ZjbuTGfo7kQPaRi55": {
@@ -6097,9 +6001,9 @@
    "createdAt": 1798304156000,
    "pool": "ExDjXwQEhmwDiTmEpnBQRLPPhYorbJLj2KZpEDzqVmmW",
    "firstSeenAt": 1798304240868,
-   "evalBucket": 1,
-   "lastEvalAt": 1798307240879,
-   "evalCount": 2,
+   "evalBucket": 2,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 3,
    "lastSkip": "light: MC>max, Liq, Liq/MC, vol5m"
   },
   "DEWydtB1Rc5ExUAW7y5UeF199uJDh7CAYBCsaDXqLtnc": {
@@ -6109,9 +6013,9 @@
    "createdAt": 1798304140000,
    "pool": "7syT4B8XH88zatpHCi1pTgM7zGqHjT91GbG88sV5JsGz",
    "firstSeenAt": 1798304240868,
-   "evalBucket": 1,
-   "lastEvalAt": 1798307240879,
-   "evalCount": 2,
+   "evalBucket": 2,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 3,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "9zQ75JWMrM9gBo8SmMa2kGHWcyxTDBTHBPiEkPdTpump": {
@@ -6181,9 +6085,9 @@
    "createdAt": 1798303805000,
    "pool": "9krVjKM5PHENkPE7VLXZ9AHuCVUV5ouubvuABcS6PZTd",
    "firstSeenAt": 1798304240868,
-   "evalBucket": 1,
-   "lastEvalAt": 1798306640878,
-   "evalCount": 2,
+   "evalBucket": 2,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 3,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "9RiqdjvmCxoQNSpuco47ApoodYxNjPssXL3MxzqZ9P6n": {
@@ -6193,9 +6097,9 @@
    "createdAt": 1798303711000,
    "pool": "E2c4JdzsvChzs2YVDQv5qqLGd5f2r61SEbmAV95WnZkh",
    "firstSeenAt": 1798304240868,
-   "evalBucket": 1,
-   "lastEvalAt": 1798306640878,
-   "evalCount": 2,
+   "evalBucket": 2,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 3,
    "lastSkip": "light: Liq, Liq/MC, vol5m"
   },
   "8YMLNyUvyvDYgZp1xiz3JvGdivkXBGK1UfAzk8hgpump": {
@@ -6205,9 +6109,9 @@
    "createdAt": 0,
    "pool": null,
    "firstSeenAt": 1798304240868,
-   "evalBucket": 1,
-   "lastEvalAt": 1798307240879,
-   "evalCount": 2,
+   "evalBucket": 2,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 3,
    "lastSkip": "light: возраст, MC<min, Liq, Liq/MC, vol5m"
   },
   "4vaCnEsASkXp6Mv23uXuPBLUEPFMqE7J1Y9EU6fzisrx": {
@@ -6265,9 +6169,9 @@
    "createdAt": 1798304199000,
    "pool": "CNAuoTGskqBrLF8pUqQNXZkzvp2ayP6Ad6n6jjbvgr46",
    "firstSeenAt": 1798304840870,
-   "evalBucket": 1,
-   "lastEvalAt": 1798307240879,
-   "evalCount": 2,
+   "evalBucket": 2,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 3,
    "lastSkip": "light: Liq, Liq/MC, vol5m"
   },
   "3Vki6PyBrcWi34U45ugUf3hKACvrThC748g6RA4eAxAU": {
@@ -6289,9 +6193,9 @@
    "createdAt": 1798303930000,
    "pool": "EjmfFFUXh5HdkswJpfVmpHUmMTaVk19ueMPEjirXZwi1",
    "firstSeenAt": 1798304840870,
-   "evalBucket": 1,
-   "lastEvalAt": 1798306640878,
-   "evalCount": 2,
+   "evalBucket": 2,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 3,
    "lastSkip": "light: MC>max, Liq, Liq/MC, vol5m"
   },
   "7guy1ZkZtLUgWrYTh4RAJew1Difnu8sAJdcL9nbZdnef": {
@@ -6313,9 +6217,9 @@
    "createdAt": 1798304240000,
    "pool": "BTA6hyfsTWkgSVG4X42iuh7tVDqgKY5xR5V1Cxm4DGyH",
    "firstSeenAt": 1798304840870,
-   "evalBucket": 1,
-   "lastEvalAt": 1798307240879,
-   "evalCount": 2,
+   "evalBucket": 2,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 3,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "7obxqjcU34hKzwnPdYaNM1gHxkC8iVEQsbdVcjawNVcq": {
@@ -6325,9 +6229,9 @@
    "createdAt": 1798304145000,
    "pool": "EGsABVMCJorwiNpe819KZ85Zcvk3wrNGfESD3UeMWn7d",
    "firstSeenAt": 1798304840870,
-   "evalBucket": 1,
-   "lastEvalAt": 1798307240879,
-   "evalCount": 2,
+   "evalBucket": 2,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 3,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "rvDRpebKGa5VaE6HLDAoMWkW7nyWKp5fL2ip5Hs3g13": {
@@ -6397,9 +6301,9 @@
    "createdAt": 1798303947000,
    "pool": "Azen6N21fzVtyFb6xchwNyWqdHTbZGdjAfS627huwMaV",
    "firstSeenAt": 1798305440874,
-   "evalBucket": 1,
-   "lastEvalAt": 1798307240879,
-   "evalCount": 2,
+   "evalBucket": 2,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 3,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "8UxAs79HvTqRAvQ6QAGQttES4HNZqsNPMwJGNWkRpump": {
@@ -6614,9 +6518,9 @@
    "createdAt": 1798306574000,
    "pool": "GDCZnsYfdPUBEZWsrisV1i31nBvBfAHKLqinDh9onH59",
    "firstSeenAt": 1798306640878,
-   "evalBucket": 0,
-   "lastEvalAt": 1798307840879,
-   "evalCount": 1,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
    "lastSkip": "light: MC<min, Liq, vol5m"
   },
   "5DGDsJokHQ94C5HHbnFuUoxQpGHZhmniJD22cDbXNykR": {
@@ -6626,9 +6530,9 @@
    "createdAt": 1798306566000,
    "pool": "9q9dcJeGs9KXyguaYxFkPnfqhLn81qsmGkcZ2h1ai6wp",
    "firstSeenAt": 1798306640878,
-   "evalBucket": 0,
-   "lastEvalAt": 1798307840879,
-   "evalCount": 1,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
    "lastSkip": "light: MC<min, Liq, vol5m"
   },
   "HfCHFT47ncG4z7FdqR1otrnrKQVyhgugmsy4Uzd6pump": {
@@ -6638,10 +6542,10 @@
    "createdAt": 1798306556000,
    "pool": "4gVWrYeG3Jhrak16UUqwPNcTQKqgXjcrRqdKveacWNVo",
    "firstSeenAt": 1798306640878,
-   "evalBucket": 0,
-   "lastEvalAt": 1798307840879,
-   "evalCount": 1,
-   "lastSkip": "light: MC<min, Liq, Liq/MC, vol5m"
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
+   "lastSkip": "light: MC>max, Liq, Liq/MC, vol5m"
   },
   "G2TVi6fVFiUWaxn9di7tHkAdZRdqfmJYYDimgufQVpsj": {
    "mint": "G2TVi6fVFiUWaxn9di7tHkAdZRdqfmJYYDimgufQVpsj",
@@ -6650,9 +6554,9 @@
    "createdAt": 1798306550000,
    "pool": "5tFnhscG9CGgNcoR2c8jVq7BNZ2CPh2n8MMva4uLP225",
    "firstSeenAt": 1798306640878,
-   "evalBucket": 0,
-   "lastEvalAt": 1798307840879,
-   "evalCount": 1,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
    "lastSkip": "light: MC<min, Liq, Liq/MC, vol5m"
   },
   "Cy7pLbAvpmxUTj7UmZkvKU6y9KyrtA31RBNzQbWrpump": {
@@ -6686,9 +6590,9 @@
    "createdAt": 1798306401000,
    "pool": "13McBrFakYocCzhpWy9kVUQtiH27v7feorGmsfZscA7",
    "firstSeenAt": 1798306640878,
-   "evalBucket": 0,
-   "lastEvalAt": 1798307840879,
-   "evalCount": 1,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "4ur75CVaNc79zNGA7aTXn7bg431NmXmiViD9tzoLpump": {
@@ -6759,9 +6663,9 @@
    "createdAt": 0,
    "pool": null,
    "firstSeenAt": 1798306640878,
-   "evalBucket": 0,
-   "lastEvalAt": 1798307840879,
-   "evalCount": 1,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
    "lastSkip": "light: MC<min, Liq, Liq/MC, vol5m"
   },
   "38E7jh4WnUUm1LTcE1hj3DFAwe4hvQV8vbfvshVTpump": {
@@ -6771,10 +6675,10 @@
    "createdAt": 0,
    "pool": null,
    "firstSeenAt": 1798306640878,
-   "evalBucket": 0,
-   "lastEvalAt": 1798307840879,
-   "evalCount": 1,
-   "lastSkip": "light: vol5m"
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
+   "lastSkip": "топ-10 50.03% > 45%"
   },
   "F1o1iVB5h6Xee7NMyxYBZByy7V4a42j6YGP53d8Tpump": {
    "mint": "F1o1iVB5h6Xee7NMyxYBZByy7V4a42j6YGP53d8Tpump",
@@ -6819,10 +6723,10 @@
    "createdAt": 1798306594000,
    "pool": "CUw28p5kjT9FSFbPvHNAAgLANguCstHAeSRFtGVKrF49",
    "firstSeenAt": 1798307240879,
-   "evalBucket": 0,
-   "lastEvalAt": 1798307840879,
-   "evalCount": 1,
-   "lastSkip": "light: MC>max, Liq, Liq/MC, vol5m"
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
+   "lastSkip": "light: MC<min, Liq, Liq/MC, vol5m"
   },
   "Dfn2wb4tfQBKWFkw6Z1G5SxL47q9HXCtHJfpxkRjr1Sz": {
    "mint": "Dfn2wb4tfQBKWFkw6Z1G5SxL47q9HXCtHJfpxkRjr1Sz",
@@ -6831,9 +6735,9 @@
    "createdAt": 1798306520000,
    "pool": "GSVx9NwCUqKsz8jRZAKVNwDRkBGTW19haS7gdhZRTu3h",
    "firstSeenAt": 1798307240879,
-   "evalBucket": 0,
-   "lastEvalAt": 1798307840879,
-   "evalCount": 1,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "6tRN5NYBRRegvRrN8s2gsPzbA3oS7i74KN7SFbvbeYhp": {
@@ -6843,9 +6747,9 @@
    "createdAt": 1798306895000,
    "pool": "4vTPZE3rWfr2YBr2idXi13RKBRTspQDCz6Xo88HepeEf",
    "firstSeenAt": 1798307240879,
-   "evalBucket": 0,
-   "lastEvalAt": 1798307840879,
-   "evalCount": 1,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "4viJCVqtgSMWxHCVBJRfwBFEkUZTtvQXXHbQnfMqCcs9": {
@@ -6879,9 +6783,9 @@
    "createdAt": 1798306848000,
    "pool": "Fsrx55BWE6qsUtRBhKRjY5DqQJoPHUL862jvDSSDvGxH",
    "firstSeenAt": 1798307240879,
-   "evalBucket": 0,
-   "lastEvalAt": 1798307840879,
-   "evalCount": 1,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
    "lastSkip": "light: MC<min, Liq, Liq/MC, vol5m"
   },
   "8KKtHW4E32oMoNrrtFWbmUhz83E9WyYP5bGkvUdbnmsZ": {
@@ -6891,9 +6795,9 @@
    "createdAt": 1798306461000,
    "pool": "AnZMb7TSrqSHJvQKfTWxAY5H3K9isJgyz27E8c5rLSMG",
    "firstSeenAt": 1798307240879,
-   "evalBucket": 0,
-   "lastEvalAt": 1798307840879,
-   "evalCount": 1,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "BkxwWjCumQaqRiTPEJEqorSpbzya5fa8RkWG1ANxHZpM": {
@@ -6903,9 +6807,9 @@
    "createdAt": 1798306654000,
    "pool": "42LZFCQgMr4hvSK9LQY6fhXwmjn6RdXyvBQr4KJ6Ghh2",
    "firstSeenAt": 1798307240879,
-   "evalBucket": 0,
-   "lastEvalAt": 1798307840879,
-   "evalCount": 1,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "CrCNhbxMbumfhXupbg6HrC2rb72MVkyHcyGpye6iWxi5": {
@@ -6915,9 +6819,9 @@
    "createdAt": 1798306779000,
    "pool": "EtnAsEvtNT5rXGPLPD2jNLXS7RvLLAkqrQeNKW3dGRZj",
    "firstSeenAt": 1798307240879,
-   "evalBucket": 0,
-   "lastEvalAt": 1798307840879,
-   "evalCount": 1,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
    "lastSkip": "light: Liq, Liq/MC, vol5m"
   },
   "74zCkN2kMqirmrhTnfuZjtZoX6yLcenYXemMW6Uepump": {
@@ -7012,9 +6916,9 @@
    "createdAt": 1798306408000,
    "pool": "GJxAfVi3KwyGuKPMHGx7aLKCnFLvQBPbUDyFDQvtCk1S",
    "firstSeenAt": 1798307840879,
-   "evalBucket": 0,
-   "lastEvalAt": 1798309040910,
-   "evalCount": 1,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
    "lastSkip": "light: MC>max"
   },
   "65bYJ6J5ygwqRT6x5poTRp32jybujBPCUqetfiacW2K9": {
@@ -7024,10 +6928,10 @@
    "createdAt": 1798308316000,
    "pool": "9qBoPMxG5fioLd3XjFMJKWe8TJMkJyb4RQE5Xj562JMq",
    "firstSeenAt": 1798308440879,
-   "evalBucket": -1,
-   "lastEvalAt": 0,
-   "evalCount": 0,
-   "lastSkip": ""
+   "evalBucket": 0,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 1,
+   "lastSkip": "light: MC<min, Liq, Liq/MC, vol5m"
   },
   "8qGV3YEfxYw7JPh2TCLLJdGuxC7owJdxF27nt9U337hp": {
    "mint": "8qGV3YEfxYw7JPh2TCLLJdGuxC7owJdxF27nt9U337hp",
@@ -7072,9 +6976,9 @@
    "createdAt": 1798306792000,
    "pool": "78tNvTQ5qVUhFNMVgyzuT5yi5tJHDzLBePN2wtjaZp6u",
    "firstSeenAt": 1798308440879,
-   "evalBucket": 0,
-   "lastEvalAt": 1798308440879,
-   "evalCount": 1,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
    "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "8uMqXLkbH8iYyPWeNasRfUfGxF8CimFh3UE9ZM3hqGNZ": {
@@ -7120,10 +7024,10 @@
    "createdAt": 1798308220000,
    "pool": "J8CaZzs4WVh1fN6RSHxeytcH8JwdwTR3WJPMVUj7JUhe",
    "firstSeenAt": 1798308440879,
-   "evalBucket": -1,
-   "lastEvalAt": 0,
-   "evalCount": 0,
-   "lastSkip": ""
+   "evalBucket": 0,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 1,
+   "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "2MKPFGoZsx1tMUwHJxVtFRJpAQVVofi2pj1MhSR9VcY1": {
    "mint": "2MKPFGoZsx1tMUwHJxVtFRJpAQVVofi2pj1MhSR9VcY1",
@@ -7168,10 +7072,10 @@
    "createdAt": 1798308354000,
    "pool": "42ppLMx2F8i319v4J464NSt3tZrBZALPd4L6PnN1VgKq",
    "firstSeenAt": 1798309040910,
-   "evalBucket": -1,
-   "lastEvalAt": 0,
-   "evalCount": 0,
-   "lastSkip": ""
+   "evalBucket": 0,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 1,
+   "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "HtFnMEVoi81S7dKrhTtJQEcx8msh5LF3gdgh4hH5YW5H": {
    "mint": "HtFnMEVoi81S7dKrhTtJQEcx8msh5LF3gdgh4hH5YW5H",
@@ -7180,10 +7084,10 @@
    "createdAt": 1798308188000,
    "pool": "5SWdLZGANsSqMcsDLzHQcw93Gc3T5pFs8iWGcwCR6U2z",
    "firstSeenAt": 1798309040910,
-   "evalBucket": -1,
-   "lastEvalAt": 0,
-   "evalCount": 0,
-   "lastSkip": ""
+   "evalBucket": 0,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 1,
+   "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "CQHiRp899r4e1xRVYfeSwK5nwp143VGTFcHxtZ8qDqZS": {
    "mint": "CQHiRp899r4e1xRVYfeSwK5nwp143VGTFcHxtZ8qDqZS",
@@ -7192,10 +7096,10 @@
    "createdAt": 1798308533000,
    "pool": "4Eiae4aEhvx4mZPAWbaAGmA57yYCE99AgKDhwgaXd62Y",
    "firstSeenAt": 1798309040910,
-   "evalBucket": -1,
-   "lastEvalAt": 0,
-   "evalCount": 0,
-   "lastSkip": ""
+   "evalBucket": 0,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 1,
+   "lastSkip": "light: MC<min, Liq, Liq/MC, vol5m"
   },
   "6WREHiEG4PLP8gL6a3MEA733wWCv3S5t7d3noPMDGfXL": {
    "mint": "6WREHiEG4PLP8gL6a3MEA733wWCv3S5t7d3noPMDGfXL",
@@ -7204,10 +7108,10 @@
    "createdAt": 1798308706000,
    "pool": "GckV7dzUBCYfEgZjPiRy5ciLKmjEUhRTaMRusyBN9uJb",
    "firstSeenAt": 1798309040910,
-   "evalBucket": -1,
-   "lastEvalAt": 0,
-   "evalCount": 0,
-   "lastSkip": ""
+   "evalBucket": 0,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 1,
+   "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "EvXVZ7r6P8Y5y2myNDRRik27BLCPjPGj6GW9MwiNpump": {
    "mint": "EvXVZ7r6P8Y5y2myNDRRik27BLCPjPGj6GW9MwiNpump",
@@ -7216,9 +7120,9 @@
    "createdAt": 1798306888000,
    "pool": "BXL34Vohauq71Jra3oUT9fL7TmefrBpxHQ2SU4Z6Ajf4",
    "firstSeenAt": 1798309040910,
-   "evalBucket": 0,
-   "lastEvalAt": 1798309040910,
-   "evalCount": 1,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 2,
    "lastSkip": "light: MC>max"
   },
   "DY7jDi94RQGMCuf818YZ74omYDhEhi4LzANE1FeEpump": {
@@ -7240,10 +7144,10 @@
    "createdAt": 1798308231000,
    "pool": "2tnyLxd5CYjufUXmMakBCFCWqpqncLTyAFNZ14qrp75f",
    "firstSeenAt": 1798309040910,
-   "evalBucket": -1,
-   "lastEvalAt": 0,
-   "evalCount": 0,
-   "lastSkip": ""
+   "evalBucket": 0,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 1,
+   "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
   },
   "7jfEeTqdvaTg3WQ561gKRj5fvw1ACrHj1vzEoe1Dpump": {
    "mint": "7jfEeTqdvaTg3WQ561gKRj5fvw1ACrHj1vzEoe1Dpump",
@@ -7252,6 +7156,174 @@
    "createdAt": 0,
    "pool": null,
    "firstSeenAt": 1798309040910,
+   "evalBucket": -1,
+   "lastEvalAt": 0,
+   "evalCount": 0,
+   "lastSkip": ""
+  },
+  "4MvoyHyZbUnsj1yy67n85SuC5QtqZDQUq7D3DQ8ppump": {
+   "mint": "4MvoyHyZbUnsj1yy67n85SuC5QtqZDQUq7D3DQ8ppump",
+   "symbol": "FCR",
+   "name": "FCR / SOL",
+   "createdAt": 1798309610000,
+   "pool": "2ukXLnQuxfWCE7cVaYxC2sFiKJKdAkqYi3S3UCgeopX3",
+   "firstSeenAt": 1798309640940,
+   "evalBucket": -1,
+   "lastEvalAt": 0,
+   "evalCount": 0,
+   "lastSkip": ""
+  },
+  "DAAFdtrJzqRsf1jfJ54UMJe3HjWTmvtsc6GCwPs57Qmv": {
+   "mint": "DAAFdtrJzqRsf1jfJ54UMJe3HjWTmvtsc6GCwPs57Qmv",
+   "symbol": "SLOTLY",
+   "name": "SLOTLY / SOL",
+   "createdAt": 1798308716000,
+   "pool": "8Ra8icbCKgaKPVzmTiEmeGxPZyAtk3QMGgLXwTZZ8SHX",
+   "firstSeenAt": 1798309640940,
+   "evalBucket": 0,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 1,
+   "lastSkip": "light: MC>max, Liq, Liq/MC, vol5m"
+  },
+  "884sg9hDq1jmtExc1Z85M8mV496jH5xWkEbUigVFvaNz": {
+   "mint": "884sg9hDq1jmtExc1Z85M8mV496jH5xWkEbUigVFvaNz",
+   "symbol": "JOBCOIN",
+   "name": "JOBCOIN / SOL",
+   "createdAt": 1798308807000,
+   "pool": "6tBWBFzRSpkpF2Sw1BYafLN1jGu3UyTs9WRfpLJoF8NL",
+   "firstSeenAt": 1798309640940,
+   "evalBucket": -1,
+   "lastEvalAt": 0,
+   "evalCount": 0,
+   "lastSkip": ""
+  },
+  "4Zyo7iFyJEJUoK1zhPo341ofWXb5oyTsffHXwZjWLsEc": {
+   "mint": "4Zyo7iFyJEJUoK1zhPo341ofWXb5oyTsffHXwZjWLsEc",
+   "symbol": "DEXLESS",
+   "name": "DEXLESS / SOL",
+   "createdAt": 1798309318000,
+   "pool": "FdkYcLj8dwPu8mkPy8mX7KSPDeUPZcDiVi1PJhTg7XXM",
+   "firstSeenAt": 1798309640940,
+   "evalBucket": -1,
+   "lastEvalAt": 0,
+   "evalCount": 0,
+   "lastSkip": ""
+  },
+  "3cLpJngDpDyAyK9Ua9dU6anUCDxLEVk7bbd8B6iMpump": {
+   "mint": "3cLpJngDpDyAyK9Ua9dU6anUCDxLEVk7bbd8B6iMpump",
+   "symbol": "BLUECOLLAR",
+   "name": "BLUECOLLAR / SOL",
+   "createdAt": 1798308600000,
+   "pool": "CGN8JP8D1esL9CzNCtxD5gYHuoLw6GayAoLnaHNsSwNG",
+   "firstSeenAt": 1798309640940,
+   "evalBucket": 0,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 1,
+   "lastSkip": "light: MC>max, Liq, Liq/MC, vol5m"
+  },
+  "5qjNZaNkYBWHti6HwqfYuyQtnCXVKeAUuz3XNnbCjef5": {
+   "mint": "5qjNZaNkYBWHti6HwqfYuyQtnCXVKeAUuz3XNnbCjef5",
+   "symbol": "ZERO",
+   "name": "ZERO / SOL",
+   "createdAt": 1798309279000,
+   "pool": "B499hLHtpfErwk9A44fSWJSJoo8y2MVCD53upT44eHPT",
+   "firstSeenAt": 1798309640940,
+   "evalBucket": -1,
+   "lastEvalAt": 0,
+   "evalCount": 0,
+   "lastSkip": ""
+  },
+  "D3LnKXzSLq3EHWJQLAJgeiLyg38f1VM7Sq1siPDzq5S": {
+   "mint": "D3LnKXzSLq3EHWJQLAJgeiLyg38f1VM7Sq1siPDzq5S",
+   "symbol": "DIDI",
+   "name": "DIDI / SOL",
+   "createdAt": 1798303754000,
+   "pool": "GBYdsuQUZU2oashn5KSZk8sEkeRCrpVS22Ucqw65H1gw",
+   "firstSeenAt": 1798309640940,
+   "evalBucket": 2,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 1,
+   "lastSkip": "light: MC>max, Liq, Liq/MC, vol5m"
+  },
+  "99vkxZ114hgKdKtEstZsNoK1fJuJp5pqGWiG8hYjEfMP": {
+   "mint": "99vkxZ114hgKdKtEstZsNoK1fJuJp5pqGWiG8hYjEfMP",
+   "symbol": "ATTENTION",
+   "name": "ATTENTION / SOL",
+   "createdAt": 1798305595000,
+   "pool": "8pD5oY7pZqrmP5YLaUUunHyYyFEnkWWPxfVz3u36zYGS",
+   "firstSeenAt": 1798309640940,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 1,
+   "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
+  },
+  "EounG2Yb2swR4XjZjSLvzHjXK96c93KSGpziVauqATHE": {
+   "mint": "EounG2Yb2swR4XjZjSLvzHjXK96c93KSGpziVauqATHE",
+   "symbol": "REFUSE",
+   "name": "REFUSE / SOL",
+   "createdAt": 1798308955000,
+   "pool": "ANyjnoA222ffPKQMiJgmuy6Ctfq6EzV3cYMpVMjTkyxQ",
+   "firstSeenAt": 1798309640940,
+   "evalBucket": -1,
+   "lastEvalAt": 0,
+   "evalCount": 0,
+   "lastSkip": ""
+  },
+  "J9mJuaHjTRwLzz32K69RENP3eRycw2fZ29bq8sgXLz2U": {
+   "mint": "J9mJuaHjTRwLzz32K69RENP3eRycw2fZ29bq8sgXLz2U",
+   "symbol": "ZERO",
+   "name": "ZERO / SOL",
+   "createdAt": 1798309366000,
+   "pool": "CH7LLPGVmatKstU73gEzzTxphr4jN1x3DbLnCEDnaKRz",
+   "firstSeenAt": 1798309640940,
+   "evalBucket": -1,
+   "lastEvalAt": 0,
+   "evalCount": 0,
+   "lastSkip": ""
+  },
+  "9eF4L49GY1yHqagytwb584z1sk9iUHmJv54xPNFoMjo5": {
+   "mint": "9eF4L49GY1yHqagytwb584z1sk9iUHmJv54xPNFoMjo5",
+   "symbol": "TELEDEX",
+   "name": "TELEDEX / SOL",
+   "createdAt": 1798308959000,
+   "pool": "Csa84Jr7ByFbz9JAvMRnh8ozya2sHF363M6PeoccZ1Qi",
+   "firstSeenAt": 1798309640940,
+   "evalBucket": -1,
+   "lastEvalAt": 0,
+   "evalCount": 0,
+   "lastSkip": ""
+  },
+  "BuHnCs95YmQ6CC5zpQ5GVqnr7y7PvZHc3yR4GHyzRx3d": {
+   "mint": "BuHnCs95YmQ6CC5zpQ5GVqnr7y7PvZHc3yR4GHyzRx3d",
+   "symbol": "TAPP",
+   "name": "TAPP / SOL",
+   "createdAt": 1798306379000,
+   "pool": "7QNHvotRUpRniWCCPkUnKK9GQeLruvUSdsDSPeJS9iUB",
+   "firstSeenAt": 1798309640940,
+   "evalBucket": 1,
+   "lastEvalAt": 1798309640940,
+   "evalCount": 1,
+   "lastSkip": "light: не pump.fun (meteoradbc), MC<min, Liq, Liq/MC, vol5m"
+  },
+  "3fDrVcBtopBc74pEbsVV1MRKddGEWGUYqhbTkRkWpump": {
+   "mint": "3fDrVcBtopBc74pEbsVV1MRKddGEWGUYqhbTkRkWpump",
+   "symbol": "",
+   "name": "",
+   "createdAt": 0,
+   "pool": null,
+   "firstSeenAt": 1798309640940,
+   "evalBucket": -1,
+   "lastEvalAt": 0,
+   "evalCount": 0,
+   "lastSkip": ""
+  },
+  "Cras9L2BU5L3aKATW3hHkY3vsn8f85BiajUjLbujpump": {
+   "mint": "Cras9L2BU5L3aKATW3hHkY3vsn8f85BiajUjLbujpump",
+   "symbol": "",
+   "name": "",
+   "createdAt": 0,
+   "pool": null,
+   "firstSeenAt": 1798309640940,
    "evalBucket": -1,
    "lastEvalAt": 0,
    "evalCount": 0,
@@ -8468,22 +8540,22 @@
  ],
  "boosts": {
   "61ZExsqwkQdbSBDjkPYya4UFHGvCtDCTAzz34iYuf4A4": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 100
   },
   "699K4kfFvvbn3yFgEt8UgXLBRrvqT2udut1JLCcKpump": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 10
   },
   "4nudep46jxo3zfFX17dtVGDSrw2PGGHuVioxXLbypump": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 10
   },
   "aqQRs3UJmHs7ktoLo46HZAzvG9P3oCoZ41nENqFbory": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 10
   },
@@ -8493,12 +8565,12 @@
    "total": 10
   },
   "EpFTb2XcGiMyGLykZ9VYmyPWz2AHEwAggqSbwJpypump": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 30
   },
   "DtcicPCKTKeAh7TDEzTym3hXeoHAoMiBdYJhMYxZpump": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 100
   },
@@ -8513,7 +8585,7 @@
    "total": 10
   },
   "6uhpRe8UnSPxEBPu1N5ryPeztcPjNxRMS7pAvoW9pump": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 30
   },
@@ -8523,7 +8595,7 @@
    "total": 30
   },
   "GLcWAav7RkCSppapEqaAe2r9WReYb4k2ZuuWsS7Xpump": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 100
   },
@@ -8548,52 +8620,52 @@
    "total": 30
   },
   "68ZWJjjnxdnLD7p9A2qrGtSjUdNQJFW29B9haqZdTXKa": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 30
   },
   "FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 10
   },
   "64MWN63e19qaw2HEecX6btUJSSbWwZgrw74bjFVVpump": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 10
   },
   "3jzwnKwR3EemKvDKRKNz2b3KswpUjPFbCDmppaxrpump": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 10
   },
   "75di7CCrMEZCuWRutH5CXHW2pNAmhLCRfWhMZFSBpump": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 10
   },
   "E34jN7HCA9HMxicogDF2pp46TxKJHRZqPDtZYJfyuzV1": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 10
   },
   "9zL51U7f4QuE5NpQVdSVMfkLfvyKtHvUTFGFKbnEpump": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 50
   },
   "DKTPwb7sq8nWsNzet8MwBbqW8sbgTmbr7WwEsJF3pump": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 10
   },
   "rvDRpebKGa5VaE6HLDAoMWkW7nyWKp5fL2ip5Hs3g13": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 10
   },
   "7jfEeTqdvaTg3WQ561gKRj5fvw1ACrHj1vzEoe1Dpump": {
-   "at": 1798309040910,
+   "at": 1798309640940,
    "amount": 0,
    "total": 30
   }
@@ -8731,13 +8803,15 @@
    "peakMc": 24180,
    "peakPrice": 0.00002418,
    "peakAt": 1798309040910,
-   "lastMc": 24180,
-   "lastPrice": 0.00002418,
-   "lastAt": 1798309040910,
+   "lastMc": 22543,
+   "lastPrice": 0.00002254,
+   "lastAt": 1798309640940,
    "maxPnlPct": 0,
-   "lastPnlPct": 0,
+   "lastPnlPct": -6.8,
    "extended": false,
-   "resultMsgId": null
+   "resultMsgId": null,
+   "curLiqUsd": 33139.31,
+   "curPriceChange1h": 87.2
   },
   {
    "mint": "9GC5eq7DFZsTaxni3443UTrNUdnH5X9VuudZwaFrpump",
