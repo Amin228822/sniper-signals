@@ -7870,24 +7870,31 @@
    },
    "kind": "signal",
    "msgId": 653,
-   "status": "active",
+   "status": "closed",
    "kept": true,
    "day": "2026-12-27",
    "at": 1798387041622,
-   "prevMc": 86380,
+   "prevMc": 92385,
    "peakMc": 123319,
    "peakPrice": 0.0001234,
    "peakAt": 1798387851820,
-   "lastMc": 92385,
-   "lastPrice": 0.00009251,
-   "lastAt": 1798388901847,
+   "lastMc": 74590,
+   "lastPrice": 0.00007469,
+   "lastAt": 1798389111851,
    "maxPnlPct": 113.4,
-   "lastPnlPct": 59.9,
+   "lastPnlPct": 29.1,
    "extended": false,
-   "resultMsgId": null,
-   "curLiqUsd": 20310.23,
-   "curPriceChange1h": 284,
-   "aiNote": "ИИ: держим без лимита времени (пик +113%) — продаём на обвале −35% от пика"
+   "resultMsgId": 654,
+   "curLiqUsd": 18302.27,
+   "curPriceChange1h": 210,
+   "aiNote": "ИИ: держим без лимита времени (пик +113%) — продаём на обвале −35% от пика",
+   "closedAt": 1798389111851,
+   "exitReason": "trail",
+   "exitNote": "откат от пика −40%",
+   "exitMc": 74590,
+   "exitPnlPct": 29.1,
+   "win": true,
+   "msgDeleted": true
   },
   {
    "mint": "PinqTLgvNzvADBheJbERVaPx51W1WL13k5AnxhKxQxq",
@@ -8030,7 +8037,8 @@
    "exitMc": 27230,
    "exitPnlPct": 21,
    "win": true,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "resultDeleted": true
   },
   {
    "mint": "F8pXWqwKSu8aK1Y6ArLEYfcY8qb5LvF7Btg1FmAEpump",
@@ -28372,6 +28380,54 @@
   "DzRfhqKnF4SC4jFX6c2osfb3wimoTX3qVQcHhUGXNgdT": {
    "hits": 1,
    "at": 1798378255784
+  },
+  "8CZjFG1EV3FduGV918QWUh7fevUoZSTffVY8bK6M3wbu": {
+   "hits": 1,
+   "at": 1798389111851
+  },
+  "AT6FsbUy1jNR2AHE35WCVh3nSdDtYADtdhA2KitQXmL5": {
+   "hits": 1,
+   "at": 1798389111851
+  },
+  "D78PZss5VZ8UhzDXAine8nzYz6drKWyxiWyW6YCTvbd1": {
+   "hits": 1,
+   "at": 1798389111851
+  },
+  "5sWozcfqkDcNt9szEu5zTTuSJbMkVsc9sXbdfzw7FpCk": {
+   "hits": 1,
+   "at": 1798389111851
+  },
+  "FigzspeC7TmPrQCTU1XWKTmrcXaxcBpeRuH1Q4c2tGP2": {
+   "hits": 1,
+   "at": 1798389111851
+  },
+  "6wCaN5HakaTij4YVrw55XjhBpEd9UsepiVRTChAM1QdC": {
+   "hits": 1,
+   "at": 1798389111851
+  },
+  "3SdvrDD6XbTpm2aukYzUQv51Vb7gY6gJVJwUbw1eJyN9": {
+   "hits": 1,
+   "at": 1798389111851
+  },
+  "4KFjw2xfH4cXJJKjG1jDZRNphctZPMoFz3K6r3bAVtmD": {
+   "hits": 1,
+   "at": 1798389111851
+  },
+  "Anubis512ho5t7S6LNSwoxUWdeQmX2kf3RvZ8ApHHF5w": {
+   "hits": 1,
+   "at": 1798389111851
+  },
+  "GEG1GpLMr4t4rKDEHcgYBRbhVu3bDFu4Vp3ChePqpKd9": {
+   "hits": 1,
+   "at": 1798389111851
+  },
+  "Em8J3gBWapfVBGVhVipwQnLrqCvnWBnLajw6XFsFECPF": {
+   "hits": 1,
+   "at": 1798389111851
+  },
+  "D1z8BcwH26XoM5jQrzEndBoLwd5kzfe9oGVU4ivYg2eb": {
+   "hits": 1,
+   "at": 1798389111851
   }
  },
  "narratives": {
