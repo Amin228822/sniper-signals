@@ -358,3 +358,85 @@ body {
   font-size: 13px;
   color: var(--muted);
 }
+
+/* ---------- Новый год: снег на фоне и сугробики на кнопках ---------- */
+
+.snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.app {
+  position: relative;
+  z-index: 1;
+}
+
+body {
+  background:
+    radial-gradient(900px 420px at 50% -160px, rgba(0, 255, 204, 0.10), transparent 62%),
+    radial-gradient(700px 380px at 100% 0%, rgba(255, 77, 77, 0.10), transparent 60%),
+    var(--bg);
+}
+
+.panel {
+  position: relative;
+  overflow: visible;
+}
+
+/* сугроб на верхней кромке панели */
+.panel::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 12%;
+  right: 12%;
+  height: 16px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95), rgba(255, 255, 255, 0.55) 55%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+/* сугробики на кнопках */
+.btn {
+  position: relative;
+  overflow: visible;
+}
+
+.btn::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  left: 10px;
+  width: 46%;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #ffffff 0%, rgba(255, 255, 255, 0.9) 48%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.btn::after {
+  content: "";
+  position: absolute;
+  top: -5px;
+  right: 14px;
+  width: 26%;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.6) 55%, rgba(255, 255, 255, 0) 100%);
+  pointer-events: none;
+}
+
+.logo {
+  background: linear-gradient(135deg, #ff4d4d, var(--green));
+  box-shadow: 0 0 20px rgba(255, 77, 77, 0.35), 0 0 26px rgba(0, 255, 204, 0.25);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow {
+    display: none;
+  }
+}

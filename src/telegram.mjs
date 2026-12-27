@@ -43,7 +43,7 @@ export async function sendSignal(html, { chatId = ENV.telegramChatId, disablePre
     return await tgApi("sendMessage", { ...payload, text: rich });
   } catch (e) {
     if (rich !== html && EMOJI_ERR.test(String(e.message))) {
-      console.log("[tg] custom emoji не приняты — отправляю без них");
+      console.log("[tg] custom emoji не приняты:", String(e.message).slice(0, 200));
       return tgApi("sendMessage", { ...payload, text: stripCustomEmoji(html) });
     }
     throw e;
@@ -58,7 +58,7 @@ export async function editSignal(chatId, messageId, html, { emojiMap = null } = 
     return await tgApi("editMessageText", { ...payload, text: rich });
   } catch (e) {
     if (rich !== html && EMOJI_ERR.test(String(e.message))) {
-      console.log("[tg] custom emoji не приняты — редактирую без них");
+      console.log("[tg] custom emoji не приняты (edit):", String(e.message).slice(0, 200));
       return tgApi("editMessageText", { ...payload, text: stripCustomEmoji(html) });
     }
     throw e;

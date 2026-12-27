@@ -56,11 +56,14 @@ export const DEFAULTS = {
   // Живые карточки → выход → ИТОГ (PNL на выходе) → ИТОГИ ДНЯ UTC — см. src/tracker.mjs
   results: {
     holdMinMinutes: 30, // раньше не выходим
-    holdBaseMinutes: 50, // обычное время удержания
-    holdExtendedMinutes: 180, // максимум, если монета растёт (maxPnl ≥ extendMinPnlPct)
+    holdBaseMinutes: 50, // обычное время удержания (если в плюсе)
+    holdExtendedMinutes: 180, // максимум, если монета растёт (maxPnl ≥ extendMinPnlPct) или сидит в минусе до −30%
     extendMinPnlPct: 30,
     trailingStopFromPeakPct: 35, // откат от пика → выход
     crashOneCyclePct: 30, // обвал за один цикл → выход
+    stopLossPct: 30, // в минус закрываем только на −30% и глубже (решение ИИ)
+    keepActivePnlPct: 100, // пик ≥ +100% → старый кол не закрывается новым, растёт до обвала
+    aiExitRiskScore: 60, // ИИ-риск «на сейчас» ≥ порога → выходим с причиной
     dayStartSol: 1, // симуляция итогов дня: старт 1 SOL
   },
   // «TWITTER NARRATIVE»: одно слово в тикерах сразу у нескольких горячих токенов
@@ -113,6 +116,8 @@ export const ENV = {
   dryRun: /^(1|true|yes)$/i.test(String(env.DRY_RUN || "")),
   statePath: String(env.STATE_PATH || "").trim() || path.join(ROOT, "state", "state.json"),
   scanIntervalMin: Math.max(1, Number(env.SCAN_INTERVAL_MIN || 10)),
+  /** Как часто обновлять живые карточки/выходы между полными сканами (минуты). */
+  trackIntervalMin: Math.max(1, Number(env.TRACK_INTERVAL_MIN || 3.5)),
   port: Math.max(1, Number(env.PORT || 8790)),
   /** Режим loop (GitHub Actions): сколько минут работать, затем выйти. 0 = бесконечно (24/7 на хосте). */
   maxRuntimeMin: Math.max(0, Number(env.MAX_RUNTIME_MIN || 0)),

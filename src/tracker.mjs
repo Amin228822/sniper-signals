@@ -42,7 +42,7 @@ export function updatePeak(sig, { mc = 0, price = 0, now = Date.now() } = {}) {
  * extendMinPnlPct=30, trailingStopFromPeakPct=35, crashOneCyclePct=30.
  * @returns {{exit:boolean, reason?:string, note?:string}}
  */
-export function shouldExit(sig, now, cfg = {}) {
+export function shouldExit(sig, now, cfg = {}, ai = null) {
   const r = cfg.results || {};
   const holdMin = num(r.holdMinMinutes ?? 30);
   const base = num(r.holdBaseMinutes ?? 50);
@@ -50,18 +50,44 @@ export function shouldExit(sig, now, cfg = {}) {
   const extendMin = num(r.extendMinPnlPct ?? 30);
   const trailPct = num(r.trailingStopFromPeakPct ?? 35);
   const crashPct = num(r.crashOneCyclePct ?? 30);
+  const stopPct = num(r.stopLossPct ?? 30);
+  const keepPct = num(r.keepActivePnlPct ?? 100);
+  const aiRiskExit = num(r.aiExitRiskScore ?? 60);
   const elapsedMin = (now - num(sig.at)) / 60_000;
-  if (elapsedMin < holdMin) return { exit: false };
 
   const peak = num(sig.peakMc) || num(sig.entryMc);
   const last = num(sig.lastMc) || peak;
   const prev = num(sig.prevMc) || last;
+  const pnlNow = num(sig.lastPnlPct);
   const drawdown = peak > 0 ? ((peak - last) / peak) * 100 : 0;
   const oneCycle = prev > 0 ? ((prev - last) / prev) * 100 : 0;
 
-  if (oneCycle >= crashPct) return { exit: true, reason: "crash", note: `резкий обвал за цикл −${round(oneCycle, 0)}%` };
-  if (drawdown >= trailPct) return { exit: true, reason: "trail", note: `откат от пика −${round(drawdown, 0)}%` };
+  // «Растёт дальше»: пик ≥ keepActivePnlPct (по умолчанию +100%) → времени не боимся,
+  // закрываем только на обвале (трейлинг от пика / обвал за цикл) или по стоп-лоссу.
+  const kept = num(sig.maxPnlPct) >= keepPct;
+  if (kept) sig.kept = true;
 
+  if (elapsedMin < holdMin) return { exit: false };
+
+  // 1) Стоп-лосс: в минус закрываем только на −stopPct % (по умолчанию −30%) и глубже.
+  if (pnlNow <= -stopPct) {
+    return { exit: true, reason: "stop", note: `стоп-лосс ${round(pnlNow, 1)}% (порог −${stopPct}%)` };
+  }
+  // 2) Резкий обвал за один цикл.
+  if (oneCycle >= crashPct) return { exit: true, reason: "crash", note: `резкий обвал за цикл −${round(oneCycle, 0)}%` };
+  // 3) Откат от пика (трейлинг-стоп).
+  if (drawdown >= trailPct) return { exit: true, reason: "trail", note: `откат от пика −${round(drawdown, 0)}%` };
+  // 4) Решение ИИ: риск «на сейчас» вырос выше порога → выходим, пока не поздно.
+  if (ai && num(ai.riskScore) >= aiRiskExit && elapsedMin >= holdMin) {
+    return {
+      exit: true,
+      reason: "ai",
+      note: `ИИ: ${ai.reason || `риск вырос до ${Math.round(num(ai.riskScore))}/100`}`,
+    };
+  }
+  // 5) Дальше — только по времени. Если монета выросла достаточно — держим до ext,
+  //    если в минусе (но выше −30%) — тоже даём шанс восстановиться до ext.
+  if (kept) return { exit: false };
   const extended = num(sig.maxPnlPct) >= extendMin;
   if (extended) {
     sig.extended = true;
@@ -70,8 +96,33 @@ export function shouldExit(sig, now, cfg = {}) {
     }
     return { exit: false };
   }
+  if (pnlNow < 0) {
+    sig.extended = true;
+    if (elapsedMin >= ext) return { exit: true, reason: "time", note: `по времени ${Math.round(elapsedMin)}м` };
+    return { exit: false };
+  }
   if (elapsedMin >= base) return { exit: true, reason: "time", note: `по времени ${Math.round(elapsedMin)}м` };
   return { exit: false };
+}
+
+/** Что ИИ «думает» о сделке прямо сейчас (для строки 🧠 в живой карточке). */
+export function aiHoldNote(sig, now, cfg = {}, risk = null) {
+  const r = cfg.results || {};
+  const stopPct = num(r.stopLossPct ?? 30);
+  const trailPct = num(r.trailingStopFromPeakPct ?? 35);
+  const keepPct = num(r.keepActivePnlPct ?? 100);
+  const elapsedMin = (now - num(sig.at)) / 60_000;
+  const held = `в сделке ${Math.round(elapsedMin)}м`;
+  if (num(sig.maxPnlPct) >= keepPct) {
+    return `ИИ: держим без лимита времени (пик +${Math.round(num(sig.maxPnlPct))}%) — продаём на обвале −${trailPct}% от пика`;
+  }
+  if (num(sig.lastPnlPct) < 0) {
+    return `ИИ: держим — стоп-лосс на −${stopPct}% (сейчас ${round(num(sig.lastPnlPct), 1)}%), ${held}`;
+  }
+  if (risk && num(risk.score) >= num(r.aiExitRiskScore ?? 60)) {
+    return `ИИ: риск ${Math.round(num(risk.score))}/100 — выходим на следующем тике`;
+  }
+  return `ИИ: держим — ${held}`;
 }
 
 /** Удалить старые сообщения-ИТОГи: если задан keepMsgId — оставить только его. */
@@ -145,7 +196,7 @@ export async function closeSignal({ state, sig, now, cfg, d, log = defaultLog, o
   return sig;
 }
 
-/** Обновить живую карточку: свежий MC/цена/ликвидность, решение о выходе, риск «на сейчас». */
+/** Обновить живую карточку: свежий MC/цена/ликвидность, риск «на сейчас», решение ИИ о выходе. */
 export async function refreshActive({ state, sig, now, cfg, d, log = defaultLog, out = {} }) {
   sig.prevMc = num(sig.lastMc) || num(sig.entryMc);
   if (typeof d?.pairFor === "function") {
@@ -161,29 +212,34 @@ export async function refreshActive({ state, sig, now, cfg, d, log = defaultLog,
     }
   }
 
-  const decided = shouldExit(sig, now, cfg);
+  // Риск «на сейчас» считаем ДО решения о выходе — ИИ решает в том числе по нему.
+  let risk = null;
+  try {
+    if (sig.factsSnapshot) {
+      const snap = { ...sig.factsSnapshot };
+      snap.mcUsd = num(sig.lastMc) || snap.mcUsd;
+      if (sig.curLiqUsd != null) snap.liqUsd = sig.curLiqUsd;
+      if (num(snap.mcUsd) > 0 && num(snap.liqUsd) > 0) snap.liqMcPct = (num(snap.liqUsd) / num(snap.mcUsd)) * 100;
+      if (snap.ageMin != null) snap.ageMin = num(snap.ageMin) + (now - num(sig.at)) / 60_000;
+      if (sig.curPriceChange1h != null) snap.priceChange1h = sig.curPriceChange1h;
+      risk = riskScore(snap);
+    }
+  } catch {
+    /* риск не критичен для карточки */
+  }
+
+  const decided = shouldExit(sig, now, cfg, risk ? { riskScore: risk.score, reason: `риск вырос до ${risk.score}/100` } : null);
   if (decided.exit) {
     await closeSignal({ state, sig, now, cfg, d, log, out, reason: decided.reason, note: decided.note });
     return;
   }
 
+  const aiNote = aiHoldNote(sig, now, cfg, risk);
+  sig.aiNote = aiNote;
+
   if (sig.msgId && typeof d?.edit === "function") {
-    let risk = null;
     try {
-      if (sig.factsSnapshot) {
-        const snap = { ...sig.factsSnapshot };
-        snap.mcUsd = num(sig.lastMc) || snap.mcUsd;
-        if (sig.curLiqUsd != null) snap.liqUsd = sig.curLiqUsd;
-        if (num(snap.mcUsd) > 0 && num(snap.liqUsd) > 0) snap.liqMcPct = (num(snap.liqUsd) / num(snap.mcUsd)) * 100;
-        if (snap.ageMin != null) snap.ageMin = num(snap.ageMin) + (now - num(sig.at)) / 60_000;
-        if (sig.curPriceChange1h != null) snap.priceChange1h = sig.curPriceChange1h;
-        risk = riskScore(snap);
-      }
-    } catch {
-      /* риск не критичен для карточки */
-    }
-    try {
-      await d.edit(sig.msgId, formatLiveCard(sig, { risk, now }));
+      await d.edit(sig.msgId, formatLiveCard(sig, { risk, aiNote, now }));
       out.edited = (out.edited || 0) + 1;
     } catch (e) {
       log(`[track] не удалось обновить карточку $${sig.symbol}: ${e.message}`);
@@ -191,10 +247,21 @@ export async function refreshActive({ state, sig, now, cfg, d, log = defaultLog,
   }
 }
 
-/** Закрыть активные сигналы этого типа (перед публикацией нового → прошлый становится ИТОГОМ). */
-export async function prepareSlot({ state, kind = "signal", now, cfg, d, log = defaultLog, out = {} }) {
-  const prevs = (state.signals || []).filter((s) => s.status === "active" && (s.kind || "signal") === kind);
+/**
+ * Перед публикацией нового кола: закрыть активные (любого типа — и сигнал, и NARRATIVE KOL),
+ * КРОМЕ тех, что уже дали пик ≥ keepActivePnlPct (по умолчанию +100%) — такие остаются в канале
+ * и растут дальше (закрываются только на обвале/трейлинге/стопе).
+ */
+export async function prepareSlot({ state, now, cfg, d, log = defaultLog, out = {} }) {
+  const keepPct = num(cfg?.results?.keepActivePnlPct ?? 100);
+  const prevs = (state.signals || []).filter((s) => s.status === "active");
   for (const s of prevs) {
+    if (num(s.maxPnlPct) >= keepPct) {
+      s.kept = true;
+      out.kept = (out.kept || 0) + 1;
+      log(`[track] $${s.symbol} держим дальше: пик ${Math.round(num(s.maxPnlPct))}% ≥ ${keepPct}% — не закрываю новым колом`);
+      continue;
+    }
     await closeSignal({ state, sig: s, now, cfg, d, log, out, reason: "new_signal", note: "новый сигнал" });
   }
   return out;
@@ -207,6 +274,7 @@ export function registerSignal({ state, now, rec }) {
     ...rec,
     kind,
     status: "active",
+    kept: false,
     day: State.todayKey(now),
     at: now,
     prevMc: rec.entryMc,
@@ -227,7 +295,19 @@ export function registerSignal({ state, now, rec }) {
   return sig;
 }
 
-/** Статистика дня UTC по PNL на выходе + симуляция «старт 1 SOL, заходим во все сигналы по 100%». */
+/**
+ * PNL сделки для итогов дня: берём ЛУЧШУЮ точку графика до ИТОГА (maxPnlPct), а если
+ * токен вообще не рос (пик 0 %) — реальный минус на выходе. Так «общий PNL дня» считается
+ * по максимуму, но убыточные сделки всё равно учитываются в минус.
+ */
+export function tradePeakPnl(s) {
+  const peak = num(s.maxPnlPct);
+  const exit = num(s.exitPnlPct ?? s.lastPnlPct);
+  if (peak > 0) return peak;
+  return Number.isFinite(exit) ? exit : 0;
+}
+
+/** Статистика дня UTC: общий PNL по лучшей точке графика + симуляция «старт 1 SOL, 100% в каждый кол». */
 export function dayStats(signals, date, cfg = {}) {
   const startSol = num(cfg?.results?.dayStartSol ?? 1) || 1;
   const list = (signals || []).filter((s) => s.day === date);
@@ -240,7 +320,7 @@ export function dayStats(signals, date, cfg = {}) {
   let narrativeCount = 0;
   let bal = startSol;
   for (const s of ordered) {
-    const p = num(s.exitPnlPct ?? s.lastPnlPct ?? s.maxPnlPct);
+    const p = tradePeakPnl(s);
     pnlSum += p;
     if (p > 0) wins++;
     else losses++;
@@ -264,6 +344,7 @@ export function dayStats(signals, date, cfg = {}) {
     startSol,
     balanceSol: round(bal, 3),
     balancePct: round((bal / startSol - 1) * 100, 1),
+    xs: round(bal / startSol, 2),
   };
 }
 

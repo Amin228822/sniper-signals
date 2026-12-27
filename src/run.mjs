@@ -11,11 +11,12 @@
  */
 import http from "node:http";
 import { ENV } from "./config.mjs";
-import { runScan } from "./pipeline.mjs";
+import { runScan, runTrackOnly } from "./pipeline.mjs";
 import { commitState } from "./statecommit.mjs";
 
 let last = null;
 let busy = false;
+let trackBusy = false;
 
 const server = http.createServer((req, res) => {
   res.writeHead(200, { "content-type": "application/json" });
@@ -41,6 +42,27 @@ async function cycle() {
   }
 }
 
+/**
+ * «Быстрый тик»: только трекер (живые карточки, ИИ-выход, стоп-лосс/трейлинг).
+ * Каждые TRACK_INTERVAL_MIN минут (3,5 по умолчанию) — чтобы карточка в канале обновлялась
+ * каждые 3–4 минуты, а полный скан фидов оставался раз в SCAN_INTERVAL_MIN (10 мин).
+ */
+async function trackTick() {
+  if (busy || trackBusy) return;
+  trackBusy = true;
+  try {
+    const tr = await runTrackOnly({});
+    if (tr.edited || tr.closed || tr.deleted || tr.summary) {
+      console.log(`[tick] edited=${tr.edited} closed=${tr.closed} deleted=${tr.deleted}`);
+      if (ENV.loopCommitState) await commitState({ log: console.log });
+    }
+  } catch (e) {
+    console.error("[tick] ошибка:", e?.message || e);
+  } finally {
+    trackBusy = false;
+  }
+}
+
 if (ENV.maxRuntimeMin > 0) {
   console.log(`[run] ограничение времени: ${ENV.maxRuntimeMin} мин`);
   setTimeout(() => {
@@ -49,5 +71,7 @@ if (ENV.maxRuntimeMin > 0) {
   }, ENV.maxRuntimeMin * 60_000);
 }
 
+console.log(`[run] карточки обновляются каждые ${ENV.trackIntervalMin} мин, полный скан — каждые ${ENV.scanIntervalMin} мин`);
 await cycle();
 setInterval(cycle, ENV.scanIntervalMin * 60_000);
+setInterval(trackTick, ENV.trackIntervalMin * 60_000);

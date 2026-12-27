@@ -54,6 +54,9 @@
     "extendMinPnlPct": 30,
     "trailingStopFromPeakPct": 35,
     "crashOneCyclePct": 30,
+    "stopLossPct": 30,
+    "keepActivePnlPct": 100,
+    "aiExitRiskScore": 60,
     "dayStartSol": 1
   },
   "narrative": {

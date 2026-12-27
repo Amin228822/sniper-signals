@@ -11,7 +11,8 @@ import * as Gecko from "./providers/geckoterminal.mjs";
 import * as Rug from "./providers/rugcheck.mjs";
 import * as Rpc from "./providers/rpc.mjs";
 import { getTrades } from "./providers/trades.mjs";
-import { getMe, getChat } from "./telegram.mjs";
+import { getMe, getChat, tgApi } from "./telegram.mjs";
+import { loadEmojiMap } from "./lib/emoji.mjs";
 import { fetchJson } from "./lib/http.mjs";
 import { loadKol, loadDiscover } from "./datafiles.mjs";
 import { computeWatchers, computeWhales, computeOrganic } from "./analysis/metrics.mjs";
@@ -43,8 +44,29 @@ console.log("KOL в data/kol.json:", loadKol().size, "| Discover в data/discove
 
 if (ENV.telegramToken) {
   await probe("Telegram getMe", () => getMe(), (m) => `@${m.username}`);
-  if (ENV.telegramChatId) await probe("Telegram getChat", () => getChat(), (c) => `"${c.title || c.username || c.id}"`);
-  else console.log("     TELEGRAM_CHAT_ID не задан (см. README_RU.md, шаг про канал)");
+  if (ENV.telegramChatId) {
+    await probe("Telegram getChat", () => getChat(), (c) => `"${c.title || c.username || c.id}"`);
+    // Проверка Premium-эмодзи (tg-emoji): Bot API разрешает custom emoji только ботам
+    // с купленным username на Fragment — тест покажет точный ответ Telegram.
+    await probe(
+      "Telegram custom emoji (tg-emoji)",
+      async () => {
+        const map = loadEmojiMap("data/emoji.json", { fresh: true });
+        const pairs = Object.entries(map).slice(0, 2);
+        if (!pairs.length) throw new Error("data/emoji.json пуст — сначала mode=emoji");
+        const tag = pairs.map(([e, id]) => `<tg-emoji emoji-id="${id}">${e}</tg-emoji>`).join(" ");
+        const msg = await tgApi("sendMessage", {
+          chat_id: ENV.telegramChatId,
+          text: `Проверка Premium-эмодзи: ${tag}`,
+          parse_mode: "HTML",
+          disable_notification: true,
+        });
+        await tgApi("deleteMessage", { chat_id: ENV.telegramChatId, message_id: msg.message_id }).catch(() => {});
+        return `принято, эмодзи ${pairs.length} шт. (msg ${msg.message_id} удалено)`;
+      },
+      (v) => v
+    );
+  } else console.log("     TELEGRAM_CHAT_ID не задан (см. README_RU.md, шаг про канал)");
 } else {
   console.log("     TELEGRAM_BOT_TOKEN не задан — пропускаю проверку Telegram");
 }

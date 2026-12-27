@@ -100,6 +100,8 @@ const EXIT_NOTE = {
   time: "по времени",
   trail: "откат от пика",
   crash: "резкий обвал за цикл",
+  stop: "стоп-лосс −30%",
+  ai: "решение ИИ",
   new_signal: "новый сигнал",
   day_end: "конец дня UTC",
 };
@@ -171,16 +173,24 @@ function activityLines(f) {
   return out;
 }
 
-/** Блок ИИ-риска (цитатой): score, рагпул, топ-факторы с пояснениями. */
-function riskBlock(risk, { limit = 5, title = "🤖 <b>ИИ-анализ</b>" } = {}) {
+/** Блок ИИ-риска (цитатой): score, рагпул, сильные стороны и риски с пояснениями. */
+function riskBlock(risk, { limit = 5, prosLimit = 3, title = "🤖 <b>ИИ-анализ</b>" } = {}) {
   const out = [];
   if (!risk) return out;
   out.push(title);
   const ai = [];
   ai.push(`AI Risk Score: <b>${risk.score}/100</b> · ${esc(risk.levelRu || risk.level)}`);
   ai.push(`Риск рагпула: ${risk.rugPct}% · ${esc(risk.rugLevel)}`);
+  const pros = Array.isArray(risk.pros) ? risk.pros.slice(0, prosLimit) : [];
+  if (pros.length) {
+    ai.push("✅ Сильные стороны:");
+    for (const p of pros) {
+      const note = p.note ? `: ${esc(p.note)}` : "";
+      ai.push(`• ${esc(p.label)} — ${esc(p.detail)}${note}`);
+    }
+  }
   if (risk.reasons?.length) {
-    ai.push("Факторы:");
+    ai.push("⚠️ Риски:");
     for (const r of risk.reasons.slice(0, limit)) {
       const note = r.note ? `: ${esc(r.note)}` : "";
       ai.push(`• ${esc(r.label)} — ${esc(r.detail)} (+${r.points})${note}`);
@@ -190,15 +200,11 @@ function riskBlock(risk, { limit = 5, title = "🤖 <b>ИИ-анализ</b>" } 
   return out;
 }
 
-function footerLines(mint, { now = Date.now(), sources = null, links = ["axiom", "pumpfun", "dexscreener", "rugcheck"] } = {}) {
+function footerLines(mint, { links = ["axiom", "pumpfun", "dexscreener", "rugcheck"] } = {}) {
   const names = { axiom: "Axiom", pumpfun: "pump.fun", dexscreener: "DexScreener", rugcheck: "RugCheck" };
   const out = [];
   out.push(`🔗 ${links.map((k) => `<a href="${LINKS[k](mint)}">${names[k]}</a>`).join(" · ")}`);
   out.push(caLine(mint));
-  if (Array.isArray(sources) && sources.length) {
-    const time = new Date(now).toISOString().slice(11, 16) + " UTC";
-    out.push(`<i>Данные: ${esc(sources.join(" · "))} · ${time}</i>`);
-  }
   return out;
 }
 
@@ -213,6 +219,7 @@ export function formatSignal(f, risk, { aiText = null, now = Date.now() } = {}) 
   const sym = esc(String(f.symbol || "?").replace(/^\$/, ""));
   let head = `🚨 <b>$${sym}</b> · Solana · ${stageShort(f.migrated)}`;
   if (f.discover) head += " · Discover ✓";
+  head += " · 🆕 новый кол";
   lines.push(head);
   if (f.strong) {
     const why = Array.isArray(f.strongReasons) && f.strongReasons.length ? ` — ${esc(f.strongReasons.join(" · "))}` : "";
@@ -228,7 +235,7 @@ export function formatSignal(f, risk, { aiText = null, now = Date.now() } = {}) 
   lines.push(...riskBlock(risk, { limit: 5 }));
   if (aiText) lines.push(`💬 Итог ИИ: ${esc(aiText)}`);
   lines.push("");
-  lines.push(...footerLines(f.mint, { now, sources: f.sources }));
+  lines.push(...footerLines(f.mint));
   return lines.join("\n");
 }
 
@@ -260,7 +267,7 @@ function recTraderLine(m) {
 }
 
 /** Живая карточка активного сигнала: вход/сейчас, PNL, максимум, риск «на сейчас». */
-export function formatLiveCard(rec, { risk = null, now = Date.now() } = {}) {
+export function formatLiveCard(rec, { risk = null, aiNote = null, now = Date.now() } = {}) {
   const lines = [];
   const isNarr = rec.kind === "narrative";
   lines.push(
@@ -269,21 +276,25 @@ export function formatLiveCard(rec, { risk = null, now = Date.now() } = {}) {
       : `🚨 <b>$${recSym(rec)}</b> · Solana · ${stageShort(rec.migrated)}`
   );
   if (isNarr && rec.keyword) lines.push(`🔥 Тема: «${esc(rec.keyword)}»`);
-  lines.push("<i>живая карточка · обновляется каждый цикл</i>");
+  lines.push("<i>живая карточка · обновляется каждые 3–4 минуты</i>");
   lines.push("");
   lines.push(`💰 Вход: MC ${fmtUsd(rec.entryMc)} → сейчас: MC ${fmtUsd(rec.lastMc ?? rec.peakMc)}`);
   lines.push(`📈 PNL сейчас: <b>${fmtPnl(rec.lastPnlPct)}</b> · максимум: <b>${fmtPnl(rec.maxPnlPct)}</b> (MC ${fmtUsd(rec.peakMc)})`);
   lines.push(`⏱ В сделке: ${fmtDurMin((now - Number(rec.at || now)) / 60_000)}`);
+  if (rec.kept) {
+    lines.push(`🔥 <b>Растёт дальше</b> — пик ${fmtPnl(rec.maxPnlPct)}, не закрываю по времени: продаём только на обвале`);
+  }
   const meta = recMetaLine(rec);
   const trader = recTraderLine(rec.meta || {});
   if (meta) lines.push(`👥 ${esc(meta)}`);
   if (trader) lines.push(`🐋 ${esc(trader)}`);
+  if (aiNote) lines.push(`🧠 ${esc(aiNote)}`);
   if (risk) {
     lines.push("");
-    lines.push(...riskBlock(risk, { limit: 3, title: "🤖 <b>ИИ-анализ сейчас</b>" }));
+    lines.push(...riskBlock(risk, { limit: 3, prosLimit: 2, title: "🤖 <b>ИИ-анализ сейчас</b>" }));
   }
   lines.push("");
-  lines.push(...footerLines(rec.mint, { now: now, links: ["axiom", "pumpfun", "dexscreener"] }));
+  lines.push(...footerLines(rec.mint, { links: ["axiom", "pumpfun", "dexscreener"] }));
   return lines.join("\n");
 }
 
@@ -307,11 +318,6 @@ export function formatResultCard(rec, { now = Date.now() } = {}) {
   lines.push(`• Причина выхода: ${esc(exitReasonText(rec))}`);
   lines.push(`• Максимум в сделке: MC ${fmtUsd(rec.peakMc)} (${fmtPnl(rec.maxPnlPct)})`);
   lines.push(`• В сделке: ${fmtDurMin((closedAt - at) / 60_000)}`);
-  const meta = recMetaLine(rec);
-  if (meta) {
-    lines.push("");
-    lines.push(`👥 ${esc(meta)}`);
-  }
   lines.push("");
   lines.push(caLine(rec.mint));
   lines.push(`🔗 <a href="${LINKS.dexscreener(rec.mint)}">DexScreener</a> · <a href="${LINKS.axiom(rec.mint)}">Axiom</a>`);
@@ -327,11 +333,23 @@ export function formatNarrative(rec, { risk = null, count = 0, now = Date.now() 
   const lines = [];
   const f = rec.factsSnapshot || null;
   const name = rec.name ? ` — ${esc(rec.name)}` : "";
-  lines.push(`❗ <b>NARRATIVE KOL | $${recSym(rec)}${name}</b>`);
+  const kw = esc(rec.keyword || "?");
+  lines.push(`🎯 <b>NARRATIVE KOL · ГОРЯЧАЯ ТЕМА</b>`);
+  lines.push(`❗ <b>$${recSym(rec)}${name}</b> · Solana · ${stageShort(rec.migrated)}`);
   lines.push("");
   const n = count || rec.narrativeCount || null;
-  lines.push(`🔥 Тема «${esc(rec.keyword || "?")}»: ${n ? `${n} токенов с этим словом ` : ""}в трендах/бустах — тема разгоняется, и этот токен — один из лидеров движения.`);
-  lines.push(`<i>NARRATIVE KOL — отдельный пост по нарративу; он тоже идёт в итоги дня.</i>`);
+  const peers = Array.isArray(rec.peers) ? rec.peers : [];
+  // «Пост-сводка» в стиле ленты: что происходит вокруг темы (из трендов/бустов, без выдумок)
+  const tickers = peers.map((p) => `$${String(p.symbol || "?").replace(/^\$/, "")}`).slice(0, 8);
+  if (tickers.length) lines.push(`🐦 <b>Лента темы «${kw}»</b>: ${esc(tickers.slice(0, 5).join(" · "))}${tickers.length > 5 ? " …" : ""}`);
+  lines.push(`🔥 Тема «${kw}»: ${n ? `${n} токенов с этим словом ` : ""}в трендах/бустах — тема разгоняется, и этот токен — один из лидеров движения.`);
+  if (peers.length) {
+    const ai = [];
+    ai.push(`Сейчас в теме «${rec.keyword}» на радаре:`);
+    for (const p of peers.slice(0, 6)) ai.push(`• $${esc(String(p.symbol || "?").replace(/^\$/, ""))} — MC ${fmtUsd(p.mcUsd)}`);
+    lines.push(`<blockquote>${ai.join("\n")}</blockquote>`);
+  }
+  lines.push(`<i>NARRATIVE KOL — отдельный пост по нарративу: живёт своей карточкой, закрывается ИТОГОМ и идёт в итоги дня.</i>`);
   lines.push("");
   if (f) {
     lines.push(...marketLines(f));
@@ -347,7 +365,7 @@ export function formatNarrative(rec, { risk = null, count = 0, now = Date.now() 
     if (meta) lines.push(`👥 ${esc(meta)}`);
   }
   lines.push("");
-  lines.push(...footerLines(rec.mint, { now, sources: f?.sources || null }));
+  lines.push(...footerLines(rec.mint));
   return lines.join("\n");
 }
 
@@ -369,8 +387,10 @@ export function formatDaySummary(stats, { now = Date.now() } = {}) {
   const start = numOrNull(stats.startSol) ?? 1;
   const bal = numOrNull(stats.balanceSol) ?? start;
   if (stats.total > 0) {
+    lines.push(`📈 <b>ОБЩИЙ PNL</b> за день (лучшая точка графика до ИТОГА, минусы учтены): <b>${fmtPnl(stats.pnlSum)}</b>`);
     lines.push(`💼 Если заходить во все сигналы дня по 100% баланса (старт ${start} SOL):`);
-    lines.push(`<b>${start} SOL → ${round(bal, 3)} SOL (${fmtPnl(stats.balancePct)})</b>`);
+    const xs = numOrNull(stats.xs) ?? (start > 0 ? bal / start : 1);
+    lines.push(`<b>${start} SOL → ${round(bal, 3)} SOL (${fmtPnl(stats.balancePct)}) · 🚀 ×${round(xs, 2)}</b>`);
   } else {
     lines.push(`💼 Сделок за день не было — баланс без изменений: ${start} SOL`);
   }

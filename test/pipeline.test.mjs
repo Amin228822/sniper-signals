@@ -144,7 +144,8 @@ test("полный цикл: находит токен, считает факт�
   assert.match(html, /• Бандлы\/кластеры: 1 кошелёк \(5% supply\)/);
   assert.ok(!html.includes("Вердикт"), "строки «Вердикт: покупать — да» больше нет");
   assert.match(html, new RegExp(`📜 Контракт \\(CA\\): <code>${MINT}</code>`));
-  assert.match(html, /<i>Данные: DexScreener · pump\.fun · RugCheck/);
+  assert.ok(!html.includes("Данные:"), "строки «Данные: …» в карточке больше нет");
+  assert.match(html, /🆕 новый кол/);
   assert.ok(!html.includes("Discover"));
   assert.equal(report.published[0].kind, "signal");
 

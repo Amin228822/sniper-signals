@@ -80,11 +80,13 @@ test("сигнал v3: новые подписи, «Контракт (CA)», б�
   assert.match(html, /🤖 <b>ИИ-анализ<\/b>/);
   assert.match(html, /<blockquote>AI Risk Score: <b>\d+\/100<\/b> · (низкий|умеренный|повышенный|высокий)/);
   assert.match(html, /Риск рагпула: \d+% · (низкий|средний|высокий)/);
-  assert.match(html, /Факторы:\n• .+ — .+ \(\+\d+\): .+/);
+  assert.match(html, /✅ Сильные стороны:\n• .+ — .+/);
+  assert.match(html, /⚠️ Риски:\n• .+ — .+ \(\+\d+\): .+/);
   assert.ok(!html.includes("Вердикт"), "строки «Вердикт: покупать — да» быть не должно");
   assert.match(html, new RegExp(`📜 Контракт \\(CA\\): <code>${MINT}</code>`));
   assert.match(html, /axiom\.trade\/meme\//);
-  assert.match(html, /<i>Данные: DexScreener · pump\.fun · RugCheck · 12:40 UTC<\/i>/);
+  assert.ok(!html.includes("Данные:"), "строки «Данные: …» в карточке больше нет");
+  assert.match(html, /🆕 новый кол/);
   assert.ok(html.length < 4096, `длина ${html.length}`);
 });
 
@@ -141,7 +143,7 @@ test("живая карточка: вход/сейчас, PNL, максимум 
   };
   const html = formatLiveCard(rec, { risk: riskScore(facts), now });
   assert.match(html, /^🚨 <b>\$LOOM<\/b> · Solana · 🔵 PumpSwap/);
-  assert.match(html, /живая карточка · обновляется каждый цикл/);
+  assert.match(html, /живая карточка · обновляется каждые 3–4 минуты/);
   assert.match(html, /💰 Вход: MC \$30k → сейчас: MC \$40k/);
   assert.match(html, /📈 PNL сейчас: <b>\+33\.3%<\/b> · максимум: <b>\+96\.7%<\/b> \(MC \$59k\)/);
   assert.match(html, /⏱ В сделке: 40м/);
@@ -181,17 +183,24 @@ test("ИТОГ: PNL на выходе со знаком, причина выхо
   assert.match(nHtml, /🔥 Тема: «AI»/);
 });
 
-test("NARRATIVE KOL: заголовок, описание темы и полные блоки", () => {
-  const rec = { mint: MINT, symbol: "TEST", name: "Test Coin", keyword: "AI", narrativeCount: 4, entryMc: 85_000, migrated: false, factsSnapshot: facts, meta: {} };
+test("NARRATIVE KOL: особая карточка, лента темы, соседи по нарративу, полные блоки", () => {
+  const rec = {
+    mint: MINT, symbol: "TEST", name: "Test Coin", keyword: "AI", narrativeCount: 4, entryMc: 85_000, migrated: false,
+    factsSnapshot: facts, meta: {},
+    peers: [{ mint: "M2", symbol: "AAA", mcUsd: 120_000 }, { mint: "M3", symbol: "BBB", mcUsd: 40_000 }],
+  };
   const html = formatNarrative(rec, { risk: riskScore(facts), count: 4, now });
-  assert.match(html, /^❗ <b>NARRATIVE KOL \| \$TEST — Test Coin<\/b>/);
+  assert.match(html, /^🎯 <b>NARRATIVE KOL · ГОРЯЧАЯ ТЕМА<\/b>\n❗ <b>\$TEST — Test Coin<\/b> · Solana/);
+  assert.match(html, /🐦 <b>Лента темы «AI»<\/b>: \$AAA · \$BBB/);
   assert.match(html, /🔥 Тема «AI»: 4 токенов с этим словом в трендах\/бустах/);
+  assert.match(html, /Сейчас в теме «AI» на радаре:\n• \$AAA — MC \$120k\n• \$BBB — MC \$40k/);
   assert.match(html, /NARRATIVE KOL — отдельный пост по нарративу/);
   assert.match(html, /📊 <b>Рынок<\/b>/);
   assert.match(html, /👥 <b>Холдеры<\/b>/);
   assert.match(html, /🐋 <b>Активность<\/b>/);
   assert.match(html, /🤖 <b>ИИ-анализ<\/b>/);
   assert.match(html, new RegExp(`📜 Контракт \\(CA\\): <code>${MINT}</code>`));
+  assert.ok(!html.includes("Данные:"));
   assert.ok(html.length < 4096);
 });
 
@@ -199,7 +208,7 @@ test("ИТОГИ ДНЯ: exit-PNL, лучший/худший, симуляция
   const stats = {
     date: "2026-12-17", total: 3, wins: 2, losses: 1, winrate: 67,
     best: { symbol: "GCAT", exitPnlPct: 273.6 }, worst: { symbol: "MAS", exitPnlPct: -93.3 },
-    narrativeCount: 1, startSol: 1, balanceSol: 0.5, balancePct: -50,
+    narrativeCount: 1, startSol: 1, balanceSol: 0.5, balancePct: -50, pnlSum: 420, xs: 0.5,
   };
   const html = formatDaySummary(stats, { now });
   assert.match(html, /^📊 <b>ИТОГИ ДНЯ · 2026-12-17 \(UTC\)<\/b>/);
@@ -208,7 +217,8 @@ test("ИТОГИ ДНЯ: exit-PNL, лучший/худший, симуляция
   assert.match(html, /🎯 Винрейт: <b>67%<\/b>/);
   assert.match(html, /🏆 Лучший: \$GCAT \+273\.6%/);
   assert.match(html, /💀 Худший: \$MAS −93\.3%/);
-  assert.match(html, /<b>1 SOL → 0\.5 SOL \(−50%\)<\/b>/);
+  assert.match(html, /📈 <b>ОБЩИЙ PNL<\/b> за день .*: <b>\+420%<\/b>/);
+  assert.match(html, /<b>1 SOL → 0\.5 SOL \(−50%\) · 🚀 ×0\.5<\/b>/);
   assert.ok(!html.includes("сканирование продолжается"));
   const empty = formatDaySummary({ date: "2026-12-17", total: 0, wins: 0, losses: 0, winrate: 0, startSol: 1, balanceSol: 1, balancePct: 0 });
   assert.match(empty, /Сделок за день не было — баланс без изменений: 1 SOL/);

@@ -41,6 +41,38 @@ const defaultLog = (...a) => console.log(...a);
  * Финальные фильтры публикации. Возвращает { ok, fail[] }.
  * Чистая функция — покрыта тестом.
  */
+/**
+ * Зависимости трекера (используются и в полном цикле, и в «только трекер» — частые тики).
+ * pairFor отдаёт свежий MC/цену/ликвидность/импульс по минту (батч DexScreener на 1 минт).
+ */
+export function makeTrackDeps(d, deps = {}) {
+  return {
+    pairFor: async (mint) => {
+      const map = await d.dex.getPairs([mint]);
+      const pf = d.dex.pairFacts(map.get(mint));
+      return pf ? { mcUsd: pf.mcUsd, priceUsd: pf.priceUsd, liqUsd: pf.liqUsd, priceChange1h: pf.priceChange?.h1 ?? null } : null;
+    },
+    edit: deps.edit || ((msgId, html) => editSignal(ENV.telegramChatId, msgId, html)),
+    del: deps.del || ((msgId) => deleteMessage(ENV.telegramChatId, msgId)),
+    send: deps.send || sendSignal,
+  };
+}
+
+/**
+ * Только трекер (без сканирования фидов): обновить живые карточки, посчитать ИИ-выход,
+ * закрыть сделки. Вызывается из run.mjs каждые TRACK_INTERVAL_MIN минут (3–4 мин),
+ * чтобы карточка в канале была свежей, а полный скан при этом идёт раз в 10 минут.
+ */
+export async function runTrackOnly({ now = Date.now(), log = defaultLog, settings = null, deps = {} } = {}) {
+  const cfg = settings || loadSettings();
+  const state = State.loadState(ENV.statePath);
+  const d = { dex: Dex, ...deps };
+  const trackDeps = makeTrackDeps(d, deps);
+  const tr = await Tracker.trackCycle({ state, cfg, now, d: trackDeps, log });
+  State.saveState(state, ENV.statePath);
+  return tr;
+}
+
 export function passesFilters(f, risk, fl) {
   const fail = [];
   if (f.ageMin == null) fail.push("возраст неизвестен");
@@ -232,16 +264,7 @@ export async function runScan(opts = {}) {
   const report = { at: new Date(now).toISOString(), dryRun: Boolean(dryRun), feeds: {}, due: 0, survivors: 0, deep: 0, published: [], skipped: [], tracker: null, narrative: null };
 
   /** Зависимости трекера: правка/удаление сообщений и свежая цена по минту. */
-  const trackDeps = {
-    pairFor: async (mint) => {
-      const map = await d.dex.getPairs([mint]);
-      const pf = d.dex.pairFacts(map.get(mint));
-      return pf ? { mcUsd: pf.mcUsd, priceUsd: pf.priceUsd, liqUsd: pf.liqUsd, priceChange1h: pf.priceChange?.h1 ?? null } : null;
-    },
-    edit: (opts.deps && opts.deps.edit) || ((msgId, html) => editSignal(ENV.telegramChatId, msgId, html)),
-    del: (opts.deps && opts.deps.del) || ((msgId) => deleteMessage(ENV.telegramChatId, msgId)),
-    send: d.send,
-  };
+  const trackDeps = makeTrackDeps(d, { ...(opts.deps || {}), send: d.send });
 
   // 0. Трекер: живые карточки (текущий MC/PNL/максимум), итоги дня UTC (в dry-run не трогаем Telegram)
   if (!dryRun) {
@@ -529,14 +552,38 @@ export async function runScan(opts = {}) {
     }
     const kind = narrKeyword ? "narrative" : "signal";
 
+    // Соседи по теме для NARRATIVE KOL: тикеры + MC (батч DexScreener, один запрос)
+    let peers = [];
+    if (kind === "narrative" && hotNarrative) {
+      try {
+        const sib = (hotNarrative.mints || []).filter((m) => m && m !== mint).slice(0, 12);
+        if (sib.length) {
+          const map = await d.dex.getPairs(sib);
+          for (const m of sib) {
+            const pf = d.dex.pairFacts(map.get(m));
+            const t = state.tracked[m] || {};
+            const sym = pf?.symbol || t.symbol || "";
+            if (!sym) continue;
+            peers.push({ mint: m, symbol: sym, mcUsd: Math.round(num(pf?.mcUsd) || 0) });
+          }
+          peers.sort((a, b) => num(b.mcUsd) - num(a.mcUsd));
+          peers = peers.slice(0, 6);
+        }
+      } catch {
+        /* без соседей пост всё равно уйдёт */
+      }
+    }
+
     // Запись для трекера: вход по текущему MC, мета для живых карточек и итогов дня
     const recBase = {
       mint,
       symbol: facts.symbol,
       name: facts.name,
       migrated,
+      pool: s.t.pool || s.pair?.pairAddress || null,
       keyword: narrKeyword,
       narrativeCount: narrCount,
+      peers,
       entryMc: Math.round(num(facts.mcUsd) || 0),
       entryPrice: num(facts.priceUsd) || 0,
       factsSnapshot: facts,
@@ -575,7 +622,11 @@ export async function runScan(opts = {}) {
     try {
       // Прошлый активный того же типа закрывается: его карточка удаляется, публикуется ИТОГ
       // (старый ИТОГ при этом удаляется) — в канале один ИТОГ + активные карточки.
-      await Tracker.prepareSlot({ state, kind, now, cfg, d: trackDeps, log, out: {} });
+      // Прошлые активные карточки закрываются (кроме выросших ≥ +100% — их держим дальше):
+      // закрытые удаляются и дают ИТОГ (старый ИТОГ при этом удаляется).
+      const slotOut = {};
+      await Tracker.prepareSlot({ state, now, cfg, d: trackDeps, log, out: slotOut });
+      if (slotOut.kept) log(`[track] оставлены расти: ${slotOut.kept}`);
       const msg = await d.send(html);
       Tracker.registerSignal({ state, now, rec: { ...recBase, kind, msgId: msg?.message_id ?? null } });
       State.markPublished(state, { mint, symbol: facts.symbol, msgId: msg?.message_id ?? null }, now);

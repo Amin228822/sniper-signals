@@ -56,6 +56,9 @@ function higherWorse(v, tiers, unknown) {
  */
 export function riskScore(f = {}) {
   const reasons = [];
+  /** Сильные стороны токена — «за что его взяли» (показываются в карточке рядом с рисками). */
+  const pros = [];
+  const good = (label, detail, note) => pros.push({ label, detail, note });
   const add = (label, detail, note, points, known = true) => {
     reasons.push({ label, detail, note, points, known });
     return { points, known };
@@ -174,6 +177,71 @@ export function riskScore(f = {}) {
   add("импульс цены", has(pc1h) ? `${round(pc1h, 0)}% за 1ч` : "n/a", "цена уже улетела или уже слита — вход опасен",
     momPts, has(pc1h));
 
+  /* ---------------- сильные стороны («почему токен в списке») ---------------- */
+
+  const smartOk = Number(f.smartBuyers || 0) > 0 && Number(f.smartSelling || 0) === 0;
+  if (smartOk) {
+    good("смарт-кошельки держат", `${f.smartBuyers} купили · ${f.smartHolding ?? f.smartBuyers} держат`,
+      "проверенные кошельки зашли рано и не продают — обычно это лучший сигнал продолжения");
+  }
+  if (Number(f.kolsHolding || 0) >= 1 && Number(f.kolsSelling || 0) === 0) {
+    good("KOL держат", `${f.kolsHolding} инфлюенсеров в позиции`, "крупные кошельки из списка не выходят — не сливают в рынок");
+  }
+  if (Number(f.whalesHolding || 0) >= 1 && Number(f.whalesSelling || 0) === 0) {
+    good("киты держат", `${f.whalesHolding} китов без продаж`, "крупные покупатели не фиксируют прибыль — давление вниз слабое");
+  }
+  if (has(organic) && Number(organic) >= 60) {
+    good("честный объём", `organic ${Math.round(organic)}%`, "большая часть сделок — живые люди, а не боты и не создатель");
+  }
+  if (has(fresh) && Number(fresh) <= 15) {
+    good("мало новых кошельков", `${Math.round(fresh)}% покупателей`, "покупают не мультиаккаунты и боты, а обычные кошельки");
+  }
+  if (has(liqMc) && Number(liqMc) >= 10) {
+    good("плотная ликвидность", `Liq/MC ${round(liqMc, 1)}%`, "в стакане достаточно денег, чтобы выйти без обвала");
+  }
+  if (has(top10) && Number(top10) <= 15) {
+    good("токены распределены", `топ-10 всего ${round(top10, 1)}%`, "нет одного кошелька, который обвалит цену одним ордером");
+  }
+  if (has(bundlePct) && Number(bundlePct) <= 1) {
+    good("нет бандлов", "инсайдерских кластеров не найдено", "нет группы связанных кошельков, которые сольют одновременно");
+  }
+  if (has(creatorPct) && Number(creatorPct) <= 1) {
+    good("создатель почти не держит", `${round(creatorPct, 1)}% supply`, "создателю нечем дампить");
+  }
+  if (!authActive && has(lpLocked) && Number(lpLocked) >= 90) {
+    good("права отозваны, LP закрыт", `LP locked ${round(lpLocked, 0)}%`, "создатель не может печатать токены или забрать ликвидность");
+  }
+  if (sync === "HIGH") {
+    good("соцсети и ончейн совпадают", `Social ${f.socialHeat ?? "n/a"} · On-chain ${f.onChainFlow ?? "n/a"}`,
+      "интерес в ончейне подтверждает информационный шум — это не пустой хайп");
+  }
+  if (has(f.wallets) && Number(f.wallets) >= 40 && has(f.tradesPerWallet) && Number(f.tradesPerWallet) <= 2) {
+    good("живой график", `${Math.round(f.wallets)} кошельков, ${round(f.tradesPerWallet, 1)} сделок/кошелёк`,
+      "много разных людей торгуют понемногу — не бот-схема и не «моющий» кошелёк");
+  }
+  if (has(f.holders) && Number(f.holders) >= 300) {
+    good("широкая база холдеров", `${Math.round(f.holders)} держателей`, "цену сложнее обвалить — токен разошёлся по рукам");
+  }
+  if (has(f.watchers) && Number(f.watchers) >= 50) {
+    good("высокий интерес", `${Math.round(f.watchers)} кошельков за 5 мин`, "токен активно смотрят и торгуют прямо сейчас");
+  }
+  if (has(ageMin) && Number(ageMin) >= 60) {
+    good("есть история", `возраст ${fmtAgeShort(ageMin)}`, "токен живёт не первый час — меньше шансов, что это однодневка");
+  }
+  if (has(pc1h) && Number(pc1h) >= 0 && Number(pc1h) <= 150) {
+    good("здоровый импульс", `${round(pc1h, 0)}% за час`, "цена растёт умеренно — нет параболы, с которой обычно сливают");
+  }
+
+  // Порядок «сильных сторон»: сначала то, что реально держит цену (смарт/KOL/киты),
+  // потом структура (органика, LP, распределение), потом косметика.
+  const PRO_ORDER = [
+    "смарт-кошельки держат", "KOL держат", "киты держат", "честный объём", "права отозваны, LP закрыт",
+    "токены распределены", "нет бандлов", "создатель почти не держит", "соцсети и ончейн совпадают",
+    "мало новых кошельков", "плотная ликвидность", "живой график", "широкая база холдеров",
+    "высокий интерес", "есть история", "здоровый импульс",
+  ];
+  pros.sort((a, b) => PRO_ORDER.indexOf(a.label) - PRO_ORDER.indexOf(b.label));
+
   const sum = reasons.reduce((s, r) => s + r.points, 0);
   const score = clamp(Math.round((sum / SCALE) * 100), 0, 100);
 
@@ -207,7 +275,19 @@ export function riskScore(f = {}) {
     .sort((a, b) => b.points - a.points)
     .slice(0, 5);
 
-  return { score, level, levelRu, verdict, verdictCode, rugPct, rugLevel, reasons: top, all: reasons, hardBlock };
+  return {
+    score,
+    level,
+    levelRu,
+    verdict,
+    verdictCode,
+    rugPct,
+    rugLevel,
+    reasons: top,
+    all: reasons,
+    pros,
+    hardBlock,
+  };
 }
 
 function fmtAgeShort(min) {

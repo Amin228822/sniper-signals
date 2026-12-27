@@ -49,6 +49,18 @@ const VIP_STUB_TEXT = process.env.VIP_STUB_TEXT || "VIP-раздел скоро.
 const SUPPORT_BOT_NAME = process.env.SUPPORT_BOT_NAME || "Chain Radar Bot";
 const CHANNEL_USERNAME = process.env.CHANNEL_USERNAME || "@Onchain_radar_alerts";
 
+/* ---------- история колов + графики (state.json из репозитория и GeckoTerminal) ---------- */
+
+const chart = require("./chart");
+const STATE_URL =
+  process.env.STATE_URL ||
+  `https://raw.githubusercontent.com/${process.env.GITHUB_REPOSITORY || "Amin228822/sniper-signals"}/main/state/state.json`;
+const GECKO_API = "https://api.geckoterminal.com/api/v2";
+const DEX_TOKENS_API = "https://api.dexscreener.com/latest/dex/tokens/";
+const AXIOM_URL = "https://axiom.trade/meme/";
+const DEXSCREENER_URL = "https://dexscreener.com/solana/";
+const HISTORY_LIMIT = 30;
+
 if (!BOT_TOKEN) {
   console.error("BOT_TOKEN не задан. Впиши токен в support-bot/.env (см. .env.example).");
   process.exit(1);
@@ -214,6 +226,7 @@ function mainMenuKeyboard() {
         { text: "🛠 Support", callback_data: "menu:support" },
         { text: "💎 VIP", callback_data: "vip:click" },
       ],
+      [{ text: "📜 История колов", callback_data: "menu:history" }],
       [appButton],
     ],
   };
@@ -299,6 +312,288 @@ async function answerCallback(callbackId, text, alert) {
   }
 }
 
+/* --------------------------------------------- история колов и графики */
+
+async function fetchJsonUrl(url, ms = 15000) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: ctrl.signal, headers: { accept: "application/json" } });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+let historyCache = { at: 0, items: [] };
+
+/** Последние колы из state/state.json (публичный репозиторий, кэш 60 с). */
+async function loadHistory(force = false) {
+  if (!force && Date.now() - historyCache.at < 60000 && historyCache.items.length) return historyCache.items;
+  const st = await fetchJsonUrl(STATE_URL, 20000);
+  const list = Array.isArray(st.signals) ? st.signals.filter((s) => s && s.mint && s.symbol) : [];
+  const items = list
+    .map((s) => ({
+      mint: s.mint,
+      symbol: String(s.symbol || "?").replace(/^\$/, ""),
+      kind: s.kind || "signal",
+      status: s.status || "closed",
+      at: Number(s.at || 0),
+      closedAt: Number(s.closedAt || 0),
+      entryMc: Number(s.entryMc || 0),
+      peakMc: Number(s.peakMc || 0),
+      lastMc: Number(s.lastMc || 0),
+      entryPrice: Number(s.entryPrice || 0),
+      peakPrice: Number(s.peakPrice || 0),
+      lastPrice: Number(s.lastPrice || 0),
+      peakAt: Number(s.peakAt || 0),
+      maxPnlPct: Number(s.maxPnlPct || 0),
+      lastPnlPct: Number(s.lastPnlPct || 0),
+      exitPnlPct: s.exitPnlPct == null ? null : Number(s.exitPnlPct),
+      exitReason: s.exitReason || "",
+      exitNote: s.exitNote || "",
+      pool: s.pool || null,
+    }))
+    .sort((a, b) => (b.closedAt || b.at) - (a.closedAt || a.at))
+    .slice(0, HISTORY_LIMIT);
+  historyCache = { at: Date.now(), items };
+  return items;
+}
+
+function pnlOf(rec) {
+  if (rec.exitPnlPct != null) return rec.exitPnlPct;
+  return Number.isFinite(rec.lastPnlPct) ? rec.lastPnlPct : rec.maxPnlPct || 0;
+}
+
+function fmtPctSigned(v) {
+  const n = Number(v) || 0;
+  const r = Math.round(n * 10) / 10;
+  if (r === 0) return "0%";
+  return `${r > 0 ? "+" : "−"}${Math.abs(r)}%`;
+}
+
+function fmtUsdShort(v) {
+  const n = Number(v) || 0;
+  if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
+  if (n >= 1e3) return `$${Math.round(n / 1e3)}k`;
+  return `$${Math.round(n)}`;
+}
+
+function fmtDurText(ms) {
+  const min = Math.max(0, Math.round((Number(ms) || 0) / 60000));
+  if (min < 60) return `${min}м`;
+  const h = Math.floor(min / 60);
+  const rest = min % 60;
+  if (h < 24) return rest ? `${h}ч ${rest}м` : `${h}ч`;
+  return `${Math.floor(h / 24)}д ${h % 24}ч`;
+}
+
+function fmtPriceUsd(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n <= 0) return "n/a";
+  if (n >= 0.01) return `$${n.toFixed(4)}`;
+  if (n >= 0.0001) return `$${n.toFixed(6).replace(/\.?0+$/, "")}`;
+  return `$${n.toExponential(2)}`;
+}
+
+function utcTime(ms) {
+  if (!ms) return "—";
+  return new Date(Number(ms)).toISOString().slice(11, 16) + " UTC";
+}
+
+const historyButtons = (items) => {
+  const rows = [];
+  for (let i = 0; i < Math.min(items.length, 12); i++) {
+    const it = items[i];
+    const p = pnlOf(it);
+    const mark = p >= 0 ? "🟢" : "🔴";
+    const tag = it.kind === "narrative" ? "🎯 " : "";
+    rows.push([{ text: `${mark} ${tag}$${it.symbol} ${fmtPctSigned(p)}`, callback_data: `hist:${i}:${it.mint.slice(0, 8)}` }]);
+  }
+  rows.push([{ text: "⬅️ В меню", callback_data: "menu:main" }]);
+  return { inline_keyboard: rows };
+};
+
+async function sendHistory(chatId) {
+  let items = [];
+  try {
+    items = await loadHistory(true);
+  } catch (e) {
+    log("history: state.json не получен:", e.message);
+    await api("sendMessage", { chat_id: chatId, text: "⚠️ Не смог получить историю колов — попробуй позже." });
+    return;
+  }
+  if (!items.length) {
+    await api("sendMessage", { chat_id: chatId, text: "📜 История колов пока пуста — бот ещё не публиковал сигналы." });
+    return;
+  }
+  const closed = items.filter((x) => x.status !== "active");
+  const active = items.filter((x) => x.status === "active");
+  const lines = [];
+  lines.push(`📜 <b>История колов</b> · последние ${items.length}`);
+  lines.push("");
+  for (const it of active) {
+    lines.push(`🟢 <b>$${escapeHtml(it.symbol)}</b> · сейчас ${fmtPctSigned(pnlOf(it))} · макс ${fmtPctSigned(it.maxPnlPct)} · активен`);
+  }
+  if (active.length) lines.push("");
+  for (const it of closed) {
+    const p = pnlOf(it);
+    const mark = p >= 0 ? "🟢" : "🔴";
+    const kind = it.kind === "narrative" ? "🎯 " : "";
+    lines.push(
+      `${mark} ${kind}<b>$${escapeHtml(it.symbol)}</b> · ${fmtPctSigned(p)} · макс ${fmtPctSigned(it.maxPnlPct)} · ${fmtDurText((it.closedAt || it.at) - it.at)}`
+    );
+  }
+  lines.push("");
+  lines.push("<i>Нажми на токен — покажу график 5-минуток: вход, максимум и выход.</i>");
+  await api("sendMessage", {
+    chat_id: chatId,
+    text: lines.join("\n").slice(0, 3900),
+    parse_mode: "HTML",
+    reply_markup: historyButtons(items),
+    disable_web_page_preview: true,
+  });
+}
+
+/** Адрес пула для GeckoTerminal: из записи сигнала, иначе из DexScreener/Gecko. */
+async function resolvePool(rec) {
+  if (rec.pool) return rec.pool;
+  try {
+    const j = await fetchJsonUrl(DEX_TOKENS_API + encodeURIComponent(rec.mint), 12000);
+    const pairs = Array.isArray(j.pairs) ? j.pairs.filter((p) => p && p.pairAddress) : [];
+    if (pairs.length) {
+      pairs.sort((a, b) => (Number(b?.liquidity?.usd) || 0) - (Number(a?.liquidity?.usd) || 0));
+      return pairs[0].pairAddress;
+    }
+  } catch {
+    /* ниже попробуем через Gecko */
+  }
+  try {
+    const j = await fetchJsonUrl(`${GECKO_API}/networks/solana/tokens/${rec.mint}/pools?page=1`, 12000);
+    const first = (j.data || [])[0];
+    const addr = first && first.attributes && first.attributes.address;
+    if (addr) return addr;
+  } catch {
+    /* нет пула */
+  }
+  return null;
+}
+
+/** 5-минутные свечи GeckoTerminal вокруг сделки. */
+async function fetchCandles(pool, startMs, endMs) {
+  const url = `${GECKO_API}/networks/solana/pools/${pool}/ohlcv/minute?aggregate=5&limit=1000&before_timestamp=${Math.floor(endMs / 1000) + 600}`;
+  const j = await fetchJsonUrl(url, 20000);
+  const list = (j?.data?.attributes?.ohlcv_list || []).map((row) => ({
+    t: Number(row[0]) * 1000,
+    o: Number(row[1]),
+    h: Number(row[2]),
+    l: Number(row[3]),
+    c: Number(row[4]),
+  }));
+  list.sort((a, b) => a.t - b.t);
+  const from = startMs - 15 * 60000;
+  const to = endMs + 10 * 60000;
+  return list.filter((c) => c.t >= from && c.t <= to && c.c > 0);
+}
+
+async function apiPhoto(chatId, buffer, filename, caption, keyboard) {
+  const form = new FormData();
+  form.append("chat_id", String(chatId));
+  form.append("caption", String(caption).slice(0, 1000));
+  form.append("parse_mode", "HTML");
+  if (keyboard) form.append("reply_markup", JSON.stringify(keyboard));
+  form.append("photo", new Blob([buffer], { type: "image/png" }), filename);
+  const res = await fetch(`${API}/sendPhoto`, { method: "POST", body: form });
+  const text = await res.text();
+  let json = null;
+  try {
+    json = JSON.parse(text);
+  } catch {
+    /* не JSON */
+  }
+  if (!json || !json.ok) throw new Error(`Telegram sendPhoto: ${(json && json.description) || text.slice(0, 200)}`);
+  return json.result;
+}
+
+async function sendChart(chatId, idx, mintPrefix) {
+  let items = [];
+  try {
+    items = await loadHistory(false);
+  } catch {
+    items = [];
+  }
+  const rec = items[idx];
+  if (!rec || (mintPrefix && !rec.mint.startsWith(mintPrefix))) {
+    await api("sendMessage", { chat_id: chatId, text: "⚠️ История устарела — открой «📜 История колов» ещё раз." });
+    return;
+  }
+  const endMs = rec.closedAt || Date.now();
+  const pool = await resolvePool(rec);
+  let candles = [];
+  if (pool) {
+    try {
+      candles = await fetchCandles(pool, rec.at, endMs);
+    } catch (e) {
+      log("candles:", e.message);
+    }
+  }
+  const pnl = pnlOf(rec);
+  const pnlWord = pnl >= 0 ? "🟢" : "🔴";
+  const kindWord = rec.kind === "narrative" ? "🎯 NARRATIVE KOL · " : "";
+  const lines = [];
+  lines.push(`${kindWord}<b>$${escapeHtml(rec.symbol)}</b> · 5-минутные свечи`);
+  lines.push("");
+  lines.push(`🔵 линия входа: ${fmtPriceUsd(rec.entryPrice)}${rec.entryMc ? ` · MC ${fmtUsdShort(rec.entryMc)}` : ""} · ${utcTime(rec.at)}`);
+  lines.push(`🟡 максимум: ${fmtPctSigned(rec.maxPnlPct)}${rec.peakMc ? ` · MC ${fmtUsdShort(rec.peakMc)}` : ""}${rec.peakAt ? ` · ${utcTime(rec.peakAt)}` : ""}`);
+  if (rec.status !== "active") {
+    lines.push(`⚪️ выход: ${fmtPriceUsd(rec.lastPrice)} · PNL ${pnlWord} <b>${fmtPctSigned(pnl)}</b> · ${utcTime(rec.closedAt)}`);
+    if (rec.exitNote || rec.exitReason) lines.push(`📌 причина: ${escapeHtml(rec.exitNote || rec.exitReason)}`);
+    lines.push(`⏱ в сделке: ${fmtDurText((rec.closedAt || rec.at) - rec.at)}`);
+  } else {
+    lines.push(`⚪️ сейчас: PNL ${pnlWord} <b>${fmtPctSigned(pnl)}</b> · сделка идёт`);
+  }
+
+  const keyboard = {
+    inline_keyboard: [
+      [
+        { text: "DexScreener", url: DEXSCREENER_URL + rec.mint },
+        { text: "Axiom", url: AXIOM_URL + rec.mint },
+      ],
+      [{ text: "⬅️ История", callback_data: "menu:history" }],
+    ],
+  };
+
+  if (!candles.length) {
+    lines.push("");
+    lines.push("<i>Свечи GeckoTerminal сейчас недоступны — показываю только цифры.</i>");
+    await api("sendMessage", { chat_id: chatId, text: lines.join("\n"), parse_mode: "HTML", reply_markup: keyboard, disable_web_page_preview: true });
+    return;
+  }
+
+  const hlines = [];
+  if (rec.entryPrice > 0) hlines.push({ price: rec.entryPrice, color: chart.COLORS.entry });
+  if (rec.peakPrice > 0) hlines.push({ price: rec.peakPrice, color: chart.COLORS.peak });
+  if (rec.lastPrice > 0) hlines.push({ price: rec.lastPrice, color: pnl >= 0 ? chart.COLORS.up : chart.COLORS.down });
+  const vlines = [{ t: rec.at, color: chart.COLORS.entry }];
+  if (rec.status !== "active") vlines.push({ t: rec.closedAt || endMs, color: chart.COLORS.exit });
+
+  let png;
+  try {
+    png = chart.renderCandles({ candles, hlines, vlines });
+  } catch (e) {
+    log("renderCandles:", e.message);
+    await api("sendMessage", { chat_id: chatId, text: lines.join("\n"), parse_mode: "HTML", reply_markup: keyboard, disable_web_page_preview: true });
+    return;
+  }
+  try {
+    await apiPhoto(chatId, png, `${rec.symbol.replace(/[^\w-]/g, "") || "chart"}.png`, lines.join("\n"), keyboard);
+  } catch (e) {
+    log("sendChart фото:", e.message);
+    await api("sendMessage", { chat_id: chatId, text: lines.join("\n"), parse_mode: "HTML", reply_markup: keyboard, disable_web_page_preview: true });
+  }
+}
+
 /* ------------------------------------------------------------ состояния */
 
 function getUserState(userId) {
@@ -342,6 +637,20 @@ async function handleCallback(q) {
     if (messageId) await editMessage(chatId, messageId, PROBLEM_TEXT, problemPromptKeyboard());
     else await api("sendMessage", { chat_id: chatId, text: PROBLEM_TEXT, parse_mode: "HTML", reply_markup: problemPromptKeyboard() });
     await answerCallback(q.id);
+    return;
+  }
+
+  if (d === "menu:history") {
+    await answerCallback(q.id);
+    await sendHistory(chatId);
+    return;
+  }
+
+  if (d.startsWith("hist:")) {
+    const [, idxStr, mintPrefix] = d.split(":");
+    const idx = Number(idxStr);
+    await answerCallback(q.id, "Строю график…");
+    await sendChart(chatId, Number.isFinite(idx) ? idx : -1, mintPrefix || "");
     return;
   }
 

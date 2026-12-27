@@ -225,6 +225,66 @@ function tg() {
   return window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 }
 
+/* Новогодний снег на фоне (canvas, без зависимостей; уважает prefers-reduced-motion). */
+function initSnow() {
+  const canvas = $("snow");
+  if (!canvas || !canvas.getContext) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ctx = canvas.getContext("2d");
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+  let w = 0;
+  let h = 0;
+  let flakes = [];
+
+  const newFlake = (anywhere) => {
+    const r = Math.random();
+    return {
+      x: Math.random() * w,
+      y: anywhere ? Math.random() * h : -12,
+      r: 0.8 + r * 2.2,
+      sp: 12 + Math.random() * 26, // px/сек
+      drift: (Math.random() - 0.5) * 16,
+      ph: Math.random() * Math.PI * 2,
+      a: 0.35 + Math.random() * 0.55,
+    };
+  };
+
+  const resize = () => {
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.max(1, Math.floor(w * DPR));
+    canvas.height = Math.max(1, Math.floor(h * DPR));
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    const count = Math.max(28, Math.min(90, Math.round((w * h) / 16000)));
+    flakes = new Array(count).fill(0).map(() => newFlake(true));
+  };
+
+  let last = performance.now();
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      f.y += f.sp * dt;
+      f.ph += dt * 1.4;
+      f.x += Math.sin(f.ph) * 10 * dt + f.drift * dt;
+      if (f.y - 6 > h || f.x < -24 || f.x > w + 24) flakes[i] = newFlake(false);
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${f.a.toFixed(2)})`;
+      ctx.fill();
+    }
+    window.requestAnimationFrame(frame);
+  };
+
+  resize();
+  window.addEventListener("resize", resize);
+  window.requestAnimationFrame(frame);
+}
+
 function openExternal(url) {
   const app = tg();
   if (app && typeof app.openLink === "function") app.openLink(url, { try_instant_view: false });
@@ -260,7 +320,7 @@ function initTelegram() {
   }
   const user = app.initDataUnsafe && app.initDataUnsafe.user;
   const name = user ? String(user.first_name || "").trim() : "";
-  if (name) $("greet").textContent = `Привет, ${name} 👋`;
+  if (name) $("greet").textContent = `С Новым годом, ${name}! 🎄`;
 }
 
 function bindEvents() {
@@ -300,6 +360,7 @@ function bindEvents() {
 function init() {
   initTelegram();
   bindEvents();
+  initSnow();
 }
 
 init();

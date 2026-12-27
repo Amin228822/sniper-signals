@@ -125,3 +125,25 @@ test("score монотонно растёт при ухудшении факто
   assert.ok(riskScore({ ...good, priceChange1h: 400 }).score > base.score);
   assert.ok(riskScore({ ...good, smartSelling: 1 }).score > base.score);
 });
+
+test("сильные стороны (pros): «за что взяли» — смарт/KOL/киты держат, органика, распределение, LP", () => {
+  const r = riskScore(good);
+  const labels = r.pros.map((p) => p.label);
+  assert.ok(r.pros.length >= 3, `pros=${r.pros.length}`);
+  assert.ok(labels.includes("смарт-кошельки держат"), labels.join(","));
+  assert.ok(labels.includes("честный объём"), labels.join(","));
+  assert.ok(labels.includes("токены распределены"), labels.join(","));
+  assert.ok(labels.includes("права отозваны, LP закрыт"), labels.join(","));
+  assert.ok(labels.includes("соцсети и ончейн совпадают"), labels.join(","));
+  for (const p of r.pros) {
+    assert.ok(p.label.length > 0 && p.detail.length > 0);
+    assert.ok(p.note.length > 10, "у сильной стороны тоже есть пояснение");
+  }
+  // у плохого токена плюсов почти нет (продажи китов/смарт → минус)
+  const badPros = riskScore(bad).pros.map((p) => p.label);
+  assert.ok(!badPros.includes("смарт-кошельки держат"));
+  assert.ok(!badPros.includes("киты держат"));
+  assert.ok(!badPros.includes("честный объём"));
+  // пустые факты — плюсов нет (ничего не выдумываем)
+  assert.equal(riskScore({}).pros.length, 0);
+});

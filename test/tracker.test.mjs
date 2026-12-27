@@ -10,6 +10,9 @@ const cfg = {
     extendMinPnlPct: 30,
     trailingStopFromPeakPct: 35,
     crashOneCyclePct: 30,
+    stopLossPct: 30,
+    keepActivePnlPct: 100,
+    aiExitRiskScore: 60,
     dayStartSol: 1,
   },
 };
@@ -119,6 +122,52 @@ test("shouldExit: не раньше 30 мин; время 50м; откат от 
   assert.equal(d4.reason, "time");
 });
 
+test("shouldExit: стоп-лосс −30% (в минус только на −30%), ИИ-риск и «растёт дальше» (≥ +100%)", () => {
+  const t0 = 2_000_000;
+  const base = () => Tracker.registerSignal({ state: { signals: [] }, now: t0, rec: rec() });
+
+  // −25% — ещё держим (по времени не закрываем, даём восстановиться)
+  const s1 = base();
+  s1.lastMc = 30_000; // entry 40k → −25%
+  Tracker.updatePeak(s1, { mc: 30_000, now: t0 + 60 * 60_000 });
+  assert.equal(s1.lastPnlPct, -25);
+  const r1 = Tracker.shouldExit(s1, t0 + 60 * 60_000, cfg);
+  assert.equal(r1.exit, false, "при −25% не выходим по времени — ждём до 180м или стопа");
+
+  // −35% — стоп-лосс (ИИ фиксирует убыток, пока не поздно)
+  const s2 = base();
+  Tracker.updatePeak(s2, { mc: 26_000, now: t0 + 40 * 60_000 }); // −35%
+  const r2 = Tracker.shouldExit(s2, t0 + 40 * 60_000, cfg);
+  assert.equal(r2.exit, true);
+  assert.equal(r2.reason, "stop");
+  assert.match(r2.note, /стоп-лосс/);
+
+  // ИИ: риск «на сейчас» ≥ 60 → выход с причиной
+  const s3 = base();
+  s3.lastMc = 44_000; // +10%
+  Tracker.updatePeak(s3, { mc: 44_000, now: t0 + 35 * 60_000 });
+  const r3 = Tracker.shouldExit(s3, t0 + 35 * 60_000, cfg, { riskScore: 72 });
+  assert.equal(r3.exit, true);
+  assert.equal(r3.reason, "ai");
+  assert.match(r3.note, /ИИ: риск вырос до 72\/100/);
+
+  // «Растёт дальше»: пик ≥ +100% → по времени не выходим вообще
+  const s4 = base();
+  s4.peakMc = 80_000;
+  s4.maxPnlPct = 100;
+  s4.lastMc = 80_000;
+  s4.prevMc = 80_000;
+  const r4 = Tracker.shouldExit(s4, t0 + 600 * 60_000, cfg);
+  assert.equal(r4.exit, false);
+  assert.equal(s4.kept, true);
+  // но обвал от пика всё равно закрывает (трейлинг −35%)
+  s4.lastMc = 50_000;
+  s4.prevMc = 78_000;
+  const r5 = Tracker.shouldExit(s4, t0 + 610 * 60_000, cfg);
+  assert.equal(r5.exit, true);
+  assert.ok(["trail", "crash"].includes(r5.reason), r5.reason);
+});
+
 test("новый сигнал: карточка прошлого удаляется, публикуется ИТОГ с PNL на выходе, старый ИТОГ удаляется", async () => {
   const { calls, d } = fakeD();
   const state = { signals: [] };
@@ -152,7 +201,8 @@ test("trackCycle: живая карточка с риском «на сейча�
   const r1 = await Tracker.trackCycle({ state, now: t0 + 10 * 60_000, cfg, d, log: () => {} });
   assert.equal(r1.edited, 1);
   assert.equal(sig.peakMc, 50_000);
-  assert.match(calls.edit[0].html, /живая карточка · обновляется каждый цикл/);
+  assert.match(calls.edit[0].html, /живая карточка · обновляется каждые 3–4 минуты/);
+  assert.match(calls.edit[0].html, /🧠 ИИ: держим/);
   assert.match(calls.edit[0].html, /ИИ-анализ сейчас/);
   assert.match(calls.edit[0].html, /PNL сейчас: <b>\+25%<\/b>/);
 
@@ -187,6 +237,7 @@ test("dayStats: PNL на выходе, винрейт, лучший/худший
   // 1 SOL → ×2 → ×0.5 → ×1.25 = 1.25 SOL (+25%)
   assert.equal(s.balanceSol, 1.25);
   assert.equal(s.balancePct, 25);
+  assert.equal(s.xs, 1.25, "иксы = баланс / старт");
   // полный слив одного сигнала обнуляет баланс
   const zero = Tracker.dayStats(
     [{ day: "2026-12-17", exitPnlPct: -100, symbol: "Z", at: 1 }, { day: "2026-12-17", exitPnlPct: 500, symbol: "Y", at: 2 }],
@@ -194,6 +245,31 @@ test("dayStats: PNL на выходе, винрейт, лучший/худший
     cfg
   );
   assert.equal(zero.balanceSol, 0);
+});
+
+test("dayStats: ОБЩИЙ PNL по лучшей точке графика (maxPnlPct), минусы тоже считаются", () => {
+  const signals = [
+    { day: "2026-12-17", symbol: "A", at: 1, maxPnlPct: 200, exitPnlPct: 80 }, // в плюсе, но вышли раньше пика → берём пик
+    { day: "2026-12-17", symbol: "B", at: 2, maxPnlPct: 0, exitPnlPct: -40 }, // не росла → реальный минус
+    { day: "2026-12-17", symbol: "C", at: 3, maxPnlPct: 0, exitPnlPct: 0 },
+  ];
+  const s = Tracker.dayStats(signals, "2026-12-17", cfg);
+  assert.equal(s.total, 3);
+  assert.equal(s.wins, 1);
+  assert.equal(s.losses, 2);
+  assert.equal(s.pnlSum, 160, "200 + (−40) + 0");
+  assert.equal(s.best.symbol, "A");
+  assert.equal(s.best.exitPnlPct, 200);
+  assert.equal(s.worst.symbol, "B");
+  assert.equal(s.worst.exitPnlPct, -40);
+  // 1 SOL → ×3 (A) → ×0.6 (B) → ×1 (C) = 1.8 SOL, иксы 1.8
+  assert.equal(s.balanceSol, 1.8);
+  assert.equal(s.xs, 1.8);
+  // одиночный пик +100% = ×2
+  const one = Tracker.dayStats([{ day: "2026-12-17", symbol: "X", at: 1, maxPnlPct: 100, exitPnlPct: -10 }], "2026-12-17", cfg);
+  assert.equal(one.pnlSum, 100);
+  assert.equal(one.balanceSol, 2);
+  assert.equal(one.xs, 2);
 });
 
 test("trackCycle: смена дня UTC — тихое закрытие, ИТОГИ ДНЯ, удаление всех сигналов/итогов дня", async () => {
@@ -232,17 +308,51 @@ test("trackCycle: смена дня UTC — тихое закрытие, ИТО�
   assert.equal(calls.send.length, 1);
 });
 
-test("narrative закрывается отдельно от обычного сигнала", async () => {
+test("новый кол закрывает и NARRATIVE KOL тоже (в канале один ИТОГ + активные карточки)", async () => {
   const { calls, d } = fakeD();
   const state = { signals: [] };
   const narr = Tracker.registerSignal({ state, now: 1_000, rec: rec({ mint: "NARmint", symbol: "NAR", kind: "narrative", keyword: "AI", msgId: 41 }) });
   const prev = Tracker.registerSignal({ state, now: 1_000, rec: rec({ mint: "PREVmint", symbol: "PREV", msgId: 42 }) });
-  await Tracker.prepareSlot({ state, kind: "signal", now: 2_000, cfg, d, log: () => {} });
+  await Tracker.prepareSlot({ state, now: 2_000, cfg, d, log: () => {} });
   assert.equal(prev.status, "closed");
-  assert.equal(narr.status, "active", "narrative-пост не закрывается обычным сигналом");
-  assert.ok(!calls.del.includes(41));
-  // а закрытие narrative идёт своим prepareSlot и даёт свой ИТОГ
-  await Tracker.prepareSlot({ state, kind: "narrative", now: 3_000, cfg, d, log: () => {} });
-  assert.equal(narr.status, "closed");
+  assert.equal(narr.status, "closed", "новый кол закрывает и нарратив — иначе в канале висели бы лишние карточки");
+  assert.ok(calls.del.includes(41) && calls.del.includes(42));
   assert.ok(calls.send.some((h) => /^❗ <b>NARRATIVE KOL \| ИТОГ: \$NAR<\/b>/.test(h)));
+});
+
+test("prepareSlot: кол с пиком ≥ +100% остаётся в канале, остальные закрываются в ИТОГ", async () => {
+  const { calls, d } = fakeD();
+  const state = { signals: [] };
+  const big = Tracker.registerSignal({ state, now: 1_000, rec: rec({ mint: "BIGmint", symbol: "BIG", msgId: 51 }) });
+  Tracker.updatePeak(big, { mc: 120_000, now: 2_000 }); // +200%
+  const small = Tracker.registerSignal({ state, now: 1_000, rec: rec({ mint: "SMLmint", symbol: "SML", msgId: 52 }) });
+  Tracker.updatePeak(small, { mc: 60_000, now: 2_000 }); // +50%
+  const out = {};
+  await Tracker.prepareSlot({ state, now: 3_000, cfg, d, log: () => {}, out });
+
+  assert.equal(big.status, "active", "пик ≥ +100% — держим дальше, карточка не удаляется");
+  assert.equal(big.kept, true);
+  assert.ok(!calls.del.includes(51), "карточка BIG остаётся в канале");
+  assert.equal(out.kept, 1);
+
+  assert.equal(small.status, "closed");
+  assert.equal(small.exitReason, "new_signal");
+  assert.ok(calls.del.includes(52), "карточка SML удалена");
+  assert.equal(calls.send.length, 1, "ИТОГ только по закрытому SML");
+});
+
+test("живая карточка «растёт дальше»: пометка kept и ИИ-строка держим без лимита времени", async () => {
+  const { calls, d } = fakeD({ mcUsd: 120_000, priceUsd: 0.003, liqUsd: 30_000, priceChange1h: 40 });
+  const t0 = Date.UTC(2026, 11, 17, 12, 0, 0);
+  const state = { signals: [], daySummary: { date: "2026-12-17", at: 0 } };
+  const sig = Tracker.registerSignal({ state, now: t0, rec: rec({ msgId: 61 }) });
+  sig.maxPnlPct = 150;
+  sig.peakMc = 100_000;
+  const r = await Tracker.trackCycle({ state, now: t0 + 200 * 60_000, cfg, d, log: () => {} });
+  assert.equal(sig.status, "active", "≥ +100% по времени не закрываем");
+  assert.equal(sig.kept, true);
+  assert.ok(r.edited >= 1);
+  const html = calls.edit[calls.edit.length - 1].html;
+  assert.match(html, /🔥 <b>Растёт дальше<\/b>/);
+  assert.match(html, /🧠 ИИ: держим без лимита времени/);
 });
