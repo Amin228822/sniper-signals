@@ -8641,20 +8641,20 @@
    "kept": false,
    "day": "2026-12-28",
    "at": 1798487856048,
-   "prevMc": 31342,
+   "prevMc": 14715,
    "peakMc": 31342,
    "peakPrice": 0.00003137,
    "peakAt": 1798487946249,
-   "lastMc": 14715,
-   "lastPrice": 0.00001473,
-   "lastAt": 1798488156250,
+   "lastMc": 14563,
+   "lastPrice": 0.00001458,
+   "lastAt": 1798488366250,
    "maxPnlPct": 9.8,
-   "lastPnlPct": -48.4,
+   "lastPnlPct": -49,
    "extended": false,
    "resultMsgId": null,
-   "curLiqUsd": 6887.76,
-   "curPriceChange1h": -41.34,
-   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -48.4%), в сделке 5м"
+   "curLiqUsd": 6857.24,
+   "curPriceChange1h": -41.95,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -49%), в сделке 9м"
   },
   {
    "mint": "hLJ6VjghVkswKktpTb1g5oeg5ndTc5mR3xRptJysUqp",
@@ -8798,7 +8798,8 @@
    "exitMc": 12202,
    "exitPnlPct": -34.8,
    "win": false,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "resultDeleted": true
   },
   {
    "mint": "7VDTUXqioBAyPrjYqoW933TfYPdFxRmSo4htFR4cH4Gm",
@@ -8917,24 +8918,31 @@
    },
    "kind": "signal",
    "msgId": 746,
-   "status": "active",
+   "status": "closed",
    "kept": true,
    "day": "2026-12-28",
    "at": 1798485456043,
-   "prevMc": 75464,
-   "peakMc": 78635,
-   "peakPrice": 0.00007863,
-   "peakAt": 1798488156250,
-   "lastMc": 78635,
-   "lastPrice": 0.00007863,
-   "lastAt": 1798488156250,
-   "maxPnlPct": 145.2,
-   "lastPnlPct": 145.2,
+   "prevMc": 78635,
+   "peakMc": 443775000000,
+   "peakPrice": 443.77,
+   "peakAt": 1798488366250,
+   "lastMc": 443775000000,
+   "lastPrice": 443.77,
+   "lastAt": 1798488366250,
+   "maxPnlPct": 1383510936.3,
+   "lastPnlPct": 1383510936.3,
    "extended": false,
-   "resultMsgId": null,
-   "curLiqUsd": 40377.76,
-   "curPriceChange1h": 233,
-   "aiNote": "ИИ: держим без лимита времени (пик +145%) — продаём на обвале −35% от пика"
+   "resultMsgId": 750,
+   "curLiqUsd": 25415.46,
+   "curPriceChange1h": 1552443456,
+   "aiNote": "ИИ: держим без лимита времени (пик +145%) — продаём на обвале −35% от пика",
+   "closedAt": 1798488366250,
+   "exitReason": "ai",
+   "exitNote": "ИИ: риск вырос до 69/100",
+   "exitMc": 443775000000,
+   "exitPnlPct": 1383510936.3,
+   "win": true,
+   "msgDeleted": true
   },
   {
    "mint": "2c75M5YkNJuqBukf9CGeN5aL3HeNb1GYoNFrR55Epump",
@@ -35927,6 +35935,54 @@
   "BXWPjumEcDhARVWTBDF16U6VDAZgfofSqJtb1jsZAqzh": {
    "hits": 1,
    "at": 1798450483028
+  },
+  "7T299nyM9d3Qwd99wtuhAo7MZMknAjBHWvg1cMtds85P": {
+   "hits": 1,
+   "at": 1798488366250
+  },
+  "C1jk5R1hBkhVHnqLXr5sNMV26Hrq4y83aR6bK8UweXoE": {
+   "hits": 1,
+   "at": 1798488366250
+  },
+  "EhzcocjePEyQs9rpsJzoCwa4xgoZ8h49nexRdE9ukB8L": {
+   "hits": 1,
+   "at": 1798488366250
+  },
+  "EByu42M1g86BeVLYU6eyh981CZxx57NT3RaXzNebnDqR": {
+   "hits": 1,
+   "at": 1798488366250
+  },
+  "Hdf56NHJyejM1PumMkU5FNarBnn6MLCiZwtfgirrj6WY": {
+   "hits": 1,
+   "at": 1798488366250
+  },
+  "3HVf5d5girEiSkH3K3WuzhWqHKjsDphmUmhkZ4uP7T71": {
+   "hits": 1,
+   "at": 1798488366250
+  },
+  "9rf5xJGtrm6EuhQGAZqYoJt7ubAicKbto6jgUBL5oypJ": {
+   "hits": 1,
+   "at": 1798488366250
+  },
+  "DfYhm4CmzwaD8ymEFbC9aY12gqcpia2PbnuWALPxYkeZ": {
+   "hits": 1,
+   "at": 1798488366250
+  },
+  "HPBTAn7BBrGuaCjK4dQWV9Gxj32aPH42KPeQofADwKGC": {
+   "hits": 1,
+   "at": 1798488366250
+  },
+  "HS4GVjLk5dH1WCApgVhR4yPLndKuuCd4u5vRmnf92CzA": {
+   "hits": 1,
+   "at": 1798488366250
+  },
+  "EKkaPozxJu42ZATS6MnPKFD7MwPjoqXsrnmcL4PUDdjA": {
+   "hits": 1,
+   "at": 1798488366250
+  },
+  "HqZJXynH9aWcNBf2qZFFYGkAHVxW4do3YsMDTpLAhYdQ": {
+   "hits": 1,
+   "at": 1798488366250
   }
  },
  "narratives": {
