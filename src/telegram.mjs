@@ -34,10 +34,11 @@ export async function getChat(chatId = ENV.telegramChatId, opts = {}) {
  * Перед отправкой эмодзи из data/emoji.json оборачиваются в <tg-emoji> (Telegram Premium);
  * если Telegram не принял разметку — автоматический повтор с обычными эмодзи.
  */
-export async function sendSignal(html, { chatId = ENV.telegramChatId, disablePreview = true, emojiMap = null } = {}) {
+export async function sendSignal(html, { chatId = ENV.telegramChatId, disablePreview = true, emojiMap = null, emoji = true } = {}) {
   if (!chatId) throw new Error("TELEGRAM_CHAT_ID не задан");
   if (String(html).length > 4096) throw new Error("сообщение длиннее 4096 символов");
-  const rich = applyCustomEmoji(html, emojiMap || undefined);
+  // emoji:false — не подменять эмодзи на Premium (например, закреплённые справки)
+  const rich = emoji ? applyCustomEmoji(html, emojiMap || undefined) : String(html);
   const payload = { chat_id: chatId, parse_mode: "HTML", link_preview_options: { is_disabled: Boolean(disablePreview) } };
   try {
     return await tgApi("sendMessage", { ...payload, text: rich });

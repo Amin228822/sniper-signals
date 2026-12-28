@@ -60,7 +60,8 @@ for (const block of PINNED) {
     continue;
   }
   try {
-    const msg = await sendSignal(block.html, { chatId });
+    // Закрепы отправляем БЕЗ подмены на Premium-эмодзи (emoji: false) — их оформление не трогаем.
+    const msg = await sendSignal(block.html, { chatId, emoji: false });
     await tgApi("pinChatMessage", { chat_id: chatId, message_id: msg.message_id, disable_notification: true });
     doc.posted[block.key] = msg.message_id;
     console.log(`[pin] ${block.key}: отправлено и закреплено (msg ${msg.message_id})`);
