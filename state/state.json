@@ -7614,20 +7614,20 @@
    "kept": false,
    "day": "2026-12-29",
    "at": 1798543682543,
-   "prevMc": 23918,
-   "peakMc": 23918,
-   "peakPrice": 0.00002508,
-   "peakAt": 1798543682543,
-   "lastMc": 23831,
-   "lastPrice": 0.00002499,
-   "lastAt": 1798543892693,
-   "maxPnlPct": 0,
-   "lastPnlPct": -0.4,
+   "prevMc": 23831,
+   "peakMc": 25323,
+   "peakPrice": 0.00002655,
+   "peakAt": 1798544102707,
+   "lastMc": 25323,
+   "lastPrice": 0.00002655,
+   "lastAt": 1798544102707,
+   "maxPnlPct": 5.9,
+   "lastPnlPct": 5.9,
    "extended": false,
    "resultMsgId": null,
-   "curLiqUsd": 9208.44,
-   "curPriceChange1h": -0.45,
-   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -0.4%), в сделке 4м"
+   "curLiqUsd": 9529.73,
+   "curPriceChange1h": 5.78,
+   "aiNote": "ИИ: держим — в сделке 7м"
   },
   {
    "mint": "2j4khg1VDiThKnGyyR9LdZfuFsk35B7heQdyCAzWpump",
@@ -7747,24 +7747,31 @@
    },
    "kind": "signal",
    "msgId": 789,
-   "status": "active",
+   "status": "closed",
    "kept": true,
    "day": "2026-12-29",
    "at": 1798541282501,
-   "prevMc": 72131,
+   "prevMc": 73433,
    "peakMc": 73433,
    "peakPrice": 0.00007801,
    "peakAt": 1798543892693,
-   "lastMc": 73433,
-   "lastPrice": 0.00007801,
-   "lastAt": 1798543892693,
+   "lastMc": 32029,
+   "lastPrice": 0.00003402,
+   "lastAt": 1798544102707,
    "maxPnlPct": 250.7,
-   "lastPnlPct": 250.7,
+   "lastPnlPct": 53,
    "extended": false,
-   "resultMsgId": null,
-   "curLiqUsd": 17315.94,
-   "curPriceChange1h": 479,
-   "aiNote": "ИИ: держим без лимита времени (пик +251%) — продаём на обвале −35% от пика"
+   "resultMsgId": 791,
+   "curLiqUsd": 11397.99,
+   "curPriceChange1h": 257,
+   "aiNote": "ИИ: держим без лимита времени (пик +251%) — продаём на обвале −35% от пика",
+   "closedAt": 1798544102707,
+   "exitReason": "crash",
+   "exitNote": "резкий обвал за цикл −56%",
+   "exitMc": 32029,
+   "exitPnlPct": 53,
+   "win": true,
+   "msgDeleted": true
   },
   {
    "mint": "AtYkV5Ac9BDaHkZ2PCNCkYpcqec96tEPAhsxaK9ipump",
@@ -7899,7 +7906,8 @@
    "exitMc": 24524,
    "exitPnlPct": -6.1,
    "win": false,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "resultDeleted": true
   },
   {
    "mint": "GMkt4PbGVtLvnJZjZvFxwh3xW7aZ2H4u9TCreTnMpump",
@@ -37764,6 +37772,54 @@
   "2w86Tr61JEEfUc37Fqz3tTnUok9fATdhztw6hi7u7u9m": {
    "hits": 1,
    "at": 1798517292061
+  },
+  "35T2GHnNhdWiG6r1dy92svXDSPGAnXqkW6Nh1w9wg37B": {
+   "hits": 1,
+   "at": 1798544102707
+  },
+  "3FbxVaVWdPm59KnRQfqQ8UeBSRfYn62fFsFsCcc9L1Nd": {
+   "hits": 1,
+   "at": 1798544102707
+  },
+  "6pJfEer6Wu4Gu6FYio54jEAGaywkDKYEWwKBdoTjhg9i": {
+   "hits": 1,
+   "at": 1798544102707
+  },
+  "9t5J3c7WBmZ1JSGrbdDYVJh5thErV6z5Bb9mtJ1vAe5p": {
+   "hits": 1,
+   "at": 1798544102707
+  },
+  "7e32CUupB8DiDeU83Jzv3KVYHtUrqQwFhhud3BQrUwuK": {
+   "hits": 1,
+   "at": 1798544102707
+  },
+  "GBLQA9LkcWabM9JwpgxinZd5VHXpvWz94EZtgvgxhpAh": {
+   "hits": 1,
+   "at": 1798544102707
+  },
+  "FgvmEpEZPZUv6zv3VAtx9LjYY5tqMPaMFG7VatgVM7W": {
+   "hits": 1,
+   "at": 1798544102707
+  },
+  "HQhsqmUqhYitJtKgESfSNs5Te5EDJCWfKsccc2PQNUBK": {
+   "hits": 1,
+   "at": 1798544102707
+  },
+  "FRzWZ6uXTCMaJViJkNNmbybxPLf6VMzhFyCBS25XN9MH": {
+   "hits": 1,
+   "at": 1798544102707
+  },
+  "6cJ8FK8m444zo47xX1XTt5GSxn9wW5W3r83XmgBafcdC": {
+   "hits": 1,
+   "at": 1798544102707
+  },
+  "6Xunm8VF85YeSo8NhSadaZt4LjeaMQDediHYByYfWFXo": {
+   "hits": 1,
+   "at": 1798544102707
+  },
+  "2157JZQCxdi7ydAA9fmncBHWnx1thZS74YP9jjr3jze8": {
+   "hits": 1,
+   "at": 1798544102707
   }
  },
  "narratives": {
