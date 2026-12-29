@@ -7763,13 +7763,16 @@
    "peakMc": 37348,
    "peakPrice": 0.00003741,
    "peakAt": 1798558082736,
-   "lastMc": 37348,
-   "lastPrice": 0.00003741,
-   "lastAt": 1798558082736,
+   "lastMc": 28570,
+   "lastPrice": 0.00002862,
+   "lastAt": 1798558173220,
    "maxPnlPct": 0,
-   "lastPnlPct": 0,
+   "lastPnlPct": -23.5,
    "extended": false,
-   "resultMsgId": null
+   "resultMsgId": null,
+   "curLiqUsd": 10162.65,
+   "curPriceChange1h": 15.63,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -23.5%), в сделке 2м"
   },
   {
    "mint": "DYDjKUnLxEfUqoewecjhTdbK1xZQprBYRs95TvuLvdp",
@@ -8189,13 +8192,13 @@
    "peakAt": 1798555653159,
    "lastMc": 201815,
    "lastPrice": 0.0002018,
-   "lastAt": 1798558082736,
+   "lastAt": 1798558173220,
    "maxPnlPct": 843,
    "lastPnlPct": 843,
    "extended": false,
    "resultMsgId": null,
    "curLiqUsd": 45839.6,
-   "curPriceChange1h": 307,
+   "curPriceChange1h": 286,
    "aiNote": "ИИ: держим без лимита времени (пик +843%) — продаём на обвале −35% от пика"
   },
   {
