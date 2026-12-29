@@ -8641,13 +8641,16 @@
    "peakMc": 17244,
    "peakPrice": 0.00001793,
    "peakAt": 1798505594941,
-   "lastMc": 17244,
-   "lastPrice": 0.00001793,
-   "lastAt": 1798505594941,
+   "lastMc": 14544,
+   "lastPrice": 0.00001512,
+   "lastAt": 1798505745421,
    "maxPnlPct": 0,
-   "lastPnlPct": 0,
+   "lastPnlPct": -15.7,
    "extended": false,
-   "resultMsgId": null
+   "resultMsgId": null,
+   "curLiqUsd": 7005.71,
+   "curPriceChange1h": 66.95,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -15.7%), в сделке 3м"
   },
   {
    "mint": "4CntWZjD2BEbqNuqAeVriTv8PhuRT3RQiQtVFhoTpump",
@@ -8790,7 +8793,8 @@
    "exitMc": 19022,
    "exitPnlPct": -54.5,
    "win": false,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "resultDeleted": true
   },
   {
    "mint": "HGzBcTN2CSZUSLbMxELjzz53vkPqHrGz99wN1Yn1pump",
@@ -8909,24 +8913,31 @@
    },
    "kind": "signal",
    "msgId": 769,
-   "status": "active",
+   "status": "closed",
    "kept": true,
    "day": "2026-12-29",
    "at": 1798503794901,
-   "prevMc": 83053,
+   "prevMc": 84345,
    "peakMc": 118468,
    "peakPrice": 0.0001232,
    "peakAt": 1798504905388,
-   "lastMc": 84345,
-   "lastPrice": 0.00008772,
-   "lastAt": 1798505594941,
+   "lastMc": 75787,
+   "lastPrice": 0.00007882,
+   "lastAt": 1798505745421,
    "maxPnlPct": 112.5,
-   "lastPnlPct": 51.3,
+   "lastPnlPct": 35.9,
    "extended": false,
-   "resultMsgId": null,
-   "curLiqUsd": 18873.3,
-   "curPriceChange1h": 252,
-   "aiNote": "ИИ: держим без лимита времени (пик +113%) — продаём на обвале −35% от пика"
+   "resultMsgId": 773,
+   "curLiqUsd": 17915.66,
+   "curPriceChange1h": 217,
+   "aiNote": "ИИ: держим без лимита времени (пик +113%) — продаём на обвале −35% от пика",
+   "closedAt": 1798505745421,
+   "exitReason": "trail",
+   "exitNote": "откат от пика −36%",
+   "exitMc": 75787,
+   "exitPnlPct": 35.9,
+   "win": true,
+   "msgDeleted": true
   },
   {
    "mint": "HF9q2my2WfM7HP8k7s2sX8fGrgcQvjbrsqCTZCW4pump",
@@ -37411,6 +37422,54 @@
   "HqZJXynH9aWcNBf2qZFFYGkAHVxW4do3YsMDTpLAhYdQ": {
    "hits": 1,
    "at": 1798488366250
+  },
+  "9m1xuYirHkkLw62yFLw7k18CA3Xm77bo9wdXj654aVyQ": {
+   "hits": 1,
+   "at": 1798505745421
+  },
+  "Aieosd8x4nY7WcRRJz6fjgoFv29xKon4yUrdaZkqHgi5": {
+   "hits": 1,
+   "at": 1798505745421
+  },
+  "6SQdpgFMujDFX8UttwUnrrPeky1MUeDR1zs65VMYuDVT": {
+   "hits": 1,
+   "at": 1798505745421
+  },
+  "4DpZGan4HzFQSDcKX9dgwyiQrv2keK7oSRagqZ63qtd4": {
+   "hits": 1,
+   "at": 1798505745421
+  },
+  "3ERiQGEhHDst9fD3acouv49DKHvEimYT5iNgS7vuYG3K": {
+   "hits": 1,
+   "at": 1798505745421
+  },
+  "14PJ6umq8qDgzivFgzZPZduYkmyN285QGgVDdPJeSSY1": {
+   "hits": 1,
+   "at": 1798505745421
+  },
+  "35xPptaCEe2BkPMtBFjzwJ7vFSNL4MYpmu1JKvneJHcS": {
+   "hits": 1,
+   "at": 1798505745421
+  },
+  "5AoH6fDZWFuXbGXzrMsEm2eN5q3TNGsjvrQrMZ69W5Sj": {
+   "hits": 1,
+   "at": 1798505745421
+  },
+  "6KnrXJTKTcJcAVEnp1b772Bu7xY7QqoTiPDCfuQnbc7s": {
+   "hits": 1,
+   "at": 1798505745421
+  },
+  "Cv3LNoBYoXkKfrukLgp4cPfHiS874UbNNmSw8reffotN": {
+   "hits": 1,
+   "at": 1798505745421
+  },
+  "H7Z4KkYgMi8azdkgyJk85HZCu9oFECCruJxYvzm5b2dm": {
+   "hits": 1,
+   "at": 1798505745421
+  },
+  "2uzD88Fcr98b62qjRNacNVVSEPUXyZToZuMrSu1zbLPZ": {
+   "hits": 1,
+   "at": 1798505745421
   }
  },
  "narratives": {
