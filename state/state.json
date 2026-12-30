@@ -6746,7 +6746,7 @@
    },
    "kind": "signal",
    "msgId": 840,
-   "status": "active",
+   "status": "closed",
    "kept": false,
    "day": "2026-12-29",
    "at": 1798588768012,
@@ -6760,7 +6760,14 @@
    "maxPnlPct": 0,
    "lastPnlPct": 0,
    "extended": false,
-   "resultMsgId": null
+   "resultMsgId": null,
+   "closedAt": 1798588948425,
+   "exitReason": "day_end",
+   "exitNote": "конец дня UTC",
+   "exitMc": 33822,
+   "exitPnlPct": 0,
+   "win": false,
+   "msgDeleted": true
   },
   {
    "mint": "BnkUuR8V3rqyDdvEfptLxRWfaipmUYGVym6URLWz4Tm9",
@@ -6904,7 +6911,8 @@
    "exitMc": 29333,
    "exitPnlPct": -32.3,
    "win": false,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "resultDeleted": true
   },
   {
    "mint": "C1uHiNRPffQrMd9ejdYtg1fgWRSb9SoAS9PXV5gSpump",
@@ -37392,8 +37400,8 @@
   }
  ],
  "daySummary": {
-  "date": "2026-12-29",
-  "at": 1798502594872
+  "date": "2026-12-30",
+  "at": 1798588948425
  },
  "smart": {
   "76meFGnR5UvGzWZVNA5kJcUeYJAKNEzpQLPpZPALSkKf": {
