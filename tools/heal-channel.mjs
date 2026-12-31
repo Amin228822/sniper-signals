@@ -57,20 +57,20 @@ async function tryDel(id, label) {
   }
 }
 
-// 1) все ИТОГи, кроме последнего (свежие — сверху; старые Telegram всё равно не даст удалить)
-const LIMIT = 40;
-const byTime = withRes.slice().sort((a, b) => num(b.closedAt || b.at) - num(a.closedAt || a.at)).slice(0, LIMIT);
-for (const s of byTime) {
-  if (newest && s.resultMsgId === newest.resultMsgId) continue;
-  await tryDel(s.resultMsgId, `ИТОГ $${s.symbol}`);
-}
-// 2) карточки закрытых сделок (должны быть удалены при закрытии)
-const cards = signals
-  .filter((s) => s.status !== "active" && s.msgId && !(newest && s.msgId === newest.resultMsgId))
+// Берём последние 15 закрытых сделок и ПЫТАЕМСЯ удалить их ИТОГи и карточки,
+// даже если в state они уже помечены удалёнными: если сообщение реально висит —
+// оно удалится, если его нет — Telegram ответит «message to delete not found» (не ошибка).
+const recent = signals
+  .filter((s) => s.resultMsgId || s.msgId)
   .sort((a, b) => num(b.closedAt || b.at) - num(a.closedAt || a.at))
-  .slice(0, LIMIT);
-for (const s of cards) {
-  await tryDel(s.msgId, `карточка $${s.symbol}`);
+  .slice(0, 15);
+for (const s of recent) {
+  if (s.resultMsgId && !(newest && s.resultMsgId === newest.resultMsgId)) {
+    await tryDel(s.resultMsgId, `ИТОГ $${s.symbol}`);
+  }
+  if (s.status !== "active" && s.msgId && !(newest && s.msgId === newest.resultMsgId)) {
+    await tryDel(s.msgId, `карточка $${s.symbol}`);
+  }
 }
 console.log(`\nитог: удалено ${okDel}, ошибок ${errDel}`);
 if (errors.size) {
