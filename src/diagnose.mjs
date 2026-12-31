@@ -64,7 +64,17 @@ if (ENV.telegramToken) {
         const types = (msg.entities || []).map((e) => e.type);
         const custom = types.filter((t) => t === "custom_emoji").length;
         await tgApi("deleteMessage", { chat_id: ENV.telegramChatId, message_id: msg.message_id }).catch(() => {});
-        return `custom_emoji в entities: ${custom} (всего entities: ${types.join(",") || "нет"})`;
+        // Проверяем, что сами id валидные (иначе Telegram молча выбрасывает тег)
+        let valid = "?";
+        try {
+          const st = await tgApi("getCustomEmojiStickers", { custom_emoji_ids: pairs.map(([, id]) => id) });
+          valid = Array.isArray(st) ? `${st.length}/${pairs.length}` : "нет ответа";
+        } catch (e) {
+          valid = `ошибка: ${String(e.message).slice(0, 60)}`;
+        }
+        return `custom_emoji в entities: ${custom} (entities: ${types.join(",") || "нет"}), валидных id: ${valid}${
+          custom === 0 ? " → Telegram выбрасывает tg-emoji (нужен купленный username на Fragment для бота)" : ""
+        }`;
       },
       (v) => v
     );
