@@ -4104,15 +4104,15 @@
    "kept": false,
    "day": "2026-12-31",
    "at": 1798754127501,
-   "prevMc": 30033,
-   "peakMc": 30059,
-   "peakPrice": 0.00003023,
-   "peakAt": 1798754127501,
-   "lastMc": 29727,
-   "lastPrice": 0.00002989,
-   "lastAt": 1798754397952,
-   "maxPnlPct": 0,
-   "lastPnlPct": -1.1,
+   "prevMc": 29727,
+   "peakMc": 34979,
+   "peakPrice": 0.00003518,
+   "peakAt": 1798754607955,
+   "lastMc": 34979,
+   "lastPrice": 0.00003518,
+   "lastAt": 1798754607955,
+   "maxPnlPct": 16.4,
+   "lastPnlPct": 16.4,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -4127,11 +4127,15 @@
     [
      1798754397952,
      29727
+    ],
+    [
+     1798754607955,
+     34979
     ]
    ],
-   "curLiqUsd": 10715.19,
-   "curPriceChange1h": 27.08,
-   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -1.1%), в сделке 5м"
+   "curLiqUsd": 11741.38,
+   "curPriceChange1h": 49.53,
+   "aiNote": "ИИ: держим — в сделке 8м"
   },
   {
    "mint": "DWXWcEi3KKPziw9EfDT2UV5j6tDQYBKEuLxwQ3C1YDEg",
@@ -4256,15 +4260,15 @@
    "kept": true,
    "day": "2026-12-31",
    "at": 1798752927479,
-   "prevMc": 88337,
+   "prevMc": 103839,
    "peakMc": 103839,
    "peakPrice": 0.000104,
    "peakAt": 1798754397952,
-   "lastMc": 103839,
-   "lastPrice": 0.000104,
-   "lastAt": 1798754397952,
+   "lastMc": 101796,
+   "lastPrice": 0.0001019,
+   "lastAt": 1798754607955,
    "maxPnlPct": 73.9,
-   "lastPnlPct": 73.9,
+   "lastPnlPct": 70.5,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -4307,11 +4311,15 @@
     [
      1798754397952,
      103839
+    ],
+    [
+     1798754607955,
+     101796
     ]
    ],
-   "curLiqUsd": 28933.56,
-   "curPriceChange1h": -42.06,
-   "aiNote": "ИИ: держим — в сделке 25м"
+   "curLiqUsd": 28659.67,
+   "curPriceChange1h": -15,
+   "aiNote": "ИИ: держим — в сделке 28м"
   },
   {
    "mint": "BSGwzHfZsxFKCihMK8AQszJ7WFe6humSWtRhfY4epump",
@@ -4660,7 +4668,7 @@
    "peakAt": 1798751247736,
    "lastMc": 61219,
    "lastPrice": 0.00006121,
-   "lastAt": 1798754397952,
+   "lastAt": 1798754607955,
    "maxPnlPct": 103.4,
    "lastPnlPct": 103.4,
    "extended": true,
@@ -4817,10 +4825,14 @@
     [
      1798754397952,
      61219
+    ],
+    [
+     1798754607955,
+     61219
     ]
    ],
    "curLiqUsd": 61628.6,
-   "curPriceChange1h": 8.02,
+   "curPriceChange1h": 3.09,
    "aiNote": "ИИ: держим без лимита времени (пик +103%) — продаём на обвале −35% от пика"
   },
   {
