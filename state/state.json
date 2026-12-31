@@ -4589,15 +4589,15 @@
    "kept": false,
    "day": "2026-12-31",
    "at": 1798735195626,
-   "prevMc": 27117,
+   "prevMc": 26426,
    "peakMc": 27117,
    "peakPrice": 0.00002714,
    "peakAt": 1798735195626,
-   "lastMc": 26426,
-   "lastPrice": 0.00002645,
-   "lastAt": 1798735345854,
+   "lastMc": 25053,
+   "lastPrice": 0.00002508,
+   "lastAt": 1798735555859,
    "maxPnlPct": 0,
-   "lastPnlPct": -2.5,
+   "lastPnlPct": -7.6,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -4608,11 +4608,15 @@
     [
      1798735345854,
      26426
+    ],
+    [
+     1798735555859,
+     25053
     ]
    ],
-   "curLiqUsd": 9565.47,
-   "curPriceChange1h": 5.71,
-   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -2.5%), в сделке 3м"
+   "curLiqUsd": 9261.3,
+   "curPriceChange1h": 0.22,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -7.6%), в сделке 6м"
   },
   {
    "mint": "GntEKXpUQeGSyViPAX2ym5bEYW3HTgtN92DZueFipump",
@@ -4743,7 +4747,9 @@
    "exitPnlPct": -97.7,
    "win": false,
    "msgDeleted": true,
-   "cardVerified": true
+   "cardVerified": true,
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "GFF3YnAKAoEAgsQQjvSrvYbqQtxFtaE2BXbeHRxepump",
@@ -4756,79 +4762,6 @@
    "peers": [],
    "entryMc": 18099,
    "entryPrice": 0.00001812,
-   "factsSnapshot": {
-    "mint": "GFF3YnAKAoEAgsQQjvSrvYbqQtxFtaE2BXbeHRxepump",
-    "symbol": "VIRUS",
-    "name": "Self-aware Virus",
-    "migrated": true,
-    "ageMin": 485.3933,
-    "mcUsd": 18099,
-    "liqUsd": 7846.49,
-    "liqMcPct": 43.35316868335267,
-    "priceUsd": 0.00001812,
-    "vol": {
-     "m5": 439.32,
-     "m15": 0,
-     "h1": 4957.48,
-     "h6": 90542.81,
-     "h24": 185703.61
-    },
-    "txns": {
-     "buys5": 13,
-     "sells5": 19,
-     "buys15": 0,
-     "sells15": 0,
-     "buys1h": 156,
-     "sells1h": 191
-    },
-    "holders": 11854,
-    "top10AdjustedPct": 24.93,
-    "top10RawPct": 49.95,
-    "bundleWallets": 6386,
-    "bundlePct": 0,
-    "creatorPct": 0,
-    "lpLockedPct": 100,
-    "mintAuthority": null,
-    "freezeAuthority": null,
-    "whales": 7,
-    "whalesHolding": 6,
-    "whalesSelling": 1,
-    "kols": 0,
-    "kolsHolding": 0,
-    "kolsSelling": 0,
-    "smartBuyers": 3,
-    "smartHolding": 1,
-    "smartSelling": 2,
-    "priceChange1h": -0.54,
-    "organicPct": 86.9,
-    "wallets": 178,
-    "tradesPerWallet": 1.69,
-    "topWalletSharePct": 9.4,
-    "earlyHolders": 4,
-    "freshWalletsPct": 0,
-    "kolListSize": 0,
-    "smartListSize": 366,
-    "watchers": 26,
-    "uniqueBuyers5m": 8,
-    "socialHeat": null,
-    "onChainFlow": 18,
-    "sync": null,
-    "discover": false,
-    "replies": null,
-    "boostsTotal": null,
-    "tradesSrc": "gecko",
-    "sources": [
-     "DexScreener",
-     "RugCheck",
-     "GeckoTerminal"
-    ],
-    "strong": true,
-    "strongReasons": [
-     "смарт-кошельки держат (1)",
-     "organic 87%",
-     "свежие кошельки 0%"
-    ]
-   },
    "meta": {
     "holders": 11854,
     "top10AdjustedPct": 24.93,
@@ -4856,21 +4789,21 @@
    },
    "kind": "signal",
    "msgId": 1023,
-   "status": "active",
+   "status": "closed",
    "kept": true,
    "day": "2026-12-31",
    "at": 1798731595598,
-   "prevMc": 19780,
+   "prevMc": 18316,
    "peakMc": 26587,
    "peakPrice": 0.00002663,
    "peakAt": 1798732405787,
-   "lastMc": 18316,
-   "lastPrice": 0.00001834,
-   "lastAt": 1798735345854,
+   "lastMc": 16297,
+   "lastPrice": 0.00001632,
+   "lastAt": 1798735555859,
    "maxPnlPct": 46.9,
-   "lastPnlPct": 1.2,
+   "lastPnlPct": -10,
    "extended": true,
-   "resultMsgId": null,
+   "resultMsgId": 1027,
    "series": [
     [
      1798731595598,
@@ -4967,11 +4900,23 @@
     [
      1798735345854,
      18316
+    ],
+    [
+     1798735555859,
+     16297
     ]
    ],
-   "curLiqUsd": 7835.4,
-   "curPriceChange1h": -6.15,
-   "aiNote": "ИИ: держим — в сделке 63м"
+   "curLiqUsd": 7334.78,
+   "curPriceChange1h": -21.71,
+   "aiNote": "ИИ: держим — в сделке 63м",
+   "closedAt": 1798735555859,
+   "exitReason": "trail",
+   "exitNote": "откат от пика −39%",
+   "exitMc": 16297,
+   "exitPnlPct": -10,
+   "win": false,
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "4uV6MUjrjH6uJkM1kHEWDr5B3d8gfDR9dFtxaK3nEyMQ",
