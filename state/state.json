@@ -5021,22 +5021,29 @@
    "day": "2026-12-31",
    "at": 1798758927588,
    "prevMc": 21807,
-   "peakMc": 21807,
-   "peakPrice": 0.0000218,
-   "peakAt": 1798758927588,
-   "lastMc": 21807,
-   "lastPrice": 0.0000218,
-   "lastAt": 1798758927588,
-   "maxPnlPct": 0,
-   "lastPnlPct": 0,
+   "peakMc": 22184,
+   "peakPrice": 0.00002218,
+   "peakAt": 1798759018189,
+   "lastMc": 22184,
+   "lastPrice": 0.00002218,
+   "lastAt": 1798759018189,
+   "maxPnlPct": 1.7,
+   "lastPnlPct": 1.7,
    "extended": false,
    "resultMsgId": null,
    "series": [
     [
      1798758927588,
      21807
+    ],
+    [
+     1798759018189,
+     22184
     ]
-   ]
+   ],
+   "curLiqUsd": 32661.1,
+   "curPriceChange1h": 75.1,
+   "aiNote": "ИИ: держим — в сделке 2м"
   },
   {
    "mint": "AHs8AYAyEQG97dFy9ea7YrNiEWm6UEcQ65GZvagppump",
@@ -5159,15 +5166,15 @@
    "kept": true,
    "day": "2026-12-31",
    "at": 1798757727560,
-   "prevMc": 50906,
+   "prevMc": 58283,
    "peakMc": 58283,
    "peakPrice": 0.00005839,
    "peakAt": 1798758927588,
-   "lastMc": 58283,
-   "lastPrice": 0.00005839,
-   "lastAt": 1798758927588,
+   "lastMc": 44025,
+   "lastPrice": 0.0000441,
+   "lastAt": 1798759018189,
    "maxPnlPct": 18.8,
-   "lastPnlPct": 18.8,
+   "lastPnlPct": -10.2,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -5206,11 +5213,15 @@
     [
      1798758927588,
      58283
+    ],
+    [
+     1798759018189,
+     44025
     ]
    ],
-   "curLiqUsd": 15020.16,
-   "curPriceChange1h": 128,
-   "aiNote": "ИИ: держим — в сделке 20м"
+   "curLiqUsd": 12959.04,
+   "curPriceChange1h": 72.53,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -10.2%), в сделке 22м"
   },
   {
    "mint": "DCUbvtRct5Z7qU2kqkVCb7gYuPk8iGKwUk5Qj7azqiPt",
@@ -5950,7 +5961,7 @@
    "peakAt": 1798751247736,
    "lastMc": 61219,
    "lastPrice": 0.00006121,
-   "lastAt": 1798758927588,
+   "lastAt": 1798759018189,
    "maxPnlPct": 103.4,
    "lastPnlPct": 103.4,
    "extended": true,
@@ -6214,6 +6225,10 @@
     ],
     [
      1798758927588,
+     61219
+    ],
+    [
+     1798759018189,
      61219
     ]
    ],
