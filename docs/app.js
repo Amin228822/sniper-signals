@@ -221,6 +221,294 @@ async function checkToken() {
   }
 }
 
+/* ---------------------------------------------------------------- история колов */
+
+const STATE_URL = "https://raw.githubusercontent.com/Amin228822/sniper-signals/main/state/state.json";
+const hist = { items: [], selectedMint: null, loadedAt: 0, loading: false };
+
+function fmtPctSigned(v) {
+  const n = Number(v) || 0;
+  const r = Math.round(n * 10) / 10;
+  if (r === 0) return "0%";
+  return `${r > 0 ? "+" : "−"}${Math.abs(r)}%`;
+}
+
+function fmtMc(v) {
+  const n = Number(v) || 0;
+  if (n >= 1e6) return `$${(n / 1e6).toFixed(2)}M`;
+  if (n >= 1e3) return `$${Math.round(n / 1e3)}k`;
+  return `$${Math.round(n)}`;
+}
+
+function fmtClock(ts) {
+  if (!ts) return "—";
+  const d = new Date(Number(ts));
+  const p = (x) => String(x).padStart(2, "0");
+  return `${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
+}
+
+function fmtDurShort(ms) {
+  const min = Math.max(0, Math.round((Number(ms) || 0) / 60000));
+  if (min < 60) return `${min}м`;
+  const h = Math.floor(min / 60);
+  const rest = min % 60;
+  if (h < 24) return rest ? `${h}ч ${rest}м` : `${h}ч`;
+  return `${Math.floor(h / 24)}д`;
+}
+
+function histPnl(rec) {
+  if (rec.exitPnlPct != null) return Number(rec.exitPnlPct);
+  if (Number.isFinite(Number(rec.lastPnlPct))) return Number(rec.lastPnlPct);
+  return Number(rec.maxPnlPct) || 0;
+}
+
+function normalizeSignal(s) {
+  return {
+    mint: String(s.mint || ""),
+    symbol: String(s.symbol || "?").replace(/^\$/, ""),
+    kind: s.kind || "signal",
+    status: s.status || "closed",
+    at: Number(s.at || 0),
+    closedAt: Number(s.closedAt || 0),
+    entryMc: Number(s.entryMc || 0),
+    peakMc: Number(s.peakMc || 0),
+    lastMc: Number(s.lastMc || 0),
+    exitMc: Number(s.exitMc || 0),
+    maxPnlPct: Number(s.maxPnlPct || 0),
+    lastPnlPct: Number(s.lastPnlPct || 0),
+    exitPnlPct: s.exitPnlPct == null ? null : Number(s.exitPnlPct),
+    exitReason: s.exitReason || "",
+    exitNote: s.exitNote || "",
+    series: Array.isArray(s.series) ? s.series.filter((p) => Array.isArray(p) && p.length === 2) : [],
+  };
+}
+
+async function loadHist(force = false) {
+  if (!force && hist.items.length && Date.now() - hist.loadedAt < 60000) return hist.items;
+  hist.loading = true;
+  try {
+    const signal = typeof AbortSignal !== "undefined" && AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined;
+    const res = await fetch(`${STATE_URL}?t=${Date.now()}`, { signal, cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const json = await res.json();
+    const list = Array.isArray(json.signals) ? json.signals.map(normalizeSignal).filter((x) => x.mint && x.symbol) : [];
+    list.sort((a, b) => (b.closedAt || b.at) - (a.closedAt || a.at));
+    hist.items = list.slice(0, 40);
+    hist.loadedAt = Date.now();
+    return hist.items;
+  } finally {
+    hist.loading = false;
+  }
+}
+
+function renderHistList() {
+  const box = $("histList");
+  if (!box) return;
+  if (!hist.items.length) {
+    box.innerHTML = `<div class="hint">Колов пока нет — бот ещё не публиковал сигналы.</div>`;
+    return;
+  }
+  box.innerHTML = hist.items
+    .map((it) => {
+      const p = histPnl(it);
+      const cls = p >= 0 ? "pos" : "neg";
+      const mark = p >= 0 ? "🟢" : "🔴";
+      const tag = it.kind === "narrative" ? "🎯 " : "";
+      const sub = it.status === "active" ? "активен" : fmtDurShort((it.closedAt || it.at) - it.at);
+      const active = hist.selectedMint === it.mint ? " active" : "";
+      return (
+        `<button type="button" class="hist-row${active}" data-mint="${escapeHtml(it.mint)}">` +
+        `<span class="hist-sym">${mark} ${tag}$${escapeHtml(it.symbol)}<span class="hist-sub">${escapeHtml(sub)}</span></span>` +
+        `<span class="hist-pnl ${cls}">${escapeHtml(fmtPctSigned(p))}</span>` +
+        `</button>`
+      );
+    })
+    .join("");
+}
+
+/** Свечи 5 минут по капитализации из ряда sig.series (или 3 точки: вход → пик → выход). */
+function buildCandles(rec) {
+  const pts = (rec.series || []).filter((p) => Number(p[1]) > 0).map((p) => [Number(p[0]), Number(p[1])]);
+  if (pts.length >= 2) {
+    const buckets = new Map();
+    for (const [t, mc] of pts) {
+      const b = Math.floor(t / 300000) * 300000;
+      const cur = buckets.get(b);
+      if (!cur) buckets.set(b, { t: b, o: mc, h: mc, l: mc, c: mc });
+      else {
+        cur.h = Math.max(cur.h, mc);
+        cur.l = Math.min(cur.l, mc);
+        cur.c = mc;
+      }
+    }
+    return [...buckets.values()].sort((a, b) => a.t - b.t);
+  }
+  // старая запись без ряда: рисуем по трём известным точкам
+  const t0 = rec.at;
+  const t1 = rec.closedAt || rec.at + 60000;
+  const tm = rec.at + Math.round((t1 - rec.at) / 2);
+  const entry = rec.entryMc;
+  const peak = rec.peakMc || entry;
+  const exit = rec.exitMc || rec.lastMc || peak;
+  if (!(entry > 0)) return [];
+  return [
+    { t: t0, o: entry, h: entry, l: entry, c: entry },
+    { t: tm, o: entry, h: Math.max(entry, peak), l: Math.min(entry, peak), c: peak },
+    { t: t1, o: peak, h: Math.max(peak, exit), l: Math.min(peak, exit), c: exit },
+  ];
+}
+
+function drawHistChart(rec) {
+  const wrap = $("histChartWrap");
+  const canvas = $("histChart");
+  if (!wrap || !canvas || !canvas.getContext) return;
+  wrap.classList.remove("hidden");
+  const head = $("histChartHead");
+  const legend = $("histLegend");
+  const pnl = histPnl(rec);
+  const pnlCls = pnl >= 0 ? "pos" : "neg";
+
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const cssW = Math.max(280, Math.round(canvas.clientWidth || wrap.clientWidth || 320));
+  const cssH = Math.round(Math.min(320, Math.max(200, cssW * 0.5)));
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  canvas.style.height = `${cssH}px`;
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  head.innerHTML =
+    `<b>$${escapeHtml(rec.symbol)}</b> · ${rec.kind === "narrative" ? "🎯 NARRATIVE KOL · " : ""}` +
+    `PNL <span class="hist-pnl ${pnlCls}">${escapeHtml(fmtPctSigned(pnl))}</span>` +
+    `${rec.status !== "active" ? ` · ${escapeHtml(fmtClock(rec.closedAt))} UTC` : " · активен"}`;
+
+  const candles = buildCandles(rec);
+  if (!candles.length) {
+    legend.innerHTML = `<span>Нет данных для графика.</span>`;
+    return;
+  }
+
+  const padL = 8;
+  const padR = 54;
+  const padT = 10;
+  const padB = 16;
+  const plotW = cssW - padL - padR;
+  const plotH = cssH - padT - padB;
+
+  const marks = [];
+  if (rec.entryMc > 0) marks.push({ v: rec.entryMc, color: "#4da3ff" });
+  if (rec.peakMc > 0) marks.push({ v: rec.peakMc, color: "#ffcc00" });
+  const exitVal = rec.status === "active" ? rec.lastMc || rec.entryMc : rec.exitMc || rec.lastMc || rec.peakMc;
+  if (exitVal > 0) marks.push({ v: exitVal, color: pnl >= 0 ? "#00ffcc" : "#ff0055" });
+
+  const vals = [];
+  for (const c of candles) vals.push(c.h, c.l);
+  for (const m of marks) vals.push(m.v);
+  let max = Math.max(...vals);
+  let min = Math.min(...vals);
+  if (!(max > min)) {
+    max = min * 1.05 || 1;
+    min = min * 0.95 || 0;
+  }
+  const span = max - min;
+  max += span * 0.06;
+  min -= span * 0.06;
+  const yOf = (v) => padT + ((max - v) / (max - min)) * plotH;
+  const n = candles.length;
+  const step = plotW / Math.max(1, n);
+  const bodyW = Math.max(2, Math.min(12, Math.floor(step * 0.62)));
+
+  // сетка + подписи MC справа
+  ctx.font = "10px ui-monospace, SFMono-Regular, Menlo, monospace";
+  ctx.textBaseline = "middle";
+  for (let i = 0; i <= 3; i++) {
+    const v = min + ((max - min) * i) / 3;
+    const y = Math.round(yOf(v)) + 0.5;
+    ctx.strokeStyle = "rgba(139,148,158,0.18)";
+    ctx.setLineDash([3, 4]);
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(padL + plotW, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(139,148,158,0.85)";
+    ctx.fillText(fmtMc(v), padL + plotW + 6, y);
+  }
+
+  // свечи
+  for (let i = 0; i < n; i++) {
+    const c = candles[i];
+    const x = padL + i * step + step / 2;
+    const up = c.c >= c.o;
+    ctx.strokeStyle = up ? "#00ffcc" : "#ff0055";
+    ctx.fillStyle = up ? "#00ffcc" : "#ff0055";
+    ctx.beginPath();
+    ctx.moveTo(Math.round(x) + 0.5, yOf(c.h));
+    ctx.lineTo(Math.round(x) + 0.5, yOf(c.l));
+    ctx.stroke();
+    const yO = yOf(c.o);
+    const yC = yOf(c.c);
+    const top = Math.min(yO, yC);
+    const h = Math.max(2, Math.abs(yC - yO));
+    ctx.fillRect(x - bodyW / 2, top, bodyW, h);
+  }
+
+  // уровни: вход / максимум / выход
+  for (const m of marks) {
+    const y = Math.round(yOf(m.v)) + 0.5;
+    ctx.strokeStyle = m.color;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(padL + plotW, y);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  legend.innerHTML =
+    `<span style="color:#4da3ff">🔵 вход ${escapeHtml(fmtMc(rec.entryMc))} (${escapeHtml(fmtClock(rec.at))})</span>` +
+    `<span style="color:#ffcc00">🟡 пик ${escapeHtml(fmtMc(rec.peakMc))} (${escapeHtml(fmtPctSigned(rec.maxPnlPct))})</span>` +
+    `<span style="color:${pnl >= 0 ? "#00ffcc" : "#ff0055"}">${pnl >= 0 ? "🟢" : "🔴"} выход ${escapeHtml(fmtMc(exitVal))} (${escapeHtml(fmtPctSigned(pnl))})</span>` +
+    (rec.exitNote || rec.exitReason ? `<span>📌 ${escapeHtml(rec.exitNote || rec.exitReason)}</span>` : "");
+}
+
+function selectHist(mint) {
+  hist.selectedMint = mint;
+  renderHistList();
+  const rec = hist.items.find((x) => x.mint === mint);
+  if (rec) drawHistChart(rec);
+}
+
+async function refreshHist(force = false) {
+  try {
+    await loadHist(force);
+    renderHistList();
+    if (hist.selectedMint) {
+      const rec = hist.items.find((x) => x.mint === hist.selectedMint);
+      if (rec) drawHistChart(rec);
+    }
+  } catch (e) {
+    const el = $("histError");
+    if (!el) return;
+    el.textContent = `Не удалось загрузить историю: ${e && e.message ? e.message : e}`;
+    el.classList.remove("hidden");
+  }
+}
+
+function initHist() {
+  const box = $("histList");
+  if (box) {
+    box.addEventListener("click", (e) => {
+      const row = e.target && e.target.closest ? e.target.closest("[data-mint]") : null;
+      if (row) selectHist(row.getAttribute("data-mint"));
+    });
+  }
+  refreshHist(true);
+  // обновление раз в 5 минут (свечи по 5 минут)
+  setInterval(() => refreshHist(true), 5 * 60 * 1000);
+}
+
 function tg() {
   return window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 }
@@ -361,6 +649,7 @@ function init() {
   initTelegram();
   bindEvents();
   initSnow();
+  initHist();
 }
 
 init();

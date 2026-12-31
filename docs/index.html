@@ -33,6 +33,18 @@
     </section>
 
     <section class="panel">
+      <h2>📜 История колов</h2>
+      <p class="hint">Последние колы канала: справа — PNL (зелёный — плюс, красный — минус). Нажми на токен — открою график по капитализации (свечи 5 минут).</p>
+      <div id="histList" class="hist-list"><div class="hint">Загружаю историю…</div></div>
+      <div id="histChartWrap" class="hist-chart hidden">
+        <div id="histChartHead" class="hist-chart-head"></div>
+        <canvas id="histChart" class="hist-canvas" width="900" height="420"></canvas>
+        <div id="histLegend" class="hist-legend"></div>
+      </div>
+      <div id="histError" class="error hidden"></div>
+    </section>
+
+    <section class="panel">
       <h2>💎 VIP (скоро)</h2>
       <p class="hint">Мгновенные сигналы, глубокие метрики и PnL-аудит — в планах.</p>
       <button id="vipBtn" class="btn btn-ghost">💎 VIP</button>
@@ -57,6 +69,6 @@
     </div>
   </div>
 
-  <script src="app.js?v=2"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

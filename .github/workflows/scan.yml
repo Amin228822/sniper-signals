@@ -20,6 +20,7 @@ on:
           - loop
           - emoji
           - pin
+          - heal
       emoji_set:
         description: "паки эмодзи через запятую (только для mode=emoji; пусто = встроенный список)"
         default: ""
@@ -66,6 +67,7 @@ jobs:
             loop) MAX_RUNTIME_MIN=345 LOOP_COMMIT_STATE=1 node src/run.mjs ;;
             emoji) node tools/emoji-ids.mjs ;;
             pin) node tools/post-pinned.mjs ;;
+            heal) node tools/heal-channel.mjs ;;
             *) node src/scan.mjs ;;
           esac
 

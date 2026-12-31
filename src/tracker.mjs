@@ -17,6 +17,29 @@ import { formatLiveCard, formatResultCard, formatDaySummary } from "./analysis/f
 
 const defaultLog = (...a) => console.log(...a);
 
+/** Точка ряда MC: [время, капитализация]. */
+function pushPoint(sig, now, mc) {
+  if (!(num(mc) > 0)) return;
+  if (!Array.isArray(sig.series)) sig.series = [];
+  const t = Number(now) || Date.now();
+  const last = sig.series[sig.series.length - 1];
+  if (last && t - Number(last[0]) < 30_000) {
+    last[1] = Math.round(num(mc));
+    return;
+  }
+  sig.series.push([t, Math.round(num(mc))]);
+  if (sig.series.length > 240) sig.series = sig.series.filter((_, i) => i % 2 === 0);
+}
+
+/** Проредить ряд до n точек (для закрытых сделок, чтобы state не пух). */
+export function downsampleSeries(series, n = 90) {
+  if (!Array.isArray(series) || series.length <= n) return Array.isArray(series) ? series : [];
+  const step = series.length / n;
+  const out = [];
+  for (let i = 0; i < n; i++) out.push(series[Math.min(series.length - 1, Math.round(i * step))]);
+  return out;
+}
+
 /** Обновить текущую/максимальную цену сигнала и PNL (чистая функция над записью). */
 export function updatePeak(sig, { mc = 0, price = 0, now = Date.now() } = {}) {
   if (num(mc) > 0) {
@@ -26,6 +49,7 @@ export function updatePeak(sig, { mc = 0, price = 0, now = Date.now() } = {}) {
       sig.peakMc = num(mc);
       sig.peakAt = now;
     }
+    pushPoint(sig, now, mc);
   }
   if (num(price) > 0) {
     sig.lastPrice = num(price);
@@ -136,10 +160,24 @@ export async function pruneOldResults({ state, d, log = defaultLog, out = {}, ke
       s.resultDeleted = true;
       out.deleted = (out.deleted || 0) + 1;
     } catch (e) {
+      // не помечаем удалённым: попробуем ещё раз на следующем тике (самолечение ниже)
       log(`[track] не удалось удалить ИТОГ $${s.symbol} #${s.resultMsgId}: ${e.message}`);
-      s.resultDeleted = true;
     }
   }
+}
+
+/**
+ * Самолечение канала: в чате должен остаться ТОЛЬКО последний ИТОГ.
+ * Вызывается на каждом тике трекера — если раньше удаление не прошло (сеть/лимит),
+ * лишние ИТОГи будут добиты.
+ */
+export async function healResults({ state, d, log = defaultLog, out = {} } = {}) {
+  const withRes = (state.signals || []).filter((s) => s.resultMsgId && !s.resultDeleted);
+  if (withRes.length <= 1) return out;
+  const newest = withRes.slice().sort((a, b) => num(b.closedAt || b.at) - num(a.closedAt || a.at))[0];
+  if (!newest) return out;
+  await pruneOldResults({ state, d, log, out, keepMsgId: newest.resultMsgId });
+  return out;
 }
 
 /**
@@ -193,6 +231,10 @@ export async function closeSignal({ state, sig, now, cfg, d, log = defaultLog, o
       state.smart[w] = rec;
     }
   }
+  // Закрытая сделка не нуждается в снапшоте фактов (это самый тяжёлый кусок записи) —
+  // выкидываем, чтобы state.json не пух; ряд MC прореживаем, но оставляем (график в Mini App).
+  delete sig.factsSnapshot;
+  if (Array.isArray(sig.series)) sig.series = downsampleSeries(sig.series, 90);
   return sig;
 }
 
@@ -256,13 +298,18 @@ export async function prepareSlot({ state, now, cfg, d, log = defaultLog, out = 
   const keepPct = num(cfg?.results?.keepActivePnlPct ?? 100);
   const prevs = (state.signals || []).filter((s) => s.status === "active");
   for (const s of prevs) {
-    if (num(s.maxPnlPct) >= keepPct) {
+    // Не закрываем новым колом тех, кто в плюсе или уже дал пик ≥ keepPct:
+    // пусть растут, пока не начнётся обвал (трейлинг/обвал за цикл) или стоп-лосс.
+    const inProfit = num(s.lastPnlPct) > 0;
+    if (num(s.maxPnlPct) >= keepPct || inProfit) {
       s.kept = true;
       out.kept = (out.kept || 0) + 1;
-      log(`[track] $${s.symbol} держим дальше: пик ${Math.round(num(s.maxPnlPct))}% ≥ ${keepPct}% — не закрываю новым колом`);
+      log(
+        `[track] $${s.symbol} держим дальше: сейчас ${round(num(s.lastPnlPct), 1)}%, пик ${Math.round(num(s.maxPnlPct))}% — не закрываю новым колом`
+      );
       continue;
     }
-    await closeSignal({ state, sig: s, now, cfg, d, log, out, reason: "new_signal", note: "новый сигнал" });
+    await closeSignal({ state, sig: s, now, cfg, d, log, out, reason: "new_signal", note: "новый сигнал (был в минусе)" });
   }
   return out;
 }
@@ -288,6 +335,7 @@ export function registerSignal({ state, now, rec }) {
     lastPnlPct: 0,
     extended: false,
     resultMsgId: null,
+    series: num(rec.entryMc) > 0 ? [[now, Math.round(num(rec.entryMc))]] : [],
   };
   state.signals = Array.isArray(state.signals) ? state.signals : [];
   state.signals.unshift(sig);
@@ -336,14 +384,15 @@ export function dayStats(signals, date, cfg = {}) {
     wins,
     losses,
     winrate: total ? Math.round((wins / total) * 100) : 0,
-    pnlSum: round(pnlSum, 1),
+    pnlSum: round(pnlSum, 1), // сумма PNL по сделкам (справочно)
     avgPnl: total ? round(pnlSum / total, 1) : 0,
     best,
     worst,
     narrativeCount,
     startSol,
     balanceSol: round(bal, 3),
-    balancePct: round((bal / startSol - 1) * 100, 1),
+    balancePct: round((bal / startSol - 1) * 100, 1), // ОБЩИЙ PNL дня (как в «1 SOL → …»)
+    compoundPct: round((bal / startSol - 1) * 100, 1),
     xs: round(bal / startSol, 2),
   };
 }
@@ -392,5 +441,7 @@ export async function trackCycle({ state, cfg, now = Date.now(), d, log = defaul
   for (const sig of state.signals.filter((s) => s.status === "active")) {
     await refreshActive({ state, sig, now, cfg, d, log, out });
   }
+  // 3) в канале должен остаться только последний ИТОГ — добиваем «зависшие» (самолечение)
+  await healResults({ state, d, log, out });
   return out;
 }

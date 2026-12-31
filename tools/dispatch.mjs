@@ -9,7 +9,7 @@
  * Токен GitHub берётся из хранилища учётных данных Windows (git credential fill)
  * и нигде не сохраняется.
  *
- * Запуск вручную:  node tools/dispatch.mjs [scan|dry|diagnose|loop|emoji|pin|support]
+ * Запуск вручную:  node tools/dispatch.mjs [scan|dry|diagnose|loop|emoji|pin|heal|support]
  *   support — отдельный workflow support-bot.yml (бот поддержки, тот же приём: один run за раз).
  * Поставить в Планировщик БЕЗ окна консоли (один раз, из PowerShell):
  *   schtasks /Create /F /SC MINUTE /MO 10 /TN "sniper-signals-dispatch" ^
@@ -20,7 +20,7 @@ import { execFileSync } from "node:child_process";
 
 const OWNER = "Amin228822";
 const REPO = "sniper-signals";
-const MODES = ["scan", "dry", "diagnose", "loop", "emoji", "pin", "support"];
+const MODES = ["scan", "dry", "diagnose", "loop", "emoji", "pin", "heal", "support"];
 const want = MODES.includes(process.argv[2]) ? process.argv[2] : "loop";
 const isSupport = want === "support";
 const workflow = isSupport ? "support-bot.yml" : "scan.yml";

@@ -94,6 +94,13 @@ export function pruneState(state, { trackHours = 12, now = Date.now() } = {}) {
   // история сигналов: активные не трогаем, закрытые старше 14 дней — удаляем
   if (Array.isArray(state.signals)) {
     state.signals = state.signals.filter((s) => s.status === "active" || now - Number(s.at || 0) < 14 * 86_400_000);
+    // У закрытых сделок снапшот фактов больше не нужен (это самый тяжёлый кусок), а ряд MC
+    // прореживаем — state.json должен оставаться компактным.
+    for (const s of state.signals) {
+      if (s.status === "active") continue;
+      if (s.factsSnapshot) delete s.factsSnapshot;
+      if (Array.isArray(s.series) && s.series.length > 90) s.series = s.series.filter((_, i) => i % 2 === 0);
+    }
   }
   // «смарт-кошельки» и нарративы: забываем то, что не подтверждалось 30 дней
   for (const [w, rec] of Object.entries(state.smart || {})) {

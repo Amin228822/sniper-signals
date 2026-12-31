@@ -440,3 +440,103 @@ body {
     display: none;
   }
 }
+
+/* ---------- История колов: список + график ---------- */
+
+.hist-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 360px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.hist-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 13.5px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.hist-row:active {
+  transform: scale(0.99);
+}
+
+.hist-row.active {
+  border-color: var(--green);
+  box-shadow: 0 0 0 2px rgba(0, 255, 204, 0.12);
+}
+
+.hist-sym {
+  font-family: var(--mono);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hist-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-left: 6px;
+  font-family: var(--mono);
+}
+
+.hist-pnl {
+  font-family: var(--mono);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.hist-pnl.pos {
+  color: var(--green);
+}
+
+.hist-pnl.neg {
+  color: var(--red);
+}
+
+.hist-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.hist-chart-head {
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.hist-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: #0b0e14;
+}
+
+.hist-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+}
+
+.hist-legend b {
+  font-weight: 700;
+}

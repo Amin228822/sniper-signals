@@ -61,8 +61,10 @@ if (ENV.telegramToken) {
           parse_mode: "HTML",
           disable_notification: true,
         });
+        const types = (msg.entities || []).map((e) => e.type);
+        const custom = types.filter((t) => t === "custom_emoji").length;
         await tgApi("deleteMessage", { chat_id: ENV.telegramChatId, message_id: msg.message_id }).catch(() => {});
-        return `принято, эмодзи ${pairs.length} шт. (msg ${msg.message_id} удалено)`;
+        return `custom_emoji в entities: ${custom} (всего entities: ${types.join(",") || "нет"})`;
       },
       (v) => v
     );

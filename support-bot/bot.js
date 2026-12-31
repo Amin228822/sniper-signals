@@ -226,7 +226,6 @@ function mainMenuKeyboard() {
         { text: "🛠 Support", callback_data: "menu:support" },
         { text: "💎 VIP", callback_data: "vip:click" },
       ],
-      [{ text: "📜 История колов", callback_data: "menu:history" }],
       [appButton],
     ],
   };
@@ -637,20 +636,6 @@ async function handleCallback(q) {
     if (messageId) await editMessage(chatId, messageId, PROBLEM_TEXT, problemPromptKeyboard());
     else await api("sendMessage", { chat_id: chatId, text: PROBLEM_TEXT, parse_mode: "HTML", reply_markup: problemPromptKeyboard() });
     await answerCallback(q.id);
-    return;
-  }
-
-  if (d === "menu:history") {
-    await answerCallback(q.id);
-    await sendHistory(chatId);
-    return;
-  }
-
-  if (d.startsWith("hist:")) {
-    const [, idxStr, mintPrefix] = d.split(":");
-    const idx = Number(idxStr);
-    await answerCallback(q.id, "Строю график…");
-    await sendChart(chatId, Number.isFinite(idx) ? idx : -1, mintPrefix || "");
     return;
   }
 

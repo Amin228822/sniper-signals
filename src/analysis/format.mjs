@@ -377,8 +377,8 @@ export function formatDaySummary(stats, { now = Date.now() } = {}) {
   const lines = [];
   lines.push(`📊 <b>ИТОГИ ДНЯ · ${esc(stats.date)} (UTC)</b>`);
   lines.push("");
-  const narr = stats.narrativeCount ? ` (NARRATIVE KOL: ${stats.narrativeCount})` : "";
-  lines.push(`Сигналов: <b>${stats.total}</b>${narr}`);
+  // NARRATIVE KOL показываем всегда (даже 0) — чтобы было видно, сколько таких постов было за день
+  lines.push(`Сигналов: <b>${stats.total}</b> · NARRATIVE KOL: <b>${Number(stats.narrativeCount) || 0}</b>`);
   lines.push(`🟢 в плюсе: ${stats.wins} · 🔴 в минусе: ${stats.losses}`);
   lines.push(`🎯 Винрейт: <b>${stats.winrate}%</b>`);
   if (stats.best) lines.push(`🏆 Лучший: $${esc(stats.best.symbol || "?")} ${fmtPnl(stats.best.exitPnlPct)}`);
@@ -387,10 +387,12 @@ export function formatDaySummary(stats, { now = Date.now() } = {}) {
   const start = numOrNull(stats.startSol) ?? 1;
   const bal = numOrNull(stats.balanceSol) ?? start;
   if (stats.total > 0) {
-    lines.push(`📈 <b>ОБЩИЙ PNL</b> за день (лучшая точка графика до ИТОГА, минусы учтены): <b>${fmtPnl(stats.pnlSum)}</b>`);
-    lines.push(`💼 Если заходить во все сигналы дня по 100% баланса (старт ${start} SOL):`);
+    // ОБЩИЙ PNL = тот же расчёт, что и «1 SOL → …»: компаунд по лучшей точке графика каждой сделки
+    const totalPct = numOrNull(stats.compoundPct) ?? (start > 0 ? (bal / start - 1) * 100 : 0);
     const xs = numOrNull(stats.xs) ?? (start > 0 ? bal / start : 1);
-    lines.push(`<b>${start} SOL → ${round(bal, 3)} SOL (${fmtPnl(stats.balancePct)}) · 🚀 ×${round(xs, 2)}</b>`);
+    lines.push(`📈 <b>ОБЩИЙ PNL</b> за день: <b>${fmtPnl(totalPct)}</b>`);
+    lines.push(`💼 Если заходить во все сигналы дня по 100% баланса (старт ${start} SOL):`);
+    lines.push(`<b>${start} SOL → ${round(bal, 3)} SOL (${fmtPnl(totalPct)}) · 🚀 ×${round(xs, 2)}</b>`);
   } else {
     lines.push(`💼 Сделок за день не было — баланс без изменений: ${start} SOL`);
   }

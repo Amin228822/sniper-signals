@@ -168,27 +168,41 @@ test("shouldExit: стоп-лосс −30% (в минус только на −3
   assert.ok(["trail", "crash"].includes(r5.reason), r5.reason);
 });
 
-test("новый сигнал: карточка прошлого удаляется, публикуется ИТОГ с PNL на выходе, старый ИТОГ удаляется", async () => {
+test("новый сигнал: минусный прошлый кол закрывается (карточка удалена, ИТОГ, старый ИТОГ удалён)", async () => {
   const { calls, d } = fakeD();
   const state = { signals: [] };
   // старый ИТОГ (должен быть удалён при новом ИТОГе)
   state.signals.push({ mint: "OLDmint", symbol: "OLD", kind: "signal", status: "closed", closedAt: 1, at: 1, day: "2026-12-17", msgId: 10, msgDeleted: true, resultMsgId: 77, resultDeleted: false });
-  // прошлый активный: доводим до +50%
+  // прошлый активный в минусе (−25%: 40k → 30k) → закрываем новым сигналом
   const prev = Tracker.registerSignal({ state, now: 1_000, rec: rec({ mint: "PREVmint", symbol: "PREV", msgId: 11 }) });
-  Tracker.updatePeak(prev, { mc: 60_000, now: 2_000 });
-  await Tracker.prepareSlot({ state, kind: "signal", now: 3_000, cfg, d, log: () => {} });
+  Tracker.updatePeak(prev, { mc: 30_000, now: 2_000 });
+  await Tracker.prepareSlot({ state, now: 3_000, cfg, d, log: () => {} });
 
   assert.equal(prev.status, "closed");
   assert.equal(prev.exitReason, "new_signal");
-  assert.equal(prev.exitPnlPct, 50);
-  assert.equal(prev.exitMc, 60_000);
+  assert.equal(prev.exitPnlPct, -25);
+  assert.equal(prev.exitMc, 30_000);
   // удалены: карточка сигнала (11) и старый ИТОГ (77); затем отправлен новый ИТОГ
   assert.ok(calls.del.includes(11), "карточка сигнала удалена");
   assert.ok(calls.del.includes(77), "старый ИТОГ удалён");
   assert.equal(calls.send.length, 1);
-  assert.match(calls.send[0], /^✅ <b>ИТОГ: \$PREV<\/b> · PNL <b>\+50%<\/b>/);
+  assert.match(calls.send[0], /^🔻 <b>ИТОГ: \$PREV<\/b> · PNL <b>−25%<\/b>/);
   assert.match(calls.send[0], /• Причина выхода: новый сигнал/);
   assert.equal(prev.resultMsgId, 101);
+});
+
+test("новый кол НЕ закрывает прибыльный прошлый кол (он в плюсе) — карточка остаётся", async () => {
+  const { calls, d } = fakeD();
+  const state = { signals: [] };
+  const prev = Tracker.registerSignal({ state, now: 1_000, rec: rec({ mint: "PREVmint", symbol: "PREV", msgId: 11 }) });
+  Tracker.updatePeak(prev, { mc: 44_000, now: 2_000 }); // +10% — в плюсе
+  const out = {};
+  await Tracker.prepareSlot({ state, now: 3_000, cfg, d, log: () => {}, out });
+  assert.equal(prev.status, "active", "прибыльный кол не закрывается новым сигналом");
+  assert.equal(prev.kept, true);
+  assert.equal(out.kept, 1);
+  assert.equal(calls.send.length, 0, "ИТОГ не отправляется");
+  assert.ok(!calls.del.includes(11), "карточка остаётся в канале");
 });
 
 test("trackCycle: живая карточка с риском «на сейчас», выход по правилам, старый ИТОГ удаляется", async () => {
@@ -326,7 +340,7 @@ test("prepareSlot: кол с пиком ≥ +100% остаётся в канал
   const big = Tracker.registerSignal({ state, now: 1_000, rec: rec({ mint: "BIGmint", symbol: "BIG", msgId: 51 }) });
   Tracker.updatePeak(big, { mc: 120_000, now: 2_000 }); // +200%
   const small = Tracker.registerSignal({ state, now: 1_000, rec: rec({ mint: "SMLmint", symbol: "SML", msgId: 52 }) });
-  Tracker.updatePeak(small, { mc: 60_000, now: 2_000 }); // +50%
+  Tracker.updatePeak(small, { mc: 30_000, now: 2_000 }); // −25% (в минусе) → закроется
   const out = {};
   await Tracker.prepareSlot({ state, now: 3_000, cfg, d, log: () => {}, out });
 
@@ -334,6 +348,8 @@ test("prepareSlot: кол с пиком ≥ +100% остаётся в канал
   assert.equal(big.kept, true);
   assert.ok(!calls.del.includes(51), "карточка BIG остаётся в канале");
   assert.equal(out.kept, 1);
+
+  // «растёт дальше» — тот же смысл: прибыльный кол остаётся, минусный закрывается
 
   assert.equal(small.status, "closed");
   assert.equal(small.exitReason, "new_signal");
@@ -355,4 +371,41 @@ test("живая карточка «растёт дальше»: пометка 
   const html = calls.edit[calls.edit.length - 1].html;
   assert.match(html, /🔥 <b>Растёт дальше<\/b>/);
   assert.match(html, /🧠 ИИ: держим без лимита времени/);
+});
+
+test("ряд MC (series): пишется при обновлении цены, у закрытой сделки прореживается; снапшот фактов удаляется", async () => {
+  const { d } = fakeD();
+  const state = { signals: [] };
+  const sig = Tracker.registerSignal({ state, now: 1_000, rec: rec({ msgId: 71 }) });
+  assert.equal(sig.series.length, 1, "стартовая точка — вход по MC");
+  Tracker.updatePeak(sig, { mc: 45_000, now: 1_000 + 5 * 60_000 });
+  Tracker.updatePeak(sig, { mc: 55_000, now: 1_000 + 10 * 60_000 });
+  Tracker.updatePeak(sig, { mc: 30_000, now: 1_000 + 15 * 60_000 });
+  assert.equal(sig.series.length, 4);
+  assert.deepEqual(sig.series.map((p) => p[1]), [40_000, 45_000, 55_000, 30_000]);
+
+  // закрытие: factsSnapshot выкидывается (state не пухнет), ряд остаётся
+  await Tracker.closeSignal({ state, sig, now: 1_000 + 20 * 60_000, cfg, d, log: () => {}, out: {}, reason: "stop" });
+  assert.equal(sig.factsSnapshot, undefined);
+  assert.ok(Array.isArray(sig.series) && sig.series.length >= 2, "ряд MC сохранён для графика");
+});
+
+test("healResults: в канале остаётся только последний ИТОГ (лишние добиваются)", async () => {
+  const { calls, d } = fakeD();
+  const state = { signals: [] };
+  state.signals.push(
+    { mint: "A", symbol: "A", status: "closed", at: 1, closedAt: 10, resultMsgId: 501, resultDeleted: false },
+    { mint: "B", symbol: "B", status: "closed", at: 2, closedAt: 20, resultMsgId: 502, resultDeleted: false },
+    { mint: "C", symbol: "C", status: "closed", at: 3, closedAt: 30, resultMsgId: 503, resultDeleted: false }
+  );
+  const out = {};
+  await Tracker.healResults({ state, d, log: () => {}, out });
+  assert.ok(calls.del.includes(501), "старый ИТОГ #1 удалён");
+  assert.ok(calls.del.includes(502), "старый ИТОГ #2 удалён");
+  assert.ok(!calls.del.includes(503), "последний ИТОГ остаётся");
+  assert.equal(out.deleted, 2);
+
+  // повторный вызов — уже нечего удалять
+  await Tracker.healResults({ state, d, log: () => {}, out });
+  assert.equal(calls.del.length, 2);
 });

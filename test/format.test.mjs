@@ -208,18 +208,23 @@ test("ИТОГИ ДНЯ: exit-PNL, лучший/худший, симуляция
   const stats = {
     date: "2026-12-17", total: 3, wins: 2, losses: 1, winrate: 67,
     best: { symbol: "GCAT", exitPnlPct: 273.6 }, worst: { symbol: "MAS", exitPnlPct: -93.3 },
-    narrativeCount: 1, startSol: 1, balanceSol: 0.5, balancePct: -50, pnlSum: 420, xs: 0.5,
+    narrativeCount: 1, startSol: 1, balanceSol: 0.5, balancePct: -50, compoundPct: -50, pnlSum: 420, xs: 0.5,
   };
   const html = formatDaySummary(stats, { now });
   assert.match(html, /^📊 <b>ИТОГИ ДНЯ · 2026-12-17 \(UTC\)<\/b>/);
-  assert.match(html, /Сигналов: <b>3<\/b> \(NARRATIVE KOL: 1\)/);
+  assert.match(html, /Сигналов: <b>3<\/b> · NARRATIVE KOL: <b>1<\/b>/);
   assert.match(html, /🟢 в плюсе: 2 · 🔴 в минусе: 1/);
   assert.match(html, /🎯 Винрейт: <b>67%<\/b>/);
   assert.match(html, /🏆 Лучший: \$GCAT \+273\.6%/);
   assert.match(html, /💀 Худший: \$MAS −93\.3%/);
-  assert.match(html, /📈 <b>ОБЩИЙ PNL<\/b> за день .*: <b>\+420%<\/b>/);
+  // ОБЩИЙ PNL = тот же компаунд, что и «1 SOL → …» (без пояснений в скобках)
+  assert.match(html, /📈 <b>ОБЩИЙ PNL<\/b> за день: <b>−50%<\/b>/);
+  assert.ok(!html.includes("лучшая точка графика до ИТОГА"), "пояснение в скобках убрано");
   assert.match(html, /<b>1 SOL → 0\.5 SOL \(−50%\) · 🚀 ×0\.5<\/b>/);
   assert.ok(!html.includes("сканирование продолжается"));
+  // даже если нарративов не было — строка про них остаётся
+  const noNarr = formatDaySummary({ ...stats, narrativeCount: 0 }, { now });
+  assert.match(noNarr, /NARRATIVE KOL: <b>0<\/b>/);
   const empty = formatDaySummary({ date: "2026-12-17", total: 0, wins: 0, losses: 0, winrate: 0, startSol: 1, balanceSol: 1, balancePct: 0 });
   assert.match(empty, /Сделок за день не было — баланс без изменений: 1 SOL/);
 });
