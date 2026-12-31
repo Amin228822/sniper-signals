@@ -4254,15 +4254,15 @@
    "kept": false,
    "day": "2026-12-31",
    "at": 1798754127501,
-   "prevMc": 35659,
+   "prevMc": 32125,
    "peakMc": 35659,
    "peakPrice": 0.00003586,
    "peakAt": 1798754727514,
-   "lastMc": 32125,
-   "lastPrice": 0.0000323,
-   "lastAt": 1798754817956,
+   "lastMc": 15495,
+   "lastPrice": 0.00001558,
+   "lastAt": 1798755027974,
    "maxPnlPct": 18.6,
-   "lastPnlPct": 6.9,
+   "lastPnlPct": -48.5,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -4289,11 +4289,15 @@
     [
      1798754817956,
      32125
+    ],
+    [
+     1798755027974,
+     15495
     ]
    ],
-   "curLiqUsd": 11234.28,
-   "curPriceChange1h": 37.33,
-   "aiNote": "ИИ: держим — в сделке 12м"
+   "curLiqUsd": 7558.39,
+   "curPriceChange1h": -33.76,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -48.5%), в сделке 15м"
   },
   {
    "mint": "DWXWcEi3KKPziw9EfDT2UV5j6tDQYBKEuLxwQ3C1YDEg",
@@ -4418,15 +4422,15 @@
    "kept": true,
    "day": "2026-12-31",
    "at": 1798752927479,
-   "prevMc": 97476,
-   "peakMc": 103839,
-   "peakPrice": 0.000104,
-   "peakAt": 1798754397952,
-   "lastMc": 102645,
-   "lastPrice": 0.0001028,
-   "lastAt": 1798754817956,
-   "maxPnlPct": 73.9,
-   "lastPnlPct": 71.9,
+   "prevMc": 102645,
+   "peakMc": 112865,
+   "peakPrice": 0.000113,
+   "peakAt": 1798755027974,
+   "lastMc": 112865,
+   "lastPrice": 0.000113,
+   "lastAt": 1798755027974,
+   "maxPnlPct": 89,
+   "lastPnlPct": 89,
    "extended": true,
    "resultMsgId": null,
    "series": [
@@ -4481,11 +4485,15 @@
     [
      1798754817956,
      102645
+    ],
+    [
+     1798755027974,
+     112865
     ]
    ],
-   "curLiqUsd": 28811.56,
-   "curPriceChange1h": 37.83,
-   "aiNote": "ИИ: держим — в сделке 32м"
+   "curLiqUsd": 30336.25,
+   "curPriceChange1h": 31.86,
+   "aiNote": "ИИ: держим — в сделке 35м"
   },
   {
    "mint": "BSGwzHfZsxFKCihMK8AQszJ7WFe6humSWtRhfY4epump",
@@ -4834,7 +4842,7 @@
    "peakAt": 1798751247736,
    "lastMc": 61219,
    "lastPrice": 0.00006121,
-   "lastAt": 1798754817956,
+   "lastAt": 1798755027974,
    "maxPnlPct": 103.4,
    "lastPnlPct": 103.4,
    "extended": true,
@@ -5002,6 +5010,10 @@
     ],
     [
      1798754817956,
+     61219
+    ],
+    [
+     1798755027974,
      61219
     ]
    ],
