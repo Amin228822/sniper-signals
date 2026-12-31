@@ -4652,19 +4652,26 @@
    "peakMc": 17145,
    "peakPrice": 0.00001716,
    "peakAt": 1798724395496,
-   "lastMc": 17145,
-   "lastPrice": 0.00001716,
-   "lastAt": 1798724395496,
+   "lastMc": 15454,
+   "lastPrice": 0.00001547,
+   "lastAt": 1798724635509,
    "maxPnlPct": 0,
-   "lastPnlPct": 0,
+   "lastPnlPct": -9.9,
    "extended": false,
    "resultMsgId": null,
    "series": [
     [
      1798724395496,
      17145
+    ],
+    [
+     1798724635509,
+     15454
     ]
-   ]
+   ],
+   "curLiqUsd": 7306.66,
+   "curPriceChange1h": -38.02,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -9.9%), в сделке 4м"
   },
   {
    "mint": "6M88dZGF3aKeLAoW4THsSB8aSQkq2kT121bA6dnSpump",
@@ -4879,20 +4886,20 @@
    "kept": true,
    "day": "2026-12-31",
    "at": 1798699482834,
-   "prevMc": 506877,
-   "peakMc": 506877,
-   "peakPrice": 0.0005068,
-   "peakAt": 1798724215503,
-   "lastMc": 488117,
-   "lastPrice": 0.0004881,
-   "lastAt": 1798724395496,
-   "maxPnlPct": 799.1,
-   "lastPnlPct": 765.8,
+   "prevMc": 488117,
+   "peakMc": 510212,
+   "peakPrice": 0.0005102,
+   "peakAt": 1798724635509,
+   "lastMc": 510212,
+   "lastPrice": 0.0005102,
+   "lastAt": 1798724635509,
+   "maxPnlPct": 805,
+   "lastPnlPct": 805,
    "extended": false,
    "resultMsgId": null,
-   "curLiqUsd": 52716.19,
-   "curPriceChange1h": -24.39,
-   "aiNote": "ИИ: держим без лимита времени (пик +799%) — продаём на обвале −35% от пика",
+   "curLiqUsd": 53928.56,
+   "curPriceChange1h": -19.08,
+   "aiNote": "ИИ: держим без лимита времени (пик +805%) — продаём на обвале −35% от пика",
    "series": [
     [
      1798702056702,
@@ -4925,6 +4932,10 @@
     [
      1798724395496,
      488117
+    ],
+    [
+     1798724635509,
+     510212
     ]
    ]
   },
@@ -7273,7 +7284,8 @@
    "win": true,
    "msgDeleted": true,
    "resultDeleted": true,
-   "resultVerified": true
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "FGQe6wQYMF7p7x6gERWaUpHYDTxjaKJWGuyzuvDYpump",
@@ -7347,7 +7359,8 @@
    "win": false,
    "msgDeleted": true,
    "resultDeleted": true,
-   "resultVerified": true
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "7j2L3wnpFKQkMvAtzrkkx2hqDesw6kMJZE9AHpvPpump",
@@ -7421,7 +7434,8 @@
    "win": false,
    "msgDeleted": true,
    "resultDeleted": true,
-   "resultVerified": true
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "B9VJUGNEDH6TXtbWY9mmimjUPoVD338YVF651LSDpump",
@@ -7494,7 +7508,9 @@
    "exitPnlPct": -86.5,
    "win": false,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "29MW9FNDVg2NLF8vRpt7q6ob49xGU82vr7xM1efrpump",
@@ -7567,7 +7583,9 @@
    "exitPnlPct": -12.9,
    "win": false,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "Ck1sZxcmLT6o76SpmmFoJCxp2gxTEaW23VYMWoWfpump",
@@ -7640,7 +7658,9 @@
    "exitPnlPct": -66.6,
    "win": false,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "7DpksZ6znU1t8BkwUWpovTVaiFRxKPA7CEfGRdFTpump",
@@ -7713,7 +7733,9 @@
    "exitPnlPct": 67.4,
    "win": true,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "4hwfp4DSSBY6td6goZbuXdjwizvaFhYGdCBwBumwpump",
@@ -7777,7 +7799,9 @@
    "exitPnlPct": -23,
    "win": false,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "EJ5vQemFoSWAhSDLM3xMTcKwJWPuB4YyoFQJgWjcUHdK",
@@ -7850,7 +7874,8 @@
    "exitPnlPct": 0.8,
    "win": true,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "BkSTySGLm7QmaPPRWZoghdgAfrrSBjiWULrdb7zzDC2c",
@@ -7923,7 +7948,8 @@
    "exitPnlPct": 83.7,
    "win": true,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "7arUCAkCJEdfGRQBDHYt43cgxMa6w9Da2yJQHU2mpump",
@@ -7988,7 +8014,8 @@
    "exitPnlPct": 3.9,
    "win": true,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "2j4khg1VDiThKnGyyR9LdZfuFsk35B7heQdyCAzWpump",
