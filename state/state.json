@@ -6430,11 +6430,11 @@
    "peakMc": 25252,
    "peakPrice": 0.00002529,
    "peakAt": 1798707885993,
-   "lastMc": 25252,
-   "lastPrice": 0.00002529,
-   "lastAt": 1798707916073,
+   "lastMc": 19145,
+   "lastPrice": 0.00001917,
+   "lastAt": 1798708126080,
    "maxPnlPct": 0,
-   "lastPnlPct": 0,
+   "lastPnlPct": -24.2,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -6445,11 +6445,15 @@
     [
      1798707916073,
      25252
+    ],
+    [
+     1798708126080,
+     19145
     ]
    ],
-   "curLiqUsd": 9362.25,
-   "curPriceChange1h": 133,
-   "aiNote": "ИИ: держим — в сделке 1м"
+   "curLiqUsd": 8022.56,
+   "curPriceChange1h": 81.87,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -24.2%), в сделке 4м"
   },
   {
    "mint": "4uV6MUjrjH6uJkM1kHEWDr5B3d8gfDR9dFtxaK3nEyMQ",
@@ -23839,7 +23843,8 @@
    "closedAt": 1798024453344,
    "win": false,
    "winPnlPct": 25,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "EFdLfMdPF5kLhzTtn8kdcK5CHpwQidk6NXcK3fnWETCH",
@@ -23893,7 +23898,8 @@
    "closedAt": 1798023853342,
    "win": false,
    "winPnlPct": 25,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "48iFj2HY414RP2jge8S9XuayDqQqnNAAkt4mypuA2WYh",
@@ -23947,7 +23953,8 @@
    "closedAt": 1798022053332,
    "win": true,
    "winPnlPct": 25,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "BK9AJo2XniS2av4Q8FppDcYce8cHcaBxmMCk1m4Gpump",
@@ -24001,7 +24008,8 @@
    "closedAt": 1798020853325,
    "win": false,
    "winPnlPct": 25,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "BRsRiD2zmqKvAQRuDvst9mDWzhEew7LdTHE5EzGKUxNq",
@@ -24055,7 +24063,8 @@
    "closedAt": 1798013643593,
    "win": true,
    "winPnlPct": 25,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "DA7V75AWpjKqNqwNJLsxncx7U7asDfWhAhrriQiYpump",
@@ -24107,7 +24116,8 @@
    "closedAt": 1798006756308,
    "win": false,
    "winPnlPct": 25,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "EaQF4c6qWzUZQMPUA9bzhFzzsMkfWazLkqXvJ8mpump",
@@ -24161,7 +24171,8 @@
    "closedAt": 1798006156292,
    "win": false,
    "winPnlPct": 25,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "H9yaab4xL3FEm2ftiG3vBt7LLE8KpRtUU9ZX5LxauFKZ",
@@ -24215,7 +24226,8 @@
    "closedAt": 1798003756235,
    "win": false,
    "winPnlPct": 25,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "8U4XNuWgReMshBmEME4QmSdPh5h8scgMv5CwBjqopump",
