@@ -4735,19 +4735,26 @@
    "peakMc": 37317,
    "peakPrice": 0.00003738,
    "peakAt": 1798729795577,
-   "lastMc": 37317,
-   "lastPrice": 0.00003738,
-   "lastAt": 1798729795577,
+   "lastMc": 31603,
+   "lastPrice": 0.00003165,
+   "lastAt": 1798729885706,
    "maxPnlPct": 0,
-   "lastPnlPct": 0,
+   "lastPnlPct": -15.3,
    "extended": false,
    "resultMsgId": null,
    "series": [
     [
      1798729795577,
      37317
+    ],
+    [
+     1798729885706,
+     31603
     ]
-   ]
+   ],
+   "curLiqUsd": 11395,
+   "curPriceChange1h": 27.85,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -15.3%), в сделке 2м"
   },
   {
    "mint": "Cbcr6a6YRcRLcmJiLzAGivttWKP6z3xkDtUBbBAgxLvt",
@@ -4870,15 +4877,15 @@
    "kept": true,
    "day": "2026-12-31",
    "at": 1798728595561,
-   "prevMc": 37532,
-   "peakMc": 37915,
-   "peakPrice": 0.00003791,
-   "peakAt": 1798729795577,
-   "lastMc": 37915,
-   "lastPrice": 0.00003791,
-   "lastAt": 1798729795577,
-   "maxPnlPct": 42.7,
-   "lastPnlPct": 42.7,
+   "prevMc": 37915,
+   "peakMc": 40277,
+   "peakPrice": 0.00004027,
+   "peakAt": 1798729885706,
+   "lastMc": 40277,
+   "lastPrice": 0.00004027,
+   "lastAt": 1798729885706,
+   "maxPnlPct": 51.6,
+   "lastPnlPct": 51.6,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -4913,11 +4920,15 @@
     [
      1798729795577,
      37915
+    ],
+    [
+     1798729885706,
+     40277
     ]
    ],
-   "curLiqUsd": 46560.14,
-   "curPriceChange1h": 163,
-   "aiNote": "ИИ: держим — в сделке 20м"
+   "curLiqUsd": 47998.57,
+   "curPriceChange1h": 179,
+   "aiNote": "ИИ: держим — в сделке 22м"
   },
   {
    "mint": "54fi1369ADjygAFZ8isizfSqYGNQxts4mEh6Tm3wpump",
@@ -25174,7 +25185,8 @@
    "closedAt": 1797873454976,
    "win": false,
    "winPnlPct": 25,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "6wwCquzWceEQjn1T2xdLhchf2UzyVWJ697Z3Hyszpump",
@@ -25228,7 +25240,8 @@
    "closedAt": 1797871054901,
    "win": false,
    "winPnlPct": 25,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "Eu44uSXA3FFqFgZubefbHUP9qqesEz2cY4tiTZ5Qpump",
@@ -25282,7 +25295,8 @@
    "closedAt": 1797869854874,
    "win": false,
    "winPnlPct": 25,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "cardVerified": true
   }
  ],
  "daySummary": {
