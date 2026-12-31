@@ -4362,15 +4362,15 @@
    "kept": false,
    "day": "2026-12-31",
    "at": 1798754127501,
-   "prevMc": 22445,
+   "prevMc": 28700,
    "peakMc": 35659,
    "peakPrice": 0.00003586,
    "peakAt": 1798754727514,
-   "lastMc": 28700,
-   "lastPrice": 0.00002886,
-   "lastAt": 1798755658021,
+   "lastMc": 17444,
+   "lastPrice": 0.00001754,
+   "lastAt": 1798755868024,
    "maxPnlPct": 18.6,
-   "lastPnlPct": -4.5,
+   "lastPnlPct": -42,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -4417,11 +4417,15 @@
     [
      1798755658021,
      28700
+    ],
+    [
+     1798755868024,
+     17444
     ]
    ],
-   "curLiqUsd": 10674.6,
-   "curPriceChange1h": 22.69,
-   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -4.5%), в сделке 26м"
+   "curLiqUsd": 8119.43,
+   "curPriceChange1h": -25.43,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -42%), в сделке 29м"
   },
   {
    "mint": "DWXWcEi3KKPziw9EfDT2UV5j6tDQYBKEuLxwQ3C1YDEg",
@@ -4546,15 +4550,15 @@
    "kept": true,
    "day": "2026-12-31",
    "at": 1798752927479,
-   "prevMc": 161044,
+   "prevMc": 149533,
    "peakMc": 161044,
    "peakPrice": 0.0001613,
    "peakAt": 1798755448006,
-   "lastMc": 149533,
-   "lastPrice": 0.0001497,
-   "lastAt": 1798755658021,
+   "lastMc": 130876,
+   "lastPrice": 0.0001311,
+   "lastAt": 1798755868024,
    "maxPnlPct": 169.7,
-   "lastPnlPct": 150.4,
+   "lastPnlPct": 119.2,
    "extended": true,
    "resultMsgId": null,
    "series": [
@@ -4629,10 +4633,14 @@
     [
      1798755658021,
      149533
+    ],
+    [
+     1798755868024,
+     130876
     ]
    ],
-   "curLiqUsd": 35262.79,
-   "curPriceChange1h": 281,
+   "curLiqUsd": 32922.88,
+   "curPriceChange1h": 204,
    "aiNote": "ИИ: держим без лимита времени (пик +170%) — продаём на обвале −35% от пика"
   },
   {
@@ -4982,7 +4990,7 @@
    "peakAt": 1798751247736,
    "lastMc": 61219,
    "lastPrice": 0.00006121,
-   "lastAt": 1798755658021,
+   "lastAt": 1798755868024,
    "maxPnlPct": 103.4,
    "lastPnlPct": 103.4,
    "extended": true,
@@ -5170,6 +5178,10 @@
     ],
     [
      1798755658021,
+     61219
+    ],
+    [
+     1798755868024,
      61219
     ]
    ],
