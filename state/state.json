@@ -4648,15 +4648,15 @@
    "kept": false,
    "day": "2026-12-31",
    "at": 1798724395496,
-   "prevMc": 17145,
+   "prevMc": 15454,
    "peakMc": 17145,
    "peakPrice": 0.00001716,
    "peakAt": 1798724395496,
-   "lastMc": 15454,
-   "lastPrice": 0.00001547,
-   "lastAt": 1798724635509,
+   "lastMc": 11627,
+   "lastPrice": 0.00001164,
+   "lastAt": 1798724845516,
    "maxPnlPct": 0,
-   "lastPnlPct": -9.9,
+   "lastPnlPct": -32.2,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -4667,11 +4667,15 @@
     [
      1798724635509,
      15454
+    ],
+    [
+     1798724845516,
+     11627
     ]
    ],
-   "curLiqUsd": 7306.66,
-   "curPriceChange1h": -38.02,
-   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -9.9%), в сделке 4м"
+   "curLiqUsd": 6178.04,
+   "curPriceChange1h": -50.69,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -32.2%), в сделке 8м"
   },
   {
    "mint": "6M88dZGF3aKeLAoW4THsSB8aSQkq2kT121bA6dnSpump",
@@ -4886,19 +4890,19 @@
    "kept": true,
    "day": "2026-12-31",
    "at": 1798699482834,
-   "prevMc": 488117,
+   "prevMc": 510212,
    "peakMc": 510212,
    "peakPrice": 0.0005102,
    "peakAt": 1798724635509,
-   "lastMc": 510212,
-   "lastPrice": 0.0005102,
-   "lastAt": 1798724635509,
+   "lastMc": 505439,
+   "lastPrice": 0.0005054,
+   "lastAt": 1798724845516,
    "maxPnlPct": 805,
-   "lastPnlPct": 805,
+   "lastPnlPct": 796.5,
    "extended": false,
    "resultMsgId": null,
-   "curLiqUsd": 53928.56,
-   "curPriceChange1h": -19.08,
+   "curLiqUsd": 53703.68,
+   "curPriceChange1h": 0.08,
    "aiNote": "ИИ: держим без лимита времени (пик +805%) — продаём на обвале −35% от пика",
    "series": [
     [
@@ -4936,6 +4940,10 @@
     [
      1798724635509,
      510212
+    ],
+    [
+     1798724845516,
+     505439
     ]
    ]
   },
@@ -7875,7 +7883,8 @@
    "win": true,
    "msgDeleted": true,
    "resultDeleted": true,
-   "resultVerified": true
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "BkSTySGLm7QmaPPRWZoghdgAfrrSBjiWULrdb7zzDC2c",
@@ -7949,7 +7958,8 @@
    "win": true,
    "msgDeleted": true,
    "resultDeleted": true,
-   "resultVerified": true
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "7arUCAkCJEdfGRQBDHYt43cgxMa6w9Da2yJQHU2mpump",
@@ -8015,7 +8025,8 @@
    "win": true,
    "msgDeleted": true,
    "resultDeleted": true,
-   "resultVerified": true
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "2j4khg1VDiThKnGyyR9LdZfuFsk35B7heQdyCAzWpump",
@@ -8088,7 +8099,9 @@
    "exitPnlPct": -16.2,
    "win": false,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "AtYkV5Ac9BDaHkZ2PCNCkYpcqec96tEPAhsxaK9ipump",
@@ -8152,7 +8165,9 @@
    "exitPnlPct": -6.1,
    "win": false,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "GMkt4PbGVtLvnJZjZvFxwh3xW7aZ2H4u9TCreTnMpump",
@@ -8218,7 +8233,9 @@
    "exitPnlPct": 3,
    "win": true,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "6cRne8Uz2BaSkks1af4U7FMZCB9VjHNRmbbeENxxpump",
@@ -8291,7 +8308,9 @@
    "exitPnlPct": 16.8,
    "win": true,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "9YocSD8wEqvxpnoV8EQ2zU2p99aCgtS3hVwG3j6wD9cL",
@@ -8364,7 +8383,9 @@
    "exitPnlPct": 65.5,
    "win": true,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "Hx6AbR3FfMzw5d8DZQvAJNprTXRRdN8J1Y3TooVAqGh",
@@ -8437,7 +8458,8 @@
    "exitPnlPct": 3714937334.2,
    "win": true,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "E7B9tegDSw7UZmH9xkYYhqpYbXYmY4VBTZCEisikpump",
@@ -8504,7 +8526,8 @@
    "exitPnlPct": -36.9,
    "win": false,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "6jQc5gPrhEQwQFztyvhNMTdJABNmdzYVWu95cKaVpump",
@@ -8577,7 +8600,8 @@
    "exitPnlPct": 73.1,
    "win": true,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "HMtKRnSNNNytqjYrW46DbBD8pHhuD13osr5jMA6mpump",
