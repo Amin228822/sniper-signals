@@ -4658,7 +4658,7 @@
    "peakAt": 1798741195649,
    "lastMc": 34834,
    "lastPrice": 0.00003483,
-   "lastAt": 1798741195649,
+   "lastAt": 1798741225926,
    "maxPnlPct": 0,
    "lastPnlPct": 0,
    "extended": false,
@@ -4667,8 +4667,15 @@
     [
      1798741195649,
      34834
+    ],
+    [
+     1798741225926,
+     34834
     ]
-   ]
+   ],
+   "curLiqUsd": 11558.91,
+   "curPriceChange1h": 40.18,
+   "aiNote": "ИИ: держим — в сделке 1м"
   },
   {
    "mint": "35V3WB2jJtCLMK187GGLqyDhTTCCKVQd1LBBj1b9kXZe",
@@ -4791,15 +4798,15 @@
    "kept": true,
    "day": "2026-12-31",
    "at": 1798739995647,
-   "prevMc": 71065,
-   "peakMc": 76404,
-   "peakPrice": 0.0000764,
-   "peakAt": 1798741195649,
-   "lastMc": 76404,
-   "lastPrice": 0.0000764,
-   "lastAt": 1798741195649,
-   "maxPnlPct": 31.9,
-   "lastPnlPct": 31.9,
+   "prevMc": 76404,
+   "peakMc": 76855,
+   "peakPrice": 0.00007685,
+   "peakAt": 1798741225926,
+   "lastMc": 76855,
+   "lastPrice": 0.00007685,
+   "lastAt": 1798741225926,
+   "maxPnlPct": 32.7,
+   "lastPnlPct": 32.7,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -4830,11 +4837,15 @@
     [
      1798741195649,
      76404
+    ],
+    [
+     1798741225926,
+     76855
     ]
    ],
-   "curLiqUsd": 40309.96,
-   "curPriceChange1h": 166,
-   "aiNote": "ИИ: держим — в сделке 20м"
+   "curLiqUsd": 40431.85,
+   "curPriceChange1h": 167,
+   "aiNote": "ИИ: держим — в сделке 21м"
   },
   {
    "mint": "9Y8LRiayoREQXM4eAKtviHbfhcf175qQEY5tnLhS3RFg",
@@ -4964,7 +4975,7 @@
    "peakAt": 1798740175920,
    "lastMc": 57194,
    "lastPrice": 0.00005719,
-   "lastAt": 1798741195649,
+   "lastAt": 1798741225926,
    "maxPnlPct": 87.7,
    "lastPnlPct": 87.7,
    "extended": true,
@@ -5057,11 +5068,15 @@
     [
      1798741195649,
      57194
+    ],
+    [
+     1798741225926,
+     57194
     ]
    ],
    "curLiqUsd": 56202.39,
    "curPriceChange1h": 83.88,
-   "aiNote": "ИИ: держим — в сделке 60м"
+   "aiNote": "ИИ: держим — в сделке 61м"
   },
   {
    "mint": "EWsU1D2S1Z5Uba2UBY5ADS9NTmRtrAqenp15JJQZpump",
