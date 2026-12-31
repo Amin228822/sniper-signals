@@ -4458,78 +4458,6 @@
    "peers": [],
    "entryMc": 56233,
    "entryPrice": 0.00005633,
-   "factsSnapshot": {
-    "mint": "GntEKXpUQeGSyViPAX2ym5bEYW3HTgtN92DZueFipump",
-    "symbol": "365",
-    "name": "365/365",
-    "migrated": true,
-    "ageMin": 51.11006666666667,
-    "mcUsd": 56233,
-    "liqUsd": 14637.01,
-    "liqMcPct": 26.029217719132898,
-    "priceUsd": 0.00005633,
-    "vol": {
-     "m5": 13780.9,
-     "m15": 0,
-     "h1": 128894.08,
-     "h6": 128894.08,
-     "h24": 128894.08
-    },
-    "txns": {
-     "buys5": 1439,
-     "sells5": 639,
-     "buys15": 0,
-     "sells15": 0,
-     "buys1h": 11074,
-     "sells1h": 5218
-    },
-    "holders": 1064,
-    "top10AdjustedPct": 6.8,
-    "top10RawPct": 21.3,
-    "bundleWallets": 70,
-    "bundlePct": 0,
-    "creatorPct": 0,
-    "lpLockedPct": 100,
-    "mintAuthority": null,
-    "freezeAuthority": null,
-    "whales": 2,
-    "whalesHolding": 2,
-    "whalesSelling": 0,
-    "kols": 0,
-    "kolsHolding": 0,
-    "kolsSelling": 0,
-    "smartBuyers": 0,
-    "smartHolding": 0,
-    "smartSelling": 0,
-    "priceChange1h": 121,
-    "organicPct": 59.2,
-    "wallets": 134,
-    "tradesPerWallet": 2.24,
-    "topWalletSharePct": 13,
-    "earlyHolders": 18,
-    "freshWalletsPct": 0,
-    "kolListSize": 0,
-    "smartListSize": 366,
-    "watchers": 134,
-    "uniqueBuyers5m": 128,
-    "socialHeat": null,
-    "onChainFlow": 91,
-    "sync": null,
-    "discover": false,
-    "replies": null,
-    "boostsTotal": null,
-    "tradesSrc": "gecko",
-    "sources": [
-     "DexScreener",
-     "RugCheck",
-     "GeckoTerminal"
-    ],
-    "strong": false,
-    "strongReasons": [
-     "свежие кошельки 0%",
-     "риск 22/100"
-    ]
-   },
    "meta": {
     "holders": 1064,
     "top10AdjustedPct": 6.8,
@@ -4565,21 +4493,21 @@
    },
    "kind": "signal",
    "msgId": 1024,
-   "status": "active",
+   "status": "closed",
    "kept": true,
    "day": "2026-12-31",
    "at": 1798732795604,
-   "prevMc": 117776,
+   "prevMc": 110533,
    "peakMc": 146613,
    "peakPrice": 0.0001468,
    "peakAt": 1798734295829,
-   "lastMc": 110533,
-   "lastPrice": 0.0001107,
-   "lastAt": 1798734595621,
+   "lastMc": 1274,
+   "lastPrice": 0.000001276,
+   "lastAt": 1798734715839,
    "maxPnlPct": 160.7,
-   "lastPnlPct": 96.6,
+   "lastPnlPct": -97.7,
    "extended": false,
-   "resultMsgId": null,
+   "resultMsgId": 1025,
    "series": [
     [
      1798732795604,
@@ -4632,11 +4560,23 @@
     [
      1798734595621,
      110533
+    ],
+    [
+     1798734715839,
+     1274
     ]
    ],
-   "curLiqUsd": 20990.14,
-   "curPriceChange1h": 91.73,
-   "aiNote": "ИИ: держим без лимита времени (пик +161%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 1351.17,
+   "curPriceChange1h": -98.31,
+   "aiNote": "ИИ: держим без лимита времени (пик +161%) — продаём на обвале −35% от пика",
+   "closedAt": 1798734715839,
+   "exitReason": "stop",
+   "exitNote": "стоп-лосс -97.7% (порог −30%)",
+   "exitMc": 1274,
+   "exitPnlPct": -97.7,
+   "win": false,
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "GFF3YnAKAoEAgsQQjvSrvYbqQtxFtaE2BXbeHRxepump",
@@ -4753,15 +4693,15 @@
    "kept": true,
    "day": "2026-12-31",
    "at": 1798731595598,
-   "prevMc": 18317,
+   "prevMc": 21297,
    "peakMc": 26587,
    "peakPrice": 0.00002663,
    "peakAt": 1798732405787,
-   "lastMc": 21297,
-   "lastPrice": 0.00002133,
-   "lastAt": 1798734595621,
+   "lastMc": 21444,
+   "lastPrice": 0.00002147,
+   "lastAt": 1798734715839,
    "maxPnlPct": 46.9,
-   "lastPnlPct": 17.7,
+   "lastPnlPct": 18.5,
    "extended": true,
    "resultMsgId": null,
    "series": [
@@ -4840,11 +4780,15 @@
     [
      1798734595621,
      21297
+    ],
+    [
+     1798734715839,
+     21444
     ]
    ],
-   "curLiqUsd": 8533.83,
-   "curPriceChange1h": 19.26,
-   "aiNote": "ИИ: держим — в сделке 50м"
+   "curLiqUsd": 8566.96,
+   "curPriceChange1h": 22.23,
+   "aiNote": "ИИ: держим — в сделке 52м"
   },
   {
    "mint": "4uV6MUjrjH6uJkM1kHEWDr5B3d8gfDR9dFtxaK3nEyMQ",
@@ -4935,7 +4879,9 @@
    "exitPnlPct": -8.5,
    "win": false,
    "msgDeleted": true,
-   "cardVerified": true
+   "cardVerified": true,
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "HE1eE6AGYC4f7wrRUSdzSqGK9x1AsnCPA85jjP9Fpump",
@@ -26915,6 +26861,54 @@
   "FZj3bbxHEMTyc5EnPJgkGwQrjfm5Rec2EHRsnLWLBLE": {
    "hits": 1,
    "at": 1798731595598
+  },
+  "GPgdrhWrsu1bQ3nhDAKiUPVUisVCywaqzinc9kaVLq15": {
+   "hits": 1,
+   "at": 1798734715839
+  },
+  "7Qo82qfT8E2sQoQ9dn3774NpuNa9VjyTuzKv2JwGB9ue": {
+   "hits": 1,
+   "at": 1798734715839
+  },
+  "2NU9bAvRjwh5QrzrLmevWcuzDPgd5Yo7RYY4ZtC4eVC3": {
+   "hits": 1,
+   "at": 1798734715839
+  },
+  "8urnHqCLWfYse4d2nrQChhDbFim8MYWJk4nd1a3S1vtC": {
+   "hits": 1,
+   "at": 1798734715839
+  },
+  "HBMKH9Jhm3D7KFtKQUdVX1aDPYZJXyptfv2iSXfUFkZw": {
+   "hits": 1,
+   "at": 1798734715839
+  },
+  "D7fnSTsLw8aTSmdBNwq9xWySoi3JeGNA1HmGq6UuJoCZ": {
+   "hits": 1,
+   "at": 1798734715839
+  },
+  "2LpJ5gbmuv1aNfGSkm1Ndtnv3aYFi9bQtEG9cJB3cchp": {
+   "hits": 1,
+   "at": 1798734715839
+  },
+  "5L7sYNrFuYLYKXf8ogzXciLUWNL2NJcQfUrDSAF6BJSi": {
+   "hits": 1,
+   "at": 1798734715839
+  },
+  "EV9Q6XeSPEx2EKZbCt36Co9EaFgKEi2a3rU1JBJUJsJ4": {
+   "hits": 1,
+   "at": 1798734715839
+  },
+  "A7BY7zErUHvMkUz9krEu6xUE28vKmh5NiHdXgFxRauwj": {
+   "hits": 1,
+   "at": 1798734715839
+  },
+  "3VLY5JGFyZdasetBYbmgrywLXAWNaNy3FRpi3ASqjhSr": {
+   "hits": 1,
+   "at": 1798734715839
+  },
+  "2bGWFeGXj6GQSFeZEjNdqSXsPb5crYndYrWUCzyu7u8f": {
+   "hits": 1,
+   "at": 1798734715839
   }
  },
  "narratives": {
