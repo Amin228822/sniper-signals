@@ -409,3 +409,20 @@ test("healResults: в канале остаётся только последн�
   await Tracker.healResults({ state, d, log: () => {}, out });
   assert.equal(calls.del.length, 2);
 });
+
+test("healResults: добивает ИТОГ, помеченный удалённым, но реально висящий (ровно один раз)", async () => {
+  const { calls, d } = fakeD();
+  const state = { signals: [] };
+  state.signals.push(
+    { mint: "A", symbol: "A", status: "closed", at: 1, closedAt: 10, resultMsgId: 601, resultDeleted: true, resultVerified: false },
+    { mint: "B", symbol: "B", status: "closed", at: 2, closedAt: 20, resultMsgId: 602, resultDeleted: false }
+  );
+  await Tracker.healResults({ state, d, log: () => {}, out: {} });
+  assert.ok(calls.del.includes(601), "зависший ИТОГ добит");
+  assert.equal(state.signals[0].resultVerified, true);
+  assert.ok(!calls.del.includes(602), "последний ИТОГ не трогаем");
+
+  const before = calls.del.length;
+  await Tracker.healResults({ state, d, log: () => {}, out: {} });
+  assert.equal(calls.del.length, before, "повторно не дёргаем Telegram");
+});

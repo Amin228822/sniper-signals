@@ -158,6 +158,7 @@ export async function pruneOldResults({ state, d, log = defaultLog, out = {}, ke
     try {
       await d.del(s.resultMsgId);
       s.resultDeleted = true;
+      s.resultVerified = true; // удалено наверняка — повторно не проверяем
       out.deleted = (out.deleted || 0) + 1;
     } catch (e) {
       // не помечаем удалённым: попробуем ещё раз на следующем тике (самолечение ниже)
@@ -172,11 +173,45 @@ export async function pruneOldResults({ state, d, log = defaultLog, out = {}, ke
  * лишние ИТОГи будут добиты.
  */
 export async function healResults({ state, d, log = defaultLog, out = {} } = {}) {
-  const withRes = (state.signals || []).filter((s) => s.resultMsgId && !s.resultDeleted);
-  if (withRes.length <= 1) return out;
+  const sigs = state.signals || [];
+  const withRes = sigs.filter((s) => s.resultMsgId);
+  if (!withRes.length) return out;
   const newest = withRes.slice().sort((a, b) => num(b.closedAt || b.at) - num(a.closedAt || a.at))[0];
-  if (!newest) return out;
+
+  // 1) все «неудалённые» ИТОГи, кроме последнего
   await pruneOldResults({ state, d, log, out, keepMsgId: newest.resultMsgId });
+
+  // 2) один раз проверяем записи, которые раньше были помечены удалёнными: если сообщение
+  //    всё-таки висит в канале (старый баг с пометкой при ошибке) — добиваем.
+  //    «message to delete not found» = сообщения нет, тоже считаем проверенным.
+  if (typeof d?.del === "function") {
+    const unverified = withRes
+      .filter((s) => s.resultDeleted && !s.resultVerified && s.resultMsgId !== newest.resultMsgId)
+      .slice(0, 8);
+    for (const s of unverified) {
+      s.resultVerified = true;
+      try {
+        await d.del(s.resultMsgId);
+        out.deleted = (out.deleted || 0) + 1;
+        log(`[track] добил зависший ИТОГ $${s.symbol} #${s.resultMsgId}`);
+      } catch {
+        /* сообщения уже нет — ок */
+      }
+    }
+    const cards = sigs
+      .filter((s) => s.status !== "active" && s.msgId && s.msgDeleted && !s.cardVerified && s.msgId !== newest.resultMsgId)
+      .slice(0, 8);
+    for (const s of cards) {
+      s.cardVerified = true;
+      try {
+        await d.del(s.msgId);
+        out.deleted = (out.deleted || 0) + 1;
+        log(`[track] добил зависшую карточку $${s.symbol} #${s.msgId}`);
+      } catch {
+        /* сообщения уже нет — ок */
+      }
+    }
+  }
   return out;
 }
 
