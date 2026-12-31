@@ -6368,18 +6368,18 @@
    "kind": "signal",
    "msgId": 981,
    "status": "active",
-   "kept": false,
+   "kept": true,
    "day": "2026-12-31",
    "at": 1798704885966,
-   "prevMc": 29083,
-   "peakMc": 31742,
-   "peakPrice": 0.00003174,
-   "peakAt": 1798705186019,
-   "lastMc": 31742,
-   "lastPrice": 0.00003174,
-   "lastAt": 1798705186019,
-   "maxPnlPct": 10.6,
-   "lastPnlPct": 10.6,
+   "prevMc": 31742,
+   "peakMc": 558498,
+   "peakPrice": 0.0005584,
+   "peakAt": 1798705396026,
+   "lastMc": 558498,
+   "lastPrice": 0.0005584,
+   "lastAt": 1798705396026,
+   "maxPnlPct": 1846.1,
+   "lastPnlPct": 1846.1,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -6394,11 +6394,15 @@
     [
      1798705186019,
      31742
+    ],
+    [
+     1798705396026,
+     558498
     ]
    ],
-   "curLiqUsd": 25748.05,
-   "curPriceChange1h": 447,
-   "aiNote": "ИИ: держим — в сделке 5м"
+   "curLiqUsd": 1.55,
+   "curPriceChange1h": 9525,
+   "aiNote": "ИИ: держим без лимита времени (пик +1846%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "6M88dZGF3aKeLAoW4THsSB8aSQkq2kT121bA6dnSpump",
@@ -6645,20 +6649,20 @@
    "kept": true,
    "day": "2026-12-31",
    "at": 1798699482834,
-   "prevMc": 398772,
-   "peakMc": 480462,
-   "peakPrice": 0.0004804,
-   "peakAt": 1798705186019,
-   "lastMc": 480462,
-   "lastPrice": 0.0004804,
-   "lastAt": 1798705186019,
-   "maxPnlPct": 752.2,
-   "lastPnlPct": 752.2,
+   "prevMc": 480462,
+   "peakMc": 482674,
+   "peakPrice": 0.0004826,
+   "peakAt": 1798705396026,
+   "lastMc": 482674,
+   "lastPrice": 0.0004826,
+   "lastAt": 1798705396026,
+   "maxPnlPct": 756.2,
+   "lastPnlPct": 756.2,
    "extended": false,
    "resultMsgId": null,
-   "curLiqUsd": 48779.61,
-   "curPriceChange1h": 80.65,
-   "aiNote": "ИИ: держим без лимита времени (пик +752%) — продаём на обвале −35% от пика",
+   "curLiqUsd": 48998.66,
+   "curPriceChange1h": 120,
+   "aiNote": "ИИ: держим без лимита времени (пик +756%) — продаём на обвале −35% от пика",
    "series": [
     [
      1798702056702,
@@ -6719,6 +6723,10 @@
     [
      1798705186019,
      480462
+    ],
+    [
+     1798705396026,
+     482674
     ]
    ]
   },
@@ -14447,7 +14455,8 @@
    "win": true,
    "msgDeleted": true,
    "resultDeleted": true,
-   "resultVerified": true
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "CsQvSkPh3fgoLVpWKTQokHhzEq5C95BbsQFLUgJvpump",
@@ -14521,7 +14530,8 @@
    "win": false,
    "msgDeleted": true,
    "resultDeleted": true,
-   "resultVerified": true
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "2bcKjAZC6PmNe9qBzZzifs6S3MDAb6Sm6Umv9DtXpump",
@@ -14595,7 +14605,8 @@
    "win": true,
    "msgDeleted": true,
    "resultDeleted": true,
-   "resultVerified": true
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "PinqTLgvNzvADBheJbERVaPx51W1WL13k5AnxhKxQxq",
@@ -14668,7 +14679,9 @@
    "exitPnlPct": 21,
    "win": true,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "F8pXWqwKSu8aK1Y6ArLEYfcY8qb5LvF7Btg1FmAEpump",
@@ -14741,7 +14754,9 @@
    "exitPnlPct": -22.8,
    "win": false,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "Aj4zqcmDKyyqynaVx1UR98wwjm8JeeM2GxTyRkDFpump",
@@ -14814,7 +14829,9 @@
    "exitPnlPct": -38.6,
    "win": false,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "JE95cYypF2VBqmM9ufgSQvFLTpWjMK5k2vFkb55Vpump",
@@ -14884,7 +14901,9 @@
    "exitPnlPct": -52.1,
    "win": false,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "DC4TNwaULD2kiiyqq3UkuAG7417crxDhdYCgwj3Pydon",
@@ -14953,7 +14972,9 @@
    "exitPnlPct": 3426436074.2,
    "win": true,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "HY6Dm2cxBqt4GrrnkgDWPTLorkYHxxk9Wt5ZAXfYSkKX",
@@ -15022,7 +15043,8 @@
    "exitPnlPct": 13.9,
    "win": true,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "6oC6iDrZ5E1q2VepEtfTCAuPWmSqjuUEZZJ1rqhNpump",
@@ -15091,7 +15113,8 @@
    "exitPnlPct": 50.5,
    "win": true,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "8nPx8wgvjPMTTsQWm66aW9n6Q6n8X9pqoHK7pS1enVQ",
@@ -15160,7 +15183,8 @@
    "exitPnlPct": 49.7,
    "win": true,
    "msgDeleted": true,
-   "resultDeleted": true
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "CMdouaZp8FKQvwgADsYNTCUY15qQ1WAcjy5beP5Cpump",
