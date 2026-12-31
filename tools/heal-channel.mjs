@@ -46,8 +46,8 @@ async function tryDel(id, label) {
     okDel += 1;
     console.log(`  ok  удалено ${label} #${id}`);
   } catch (e) {
-    const msg = String(e.message || e).slice(0, 120);
-    if (/message to delete not found|message can't be deleted|not found/i.test(msg)) {
+    const msg = String(e.description || e.message || e).slice(0, 160);
+    if (/message to delete not found|not found/i.test(msg)) {
       console.log(`  --  уже нет ${label} #${id} (${msg})`);
       return;
     }
@@ -57,16 +57,19 @@ async function tryDel(id, label) {
   }
 }
 
-// 1) все ИТОГи, кроме последнего
-for (const s of withRes) {
+// 1) все ИТОГи, кроме последнего (свежие — сверху; старые Telegram всё равно не даст удалить)
+const LIMIT = 40;
+const byTime = withRes.slice().sort((a, b) => num(b.closedAt || b.at) - num(a.closedAt || a.at)).slice(0, LIMIT);
+for (const s of byTime) {
   if (newest && s.resultMsgId === newest.resultMsgId) continue;
   await tryDel(s.resultMsgId, `ИТОГ $${s.symbol}`);
 }
 // 2) карточки закрытых сделок (должны быть удалены при закрытии)
-for (const s of signals) {
-  if (s.status === "active") continue;
-  if (!s.msgId) continue;
-  if (newest && s.msgId === newest.resultMsgId) continue;
+const cards = signals
+  .filter((s) => s.status !== "active" && s.msgId && !(newest && s.msgId === newest.resultMsgId))
+  .sort((a, b) => num(b.closedAt || b.at) - num(a.closedAt || a.at))
+  .slice(0, LIMIT);
+for (const s of cards) {
   await tryDel(s.msgId, `карточка $${s.symbol}`);
 }
 console.log(`\nитог: удалено ${okDel}, ошибок ${errDel}`);

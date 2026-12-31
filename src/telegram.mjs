@@ -10,13 +10,29 @@ const EMOJI_ERR = /emoji|entities|parse/i;
 
 export async function tgApi(method, payload = {}, { token = ENV.telegramToken } = {}) {
   if (!token) throw new Error("TELEGRAM_BOT_TOKEN не задан");
-  const res = await fetchJson(`https://api.telegram.org/bot${token}/${method}`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(payload),
-    retries: 2,
-    timeoutMs: 15_000,
-  });
+  let res;
+  try {
+    res = await fetchJson(`https://api.telegram.org/bot${token}/${method}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify(payload),
+      retries: 2,
+      timeoutMs: 15_000,
+    });
+  } catch (e) {
+    // fetchJson бросает «HTTP 400 …», а настоящая причина — в теле ответа Telegram
+    let desc = "";
+    try {
+      desc = JSON.parse(String(e.body || "{}")).description || "";
+    } catch {
+      /* не JSON */
+    }
+    const err = new Error(`Telegram ${method}: ${desc || e.message}`);
+    err.status = e.status;
+    err.description = desc;
+    err.body = e.body;
+    throw err;
+  }
   if (!res || !res.ok) throw new Error(`Telegram ${method}: ${res?.description || "unknown error"}`);
   return res.result;
 }
