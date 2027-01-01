@@ -6886,15 +6886,15 @@
    "kept": false,
    "day": "2027-01-01",
    "at": 1798844749788,
-   "prevMc": 18270,
-   "peakMc": 18270,
-   "peakPrice": 0.00001827,
-   "peakAt": 1798844749788,
-   "lastMc": 17704,
-   "lastPrice": 0.0000177,
-   "lastAt": 1798844990145,
-   "maxPnlPct": 0,
-   "lastPnlPct": -3.1,
+   "prevMc": 17704,
+   "peakMc": 21896,
+   "peakPrice": 0.00002189,
+   "peakAt": 1798845200149,
+   "lastMc": 21896,
+   "lastPrice": 0.00002189,
+   "lastAt": 1798845200149,
+   "maxPnlPct": 19.8,
+   "lastPnlPct": 19.8,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -6905,11 +6905,15 @@
     [
      1798844990145,
      17704
+    ],
+    [
+     1798845200149,
+     21896
     ]
    ],
-   "curLiqUsd": 7603.74,
-   "curPriceChange1h": -45.21,
-   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -3.1%), в сделке 4м"
+   "curLiqUsd": 8563.65,
+   "curPriceChange1h": -33.8,
+   "aiNote": "ИИ: держим — в сделке 8м"
   },
   {
    "mint": "2a3h56nrvmazsszXV94mooazRw8kkcDpAuxwMFzSpump",
@@ -7032,15 +7036,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798843549778,
-   "prevMc": 51206,
-   "peakMc": 74457,
-   "peakPrice": 0.00007457,
-   "peakAt": 1798844990145,
-   "lastMc": 74457,
-   "lastPrice": 0.00007457,
-   "lastAt": 1798844990145,
-   "maxPnlPct": 125.2,
-   "lastPnlPct": 125.2,
+   "prevMc": 74457,
+   "peakMc": 79083,
+   "peakPrice": 0.00007921,
+   "peakAt": 1798845200149,
+   "lastMc": 79083,
+   "lastPrice": 0.00007921,
+   "lastAt": 1798845200149,
+   "maxPnlPct": 139.2,
+   "lastPnlPct": 139.2,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -7075,11 +7079,15 @@
     [
      1798844990145,
      74457
+    ],
+    [
+     1798845200149,
+     79083
     ]
    ],
-   "curLiqUsd": 17084.41,
-   "curPriceChange1h": 202,
-   "aiNote": "ИИ: держим без лимита времени (пик +125%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 17441.45,
+   "curPriceChange1h": 221,
+   "aiNote": "ИИ: держим без лимита времени (пик +139%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "5Ct2wHA1kkVcCjAmbddyN9p8V3oJtwWD7tm6BtFGoZyi",
