@@ -5689,15 +5689,15 @@
    "kept": false,
    "day": "2027-01-01",
    "at": 1798782017362,
-   "prevMc": 29739,
+   "prevMc": 31589,
    "peakMc": 31589,
    "peakPrice": 0.00003165,
    "peakAt": 1798782227946,
-   "lastMc": 31589,
-   "lastPrice": 0.00003165,
-   "lastAt": 1798782227946,
+   "lastMc": 30903,
+   "lastPrice": 0.00003096,
+   "lastAt": 1798782437972,
    "maxPnlPct": 6.2,
-   "lastPnlPct": 6.2,
+   "lastPnlPct": 3.9,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -5708,11 +5708,15 @@
     [
      1798782227946,
      31589
+    ],
+    [
+     1798782437972,
+     30903
     ]
    ],
-   "curLiqUsd": 10500.43,
-   "curPriceChange1h": 102,
-   "aiNote": "ИИ: держим — в сделке 4м"
+   "curLiqUsd": 10378.19,
+   "curPriceChange1h": 103,
+   "aiNote": "ИИ: держим — в сделке 7м"
   },
   {
    "mint": "EuZqVgiQfLCWhV4ZKHkUreYfBy7dTQN3hRe1GPZBpump",
@@ -5837,15 +5841,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798781417349,
-   "prevMc": 157426,
-   "peakMc": 157426,
-   "peakPrice": 0.0001575,
-   "peakAt": 1798782017362,
-   "lastMc": 139021,
-   "lastPrice": 0.0001391,
-   "lastAt": 1798782227946,
-   "maxPnlPct": 170.6,
-   "lastPnlPct": 138.9,
+   "prevMc": 139021,
+   "peakMc": 184038,
+   "peakPrice": 0.0001842,
+   "peakAt": 1798782437972,
+   "lastMc": 184038,
+   "lastPrice": 0.0001842,
+   "lastAt": 1798782437972,
+   "maxPnlPct": 216.3,
+   "lastPnlPct": 216.3,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -5868,11 +5872,15 @@
     [
      1798782227946,
      139021
+    ],
+    [
+     1798782437972,
+     184038
     ]
    ],
-   "curLiqUsd": 24130.58,
-   "curPriceChange1h": 469,
-   "aiNote": "ИИ: держим без лимита времени (пик +171%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 28597.42,
+   "curPriceChange1h": 653,
+   "aiNote": "ИИ: держим без лимита времени (пик +216%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "Cjtd841PFQEdWbEi56Gfk326ng7S9tCsXzQGuHzv6Jtt",
@@ -5996,15 +6004,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798780217316,
-   "prevMc": 55567,
-   "peakMc": 57500,
-   "peakPrice": 0.00005749,
-   "peakAt": 1798782227946,
-   "lastMc": 57500,
-   "lastPrice": 0.00005749,
-   "lastAt": 1798782227946,
-   "maxPnlPct": 185.9,
-   "lastPnlPct": 185.9,
+   "prevMc": 57500,
+   "peakMc": 57972,
+   "peakPrice": 0.00005797,
+   "peakAt": 1798782437972,
+   "lastMc": 57972,
+   "lastPrice": 0.00005797,
+   "lastAt": 1798782437972,
+   "maxPnlPct": 188.2,
+   "lastPnlPct": 188.2,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -6055,11 +6063,15 @@
     [
      1798782227946,
      57500
+    ],
+    [
+     1798782437972,
+     57972
     ]
    ],
-   "curLiqUsd": 34525.06,
-   "curPriceChange1h": 909,
-   "aiNote": "ИИ: держим без лимита времени (пик +186%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 34689.7,
+   "curPriceChange1h": 917,
+   "aiNote": "ИИ: держим без лимита времени (пик +188%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "5zDyKRgZiAZzaaZuGWHdzzhhg4rWNKK9GzcBRu1XcNtq",
@@ -6182,15 +6194,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798779617289,
-   "prevMc": 38702,
-   "peakMc": 40333,
-   "peakPrice": 0.00004033,
-   "peakAt": 1798782227946,
-   "lastMc": 40333,
-   "lastPrice": 0.00004033,
-   "lastAt": 1798782227946,
-   "maxPnlPct": 51.8,
-   "lastPnlPct": 51.8,
+   "prevMc": 40333,
+   "peakMc": 40866,
+   "peakPrice": 0.00004086,
+   "peakAt": 1798782437972,
+   "lastMc": 40866,
+   "lastPrice": 0.00004086,
+   "lastAt": 1798782437972,
+   "maxPnlPct": 53.8,
+   "lastPnlPct": 53.8,
    "extended": true,
    "resultMsgId": null,
    "series": [
@@ -6257,11 +6269,15 @@
     [
      1798782227946,
      40333
+    ],
+    [
+     1798782437972,
+     40866
     ]
    ],
-   "curLiqUsd": 29124.01,
-   "curPriceChange1h": 75.76,
-   "aiNote": "ИИ: держим — в сделке 44м"
+   "curLiqUsd": 29335.72,
+   "curPriceChange1h": 61.14,
+   "aiNote": "ИИ: держим — в сделке 47м"
   },
   {
    "mint": "4VB55NuRKsqf8jwoKwhTSzGnHG64dbyXrfgrnEPChiWZ",
