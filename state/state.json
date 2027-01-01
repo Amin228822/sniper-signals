@@ -3920,15 +3920,15 @@
    "kept": false,
    "day": "2027-01-01",
    "at": 1798767017054,
-   "prevMc": 12877,
+   "prevMc": 13668,
    "peakMc": 17826,
    "peakPrice": 0.00001782,
    "peakAt": 1798767017054,
-   "lastMc": 13668,
-   "lastPrice": 0.00001366,
-   "lastAt": 1798767947090,
+   "lastMc": 11467,
+   "lastPrice": 0.00001146,
+   "lastAt": 1798768157094,
    "maxPnlPct": 0,
-   "lastPnlPct": -23.3,
+   "lastPnlPct": -35.7,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -3959,11 +3959,15 @@
     [
      1798767947090,
      13668
+    ],
+    [
+     1798768157094,
+     11467
     ]
    ],
-   "curLiqUsd": 6578.56,
-   "curPriceChange1h": -61.85,
-   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -23.3%), в сделке 16м"
+   "curLiqUsd": 5940.37,
+   "curPriceChange1h": -68,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -35.7%), в сделке 19м"
   },
   {
    "mint": "C4hPjcK4Bfcs5vrj5TYExkxFLvKE8wMSGgyHUbwpump",
@@ -4087,15 +4091,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798765817044,
-   "prevMc": 41514,
-   "peakMc": 46890,
-   "peakPrice": 0.00004689,
-   "peakAt": 1798766897070,
-   "lastMc": 40994,
-   "lastPrice": 0.00004099,
-   "lastAt": 1798767947090,
-   "maxPnlPct": 121,
-   "lastPnlPct": 93.2,
+   "prevMc": 40994,
+   "peakMc": 49950,
+   "peakPrice": 0.00004994,
+   "peakAt": 1798768157094,
+   "lastMc": 49950,
+   "lastPrice": 0.00004994,
+   "lastAt": 1798768157094,
+   "maxPnlPct": 135.5,
+   "lastPnlPct": 135.5,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -4158,11 +4162,15 @@
     [
      1798767947090,
      40994
+    ],
+    [
+     1798768157094,
+     49950
     ]
    ],
-   "curLiqUsd": 12420.35,
-   "curPriceChange1h": 64.9,
-   "aiNote": "ИИ: держим без лимита времени (пик +121%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 13841.97,
+   "curPriceChange1h": 170,
+   "aiNote": "ИИ: держим без лимита времени (пик +136%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "9sGoAP9RaRMy42fHVxrFsm76EB75po3zg1MhYvKvpump",
