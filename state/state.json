@@ -5341,15 +5341,15 @@
    "kept": false,
    "day": "2027-01-01",
    "at": 1798778417255,
-   "prevMc": 52359,
-   "peakMc": 55257,
-   "peakPrice": 0.00005525,
-   "peakAt": 1798779077654,
-   "lastMc": 55257,
-   "lastPrice": 0.00005525,
-   "lastAt": 1798779077654,
-   "maxPnlPct": 39.4,
-   "lastPnlPct": 39.4,
+   "prevMc": 55257,
+   "peakMc": 58547,
+   "peakPrice": 0.00005854,
+   "peakAt": 1798779287666,
+   "lastMc": 58547,
+   "lastPrice": 0.00005854,
+   "lastAt": 1798779287666,
+   "maxPnlPct": 47.7,
+   "lastPnlPct": 47.7,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -5372,11 +5372,15 @@
     [
      1798779077654,
      55257
+    ],
+    [
+     1798779287666,
+     58547
     ]
    ],
-   "curLiqUsd": 51554.9,
-   "curPriceChange1h": 208,
-   "aiNote": "ИИ: держим — в сделке 11м"
+   "curLiqUsd": 53127.71,
+   "curPriceChange1h": 223,
+   "aiNote": "ИИ: держим — в сделке 15м"
   },
   {
    "mint": "GsAMBQpDWuZZuRyC6yGTDWUWKscoCyFjfpazoTtqpump",
@@ -5501,15 +5505,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798777217235,
-   "prevMc": 59485,
-   "peakMc": 62756,
-   "peakPrice": 0.00006275,
-   "peakAt": 1798778867650,
-   "lastMc": 56303,
-   "lastPrice": 0.0000563,
-   "lastAt": 1798779077654,
-   "maxPnlPct": 242.5,
-   "lastPnlPct": 207.3,
+   "prevMc": 56303,
+   "peakMc": 66944,
+   "peakPrice": 0.00006694,
+   "peakAt": 1798779287666,
+   "lastMc": 66944,
+   "lastPrice": 0.00006694,
+   "lastAt": 1798779287666,
+   "maxPnlPct": 265.4,
+   "lastPnlPct": 265.4,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -5556,11 +5560,15 @@
     [
      1798779077654,
      56303
+    ],
+    [
+     1798779287666,
+     66944
     ]
    ],
-   "curLiqUsd": 14639.39,
-   "curPriceChange1h": 131,
-   "aiNote": "ИИ: держим без лимита времени (пик +243%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 16087,
+   "curPriceChange1h": 174,
+   "aiNote": "ИИ: держим без лимита времени (пик +265%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "DWXWcEi3KKPziw9EfDT2UV5j6tDQYBKEuLxwQ3C1YDEg",
