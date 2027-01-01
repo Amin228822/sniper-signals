@@ -6570,15 +6570,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798780217316,
-   "prevMc": 125259,
-   "peakMc": 126246,
-   "peakPrice": 0.0001262,
-   "peakAt": 1798785378246,
-   "lastMc": 126246,
-   "lastPrice": 0.0001262,
-   "lastAt": 1798785378246,
-   "maxPnlPct": 527.6,
-   "lastPnlPct": 527.6,
+   "prevMc": 126246,
+   "peakMc": 136572,
+   "peakPrice": 0.0001365,
+   "peakAt": 1798785588271,
+   "lastMc": 136572,
+   "lastPrice": 0.0001365,
+   "lastAt": 1798785588271,
+   "maxPnlPct": 579,
+   "lastPnlPct": 579,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -6709,11 +6709,15 @@
     [
      1798785378246,
      126246
+    ],
+    [
+     1798785588271,
+     136572
     ]
    ],
-   "curLiqUsd": 51520.94,
-   "curPriceChange1h": 136,
-   "aiNote": "ИИ: держим без лимита времени (пик +528%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 53604.6,
+   "curPriceChange1h": 146,
+   "aiNote": "ИИ: держим без лимита времени (пик +579%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "5zDyKRgZiAZzaaZuGWHdzzhhg4rWNKK9GzcBRu1XcNtq",
@@ -6836,15 +6840,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798779617289,
-   "prevMc": 89416,
-   "peakMc": 94030,
-   "peakPrice": 0.00009403,
-   "peakAt": 1798785378246,
-   "lastMc": 94030,
-   "lastPrice": 0.00009403,
-   "lastAt": 1798785378246,
-   "maxPnlPct": 253.9,
-   "lastPnlPct": 253.9,
+   "prevMc": 94030,
+   "peakMc": 95360,
+   "peakPrice": 0.00009536,
+   "peakAt": 1798785588271,
+   "lastMc": 95360,
+   "lastPrice": 0.00009536,
+   "lastAt": 1798785588271,
+   "maxPnlPct": 258.9,
+   "lastPnlPct": 258.9,
    "extended": true,
    "resultMsgId": null,
    "series": [
@@ -6991,11 +6995,15 @@
     [
      1798785378246,
      94030
+    ],
+    [
+     1798785588271,
+     95360
     ]
    ],
-   "curLiqUsd": 44811.21,
-   "curPriceChange1h": 162,
-   "aiNote": "ИИ: держим без лимита времени (пик +254%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 45144.53,
+   "curPriceChange1h": 143,
+   "aiNote": "ИИ: держим без лимита времени (пик +259%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "4VB55NuRKsqf8jwoKwhTSzGnHG64dbyXrfgrnEPChiWZ",
