@@ -6619,14 +6619,14 @@
    "day": "2027-01-01",
    "at": 1798780217316,
    "prevMc": 136572,
-   "peakMc": 136572,
-   "peakPrice": 0.0001365,
-   "peakAt": 1798785588271,
-   "lastMc": 136572,
-   "lastPrice": 0.0001365,
-   "lastAt": 1798785617465,
-   "maxPnlPct": 579,
-   "lastPnlPct": 579,
+   "peakMc": 137239,
+   "peakPrice": 0.0001372,
+   "peakAt": 1798785798286,
+   "lastMc": 137239,
+   "lastPrice": 0.0001372,
+   "lastAt": 1798785798286,
+   "maxPnlPct": 582.3,
+   "lastPnlPct": 582.3,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -6761,11 +6761,15 @@
     [
      1798785588271,
      136572
+    ],
+    [
+     1798785798286,
+     137239
     ]
    ],
-   "curLiqUsd": 53604.6,
-   "curPriceChange1h": 146,
-   "aiNote": "ИИ: держим без лимита времени (пик +579%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 53746.42,
+   "curPriceChange1h": 140,
+   "aiNote": "ИИ: держим без лимита времени (пик +582%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "5zDyKRgZiAZzaaZuGWHdzzhhg4rWNKK9GzcBRu1XcNtq",
@@ -6888,15 +6892,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798779617289,
-   "prevMc": 95360,
-   "peakMc": 95637,
-   "peakPrice": 0.00009563,
-   "peakAt": 1798785617465,
-   "lastMc": 95637,
-   "lastPrice": 0.00009563,
-   "lastAt": 1798785617465,
-   "maxPnlPct": 259.9,
-   "lastPnlPct": 259.9,
+   "prevMc": 95637,
+   "peakMc": 95810,
+   "peakPrice": 0.0000958,
+   "peakAt": 1798785798286,
+   "lastMc": 95810,
+   "lastPrice": 0.0000958,
+   "lastAt": 1798785798286,
+   "maxPnlPct": 260.6,
+   "lastPnlPct": 260.6,
    "extended": true,
    "resultMsgId": null,
    "series": [
@@ -7047,11 +7051,15 @@
     [
      1798785588271,
      95637
+    ],
+    [
+     1798785798286,
+     95810
     ]
    ],
-   "curLiqUsd": 45212.06,
-   "curPriceChange1h": 144,
-   "aiNote": "ИИ: держим без лимита времени (пик +260%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 45265.22,
+   "curPriceChange1h": 143,
+   "aiNote": "ИИ: держим без лимита времени (пик +261%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "4VB55NuRKsqf8jwoKwhTSzGnHG64dbyXrfgrnEPChiWZ",
