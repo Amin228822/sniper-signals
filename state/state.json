@@ -6570,15 +6570,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798780217316,
-   "prevMc": 123100,
-   "peakMc": 123215,
-   "peakPrice": 0.0001232,
-   "peakAt": 1798785017458,
-   "lastMc": 123215,
-   "lastPrice": 0.0001232,
-   "lastAt": 1798785017458,
-   "maxPnlPct": 512.6,
-   "lastPnlPct": 512.6,
+   "prevMc": 123215,
+   "peakMc": 125259,
+   "peakPrice": 0.0001252,
+   "peakAt": 1798785168226,
+   "lastMc": 125259,
+   "lastPrice": 0.0001252,
+   "lastAt": 1798785168226,
+   "maxPnlPct": 522.7,
+   "lastPnlPct": 522.7,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -6701,11 +6701,15 @@
     [
      1798785017458,
      123215
+    ],
+    [
+     1798785168226,
+     125259
     ]
    ],
-   "curLiqUsd": 50823.58,
-   "curPriceChange1h": 160,
-   "aiNote": "ИИ: держим без лимита времени (пик +513%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 51253.34,
+   "curPriceChange1h": 143,
+   "aiNote": "ИИ: держим без лимита времени (пик +523%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "5zDyKRgZiAZzaaZuGWHdzzhhg4rWNKK9GzcBRu1XcNtq",
@@ -6828,15 +6832,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798779617289,
-   "prevMc": 82839,
-   "peakMc": 84065,
-   "peakPrice": 0.00008406,
-   "peakAt": 1798785017458,
-   "lastMc": 84065,
-   "lastPrice": 0.00008406,
-   "lastAt": 1798785017458,
-   "maxPnlPct": 216.4,
-   "lastPnlPct": 216.4,
+   "prevMc": 84065,
+   "peakMc": 89416,
+   "peakPrice": 0.00008941,
+   "peakAt": 1798785168226,
+   "lastMc": 89416,
+   "lastPrice": 0.00008941,
+   "lastAt": 1798785168226,
+   "maxPnlPct": 236.5,
+   "lastPnlPct": 236.5,
    "extended": true,
    "resultMsgId": null,
    "series": [
@@ -6975,11 +6979,15 @@
     [
      1798785017458,
      84065
+    ],
+    [
+     1798785168226,
+     89416
     ]
    ],
-   "curLiqUsd": 42305.13,
+   "curLiqUsd": 43642.52,
    "curPriceChange1h": 142,
-   "aiNote": "ИИ: держим без лимита времени (пик +216%) — продаём на обвале −35% от пика"
+   "aiNote": "ИИ: держим без лимита времени (пик +237%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "4VB55NuRKsqf8jwoKwhTSzGnHG64dbyXrfgrnEPChiWZ",
