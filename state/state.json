@@ -5920,15 +5920,15 @@
    "kept": false,
    "day": "2027-01-01",
    "at": 1798830349603,
-   "prevMc": 18061,
+   "prevMc": 16329,
    "peakMc": 18061,
    "peakPrice": 0.00001809,
    "peakAt": 1798830349603,
-   "lastMc": 16329,
-   "lastPrice": 0.00001636,
-   "lastAt": 1798830499695,
+   "lastMc": 16219,
+   "lastPrice": 0.00001625,
+   "lastAt": 1798830709696,
    "maxPnlPct": 0,
-   "lastPnlPct": -9.6,
+   "lastPnlPct": -10.2,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -5939,11 +5939,15 @@
     [
      1798830499695,
      16329
+    ],
+    [
+     1798830709696,
+     16219
     ]
    ],
-   "curLiqUsd": 7314.49,
-   "curPriceChange1h": -32.55,
-   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -9.6%), в сделке 3м"
+   "curLiqUsd": 7287.48,
+   "curPriceChange1h": -38.5,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -10.2%), в сделке 6м"
   },
   {
    "mint": "GJK5PQrm8N2nuLJgQTS9ovezKvd2YNRLZKEvD974pump",
@@ -6066,15 +6070,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798829149584,
-   "prevMc": 174300,
+   "prevMc": 125025,
    "peakMc": 174300,
    "peakPrice": 0.0001742,
    "peakAt": 1798830349603,
-   "lastMc": 125025,
-   "lastPrice": 0.000125,
-   "lastAt": 1798830499695,
+   "lastMc": 111153,
+   "lastPrice": 0.0001111,
+   "lastAt": 1798830709696,
    "maxPnlPct": 245,
-   "lastPnlPct": 147.5,
+   "lastPnlPct": 120,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -6117,10 +6121,14 @@
     [
      1798830499695,
      125025
+    ],
+    [
+     1798830709696,
+     111153
     ]
    ],
-   "curLiqUsd": 23533.14,
-   "curPriceChange1h": 396,
+   "curLiqUsd": 22315.69,
+   "curPriceChange1h": 341,
    "aiNote": "ИИ: держим без лимита времени (пик +245%) — продаём на обвале −35% от пика"
   },
   {
@@ -6208,7 +6216,9 @@
    "exitPnlPct": -17.6,
    "win": false,
    "msgDeleted": true,
-   "cardVerified": true
+   "cardVerified": true,
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "F7zuCoxhVNgKNfD1FJPmnDSKRXqvnkGFE7r72m7kR9SW",
@@ -6221,77 +6231,6 @@
    "peers": [],
    "entryMc": 34214,
    "entryPrice": 0.00003421,
-   "factsSnapshot": {
-    "mint": "F7zuCoxhVNgKNfD1FJPmnDSKRXqvnkGFE7r72m7kR9SW",
-    "symbol": "KERMIT",
-    "name": "Kermit the Frog",
-    "migrated": true,
-    "ageMin": 118.10926666666667,
-    "mcUsd": 34214,
-    "liqUsd": 11199.89,
-    "liqMcPct": 32.73481615712866,
-    "priceUsd": 0.00003421,
-    "vol": {
-     "m5": 2264.05,
-     "m15": 0,
-     "h1": 32678.74,
-     "h6": 94936.7,
-     "h24": 94936.7
-    },
-    "txns": {
-     "buys5": 54,
-     "sells5": 51,
-     "buys15": 0,
-     "sells15": 0,
-     "buys1h": 575,
-     "sells1h": 568
-    },
-    "holders": 985,
-    "top10AdjustedPct": 26.82,
-    "top10RawPct": 43.23,
-    "bundleWallets": 0,
-    "bundlePct": 0,
-    "creatorPct": 0.12,
-    "lpLockedPct": 100,
-    "mintAuthority": null,
-    "freezeAuthority": null,
-    "whales": 6,
-    "whalesHolding": 3,
-    "whalesSelling": 3,
-    "kols": 0,
-    "kolsHolding": 0,
-    "kolsSelling": 0,
-    "smartBuyers": 3,
-    "smartHolding": 1,
-    "smartSelling": 2,
-    "priceChange1h": -49.05,
-    "organicPct": 46.1,
-    "wallets": 107,
-    "tradesPerWallet": 2.8,
-    "topWalletSharePct": 7.2,
-    "earlyHolders": 19,
-    "freshWalletsPct": 16.7,
-    "kolListSize": 0,
-    "smartListSize": 367,
-    "watchers": 86,
-    "uniqueBuyers5m": 60,
-    "socialHeat": null,
-    "onChainFlow": 69,
-    "sync": null,
-    "discover": false,
-    "replies": null,
-    "boostsTotal": null,
-    "tradesSrc": "gecko",
-    "sources": [
-     "DexScreener",
-     "RugCheck",
-     "GeckoTerminal"
-    ],
-    "strong": false,
-    "strongReasons": [
-     "смарт-кошельки держат (1)"
-    ]
-   },
    "meta": {
     "holders": 985,
     "top10AdjustedPct": 26.82,
@@ -6327,21 +6266,21 @@
    },
    "kind": "signal",
    "msgId": 1155,
-   "status": "active",
+   "status": "closed",
    "kept": true,
    "day": "2027-01-01",
    "at": 1798827335556,
-   "prevMc": 35364,
+   "prevMc": 34714,
    "peakMc": 48714,
    "peakPrice": 0.00004871,
    "peakAt": 1798828819629,
-   "lastMc": 34714,
-   "lastPrice": 0.00003471,
-   "lastAt": 1798830499695,
+   "lastMc": 30017,
+   "lastPrice": 0.00003001,
+   "lastAt": 1798830709696,
    "maxPnlPct": 42.4,
-   "lastPnlPct": 1.5,
+   "lastPnlPct": -12.3,
    "extended": true,
-   "resultMsgId": null,
+   "resultMsgId": 1160,
    "series": [
     [
      1798827335556,
@@ -6426,11 +6365,23 @@
     [
      1798830499695,
      34714
+    ],
+    [
+     1798830709696,
+     30017
     ]
    ],
-   "curLiqUsd": 11303.31,
-   "curPriceChange1h": -33.77,
-   "aiNote": "ИИ: держим — в сделке 53м"
+   "curLiqUsd": 10452.02,
+   "curPriceChange1h": -12.2,
+   "aiNote": "ИИ: держим — в сделке 53м",
+   "closedAt": 1798830709696,
+   "exitReason": "trail",
+   "exitNote": "откат от пика −38%",
+   "exitMc": 30017,
+   "exitPnlPct": -12.3,
+   "win": false,
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "FZE3KBbVbpFUUEm3XcXfi57hfaHgVHaZwHgrv2iopump",
