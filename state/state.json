@@ -6904,15 +6904,15 @@
    "kept": false,
    "day": "2027-01-01",
    "at": 1798844749788,
-   "prevMc": 21815,
+   "prevMc": 18530,
    "peakMc": 21896,
    "peakPrice": 0.00002189,
    "peakAt": 1798845200149,
-   "lastMc": 18530,
-   "lastPrice": 0.00001853,
-   "lastAt": 1798845410154,
+   "lastMc": 14629,
+   "lastPrice": 0.00001462,
+   "lastAt": 1798845620159,
    "maxPnlPct": 19.8,
-   "lastPnlPct": 1.4,
+   "lastPnlPct": -19.9,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -6935,11 +6935,15 @@
     [
      1798845410154,
      18530
+    ],
+    [
+     1798845620159,
+     14629
     ]
    ],
-   "curLiqUsd": 7773.79,
-   "curPriceChange1h": -38,
-   "aiNote": "ИИ: держим — в сделке 11м"
+   "curLiqUsd": 6801.19,
+   "curPriceChange1h": -54.79,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -19.9%), в сделке 15м"
   },
   {
    "mint": "2a3h56nrvmazsszXV94mooazRw8kkcDpAuxwMFzSpump",
@@ -6952,77 +6956,6 @@
    "peers": [],
    "entryMc": 33062,
    "entryPrice": 0.00003311,
-   "factsSnapshot": {
-    "mint": "2a3h56nrvmazsszXV94mooazRw8kkcDpAuxwMFzSpump",
-    "symbol": "CLAUDETERM",
-    "name": "Claude Terminal",
-    "migrated": true,
-    "ageMin": 22.6963,
-    "mcUsd": 33062,
-    "liqUsd": 10904.86,
-    "liqMcPct": 32.98306212570323,
-    "priceUsd": 0.00003311,
-    "vol": {
-     "m5": 6834.74,
-     "m15": 0,
-     "h1": 94236.54,
-     "h6": 94236.54,
-     "h24": 94236.54
-    },
-    "txns": {
-     "buys5": 226,
-     "sells5": 218,
-     "buys15": 0,
-     "sells15": 0,
-     "buys1h": 2028,
-     "sells1h": 2332
-    },
-    "holders": 1510,
-    "top10AdjustedPct": 19.71,
-    "top10RawPct": 36.79,
-    "bundleWallets": 0,
-    "bundlePct": 0,
-    "creatorPct": 0,
-    "lpLockedPct": 100,
-    "mintAuthority": null,
-    "freezeAuthority": null,
-    "whales": 4,
-    "whalesHolding": 4,
-    "whalesSelling": 0,
-    "kols": 0,
-    "kolsHolding": 0,
-    "kolsSelling": 0,
-    "smartBuyers": 3,
-    "smartHolding": 1,
-    "smartSelling": 2,
-    "priceChange1h": 34.32,
-    "organicPct": 57.6,
-    "wallets": 75,
-    "tradesPerWallet": 4,
-    "topWalletSharePct": 7.7,
-    "earlyHolders": 18,
-    "freshWalletsPct": 16.7,
-    "kolListSize": 0,
-    "smartListSize": 403,
-    "watchers": 75,
-    "uniqueBuyers5m": 55,
-    "socialHeat": null,
-    "onChainFlow": 82,
-    "sync": null,
-    "discover": false,
-    "replies": null,
-    "boostsTotal": null,
-    "tradesSrc": "gecko",
-    "sources": [
-     "DexScreener",
-     "RugCheck",
-     "GeckoTerminal"
-    ],
-    "strong": false,
-    "strongReasons": [
-     "смарт-кошельки держат (1)"
-    ]
-   },
    "meta": {
     "holders": 1510,
     "top10AdjustedPct": 19.71,
@@ -7058,21 +6991,21 @@
    },
    "kind": "signal",
    "msgId": 1181,
-   "status": "active",
+   "status": "closed",
    "kept": true,
    "day": "2027-01-01",
    "at": 1798843549778,
-   "prevMc": 75286,
+   "prevMc": 54883,
    "peakMc": 79083,
    "peakPrice": 0.00007921,
    "peakAt": 1798845200149,
-   "lastMc": 54883,
-   "lastPrice": 0.00005497,
-   "lastAt": 1798845410154,
+   "lastMc": 47718,
+   "lastPrice": 0.00004779,
+   "lastAt": 1798845620159,
    "maxPnlPct": 139.2,
-   "lastPnlPct": 66,
+   "lastPnlPct": 44.3,
    "extended": false,
-   "resultMsgId": null,
+   "resultMsgId": 1183,
    "series": [
     [
      1798843549778,
@@ -7117,11 +7050,23 @@
     [
      1798845410154,
      54883
+    ],
+    [
+     1798845620159,
+     47718
     ]
    ],
-   "curLiqUsd": 14413.43,
-   "curPriceChange1h": 123,
-   "aiNote": "ИИ: держим без лимита времени (пик +139%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 13430.02,
+   "curPriceChange1h": 93.85,
+   "aiNote": "ИИ: держим без лимита времени (пик +139%) — продаём на обвале −35% от пика",
+   "closedAt": 1798845620159,
+   "exitReason": "trail",
+   "exitNote": "откат от пика −40%",
+   "exitMc": 47718,
+   "exitPnlPct": 44.3,
+   "win": true,
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "5Ct2wHA1kkVcCjAmbddyN9p8V3oJtwWD7tm6BtFGoZyi",
@@ -7204,7 +7149,9 @@
    "exitPnlPct": -8.9,
    "win": false,
    "msgDeleted": true,
-   "cardVerified": true
+   "cardVerified": true,
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "CExYSP82e9D4NnogT15BK4HTUDi6Ut7ArZYAT7Jipump",
@@ -31813,6 +31760,54 @@
   "73ZhFZEVTTX7doxEDAEHP5aY97wYYm5kBVxiWnAm2WhD": {
    "hits": 1,
    "at": 1798838149720
+  },
+  "C1X1wGYNfoFEg69bzFgJVfRBfT3pcJJnGFYFe59XHx13": {
+   "hits": 1,
+   "at": 1798845620159
+  },
+  "76cg2YVbej9rugZMYE9Pbdide5hgJuiStzA3Z1UuboBw": {
+   "hits": 1,
+   "at": 1798845620159
+  },
+  "6Vx75iL8JsnwJa1mofh6xrNp8fvJFuZgVRyp5F8VkQiS": {
+   "hits": 1,
+   "at": 1798845620159
+  },
+  "Dxaay2USVAxQswvG9zGnorTXmYzx3oGqiYpGhVU27rsR": {
+   "hits": 1,
+   "at": 1798845620159
+  },
+  "GECaHfxRkd4Wx8UNfx2PWETs8tV5QEvQ2E9VSL2W6MRZ": {
+   "hits": 1,
+   "at": 1798845620159
+  },
+  "GXKeFZzqWTTmewjFh49A2xz39A7FpLJ65DkPFSThBg2X": {
+   "hits": 1,
+   "at": 1798845620159
+  },
+  "HKwfnMsFtzq5Uvnb1A874dDRrgLve8MpkSnMsH1Cvek4": {
+   "hits": 1,
+   "at": 1798845620159
+  },
+  "Dd5s2v3P7cvHgEYLZaeJrZD5bgpC2YqiiaaCrZb3G3HZ": {
+   "hits": 1,
+   "at": 1798845620159
+  },
+  "J1J6sUxKHpVDAL4WZgxQTEKEuBfSPrycPcX5weN6sP1Q": {
+   "hits": 1,
+   "at": 1798845620159
+  },
+  "HBfydmWB3vFWtubsPqr27WYLhpwHA3ZoTvwifZxpTyb2": {
+   "hits": 1,
+   "at": 1798845620159
+  },
+  "6RJCUrMj9TssH98mmCfdx3KxH5ixjnVNKzyLXtLBNrJo": {
+   "hits": 1,
+   "at": 1798845620159
+  },
+  "GLYXrReZdcx1TpCzKJTKm4jLZJ2UFx4un4jczJV7noL3": {
+   "hits": 1,
+   "at": 1798845620159
   }
  },
  "narratives": {
