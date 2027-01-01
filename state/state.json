@@ -5003,15 +5003,15 @@
    "kept": false,
    "day": "2027-01-01",
    "at": 1798815649152,
-   "prevMc": 69749,
+   "prevMc": 69838,
    "peakMc": 69838,
    "peakPrice": 0.00006993,
    "peakAt": 1798816249170,
-   "lastMc": 69838,
-   "lastPrice": 0.00006993,
-   "lastAt": 1798816249170,
+   "lastMc": 67723,
+   "lastPrice": 0.00006781,
+   "lastAt": 1798816309594,
    "maxPnlPct": 19.3,
-   "lastPnlPct": 19.3,
+   "lastPnlPct": 15.7,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -5030,11 +5030,15 @@
     [
      1798816249170,
      69838
+    ],
+    [
+     1798816309594,
+     67723
     ]
    ],
-   "curLiqUsd": 16367.61,
-   "curPriceChange1h": 176,
-   "aiNote": "ИИ: держим — в сделке 10м"
+   "curLiqUsd": 16118.27,
+   "curPriceChange1h": 168,
+   "aiNote": "ИИ: держим — в сделке 11м"
   },
   {
    "mint": "9X9pqJjgF12bo2fuforuWz7Cqi1QdXMZ5tX3SpDnpump",
@@ -5155,15 +5159,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798815049145,
-   "prevMc": 21426,
+   "prevMc": 21493,
    "peakMc": 22257,
    "peakPrice": 0.00002229,
    "peakAt": 1798815259544,
-   "lastMc": 21493,
-   "lastPrice": 0.00002153,
-   "lastAt": 1798816249170,
+   "lastMc": 19380,
+   "lastPrice": 0.00001941,
+   "lastAt": 1798816309594,
    "maxPnlPct": 20,
-   "lastPnlPct": 15.9,
+   "lastPnlPct": 4.5,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -5194,11 +5198,15 @@
     [
      1798816249170,
      21493
+    ],
+    [
+     1798816309594,
+     19380
     ]
    ],
-   "curLiqUsd": 8588.58,
-   "curPriceChange1h": -18.3,
-   "aiNote": "ИИ: держим — в сделке 20м"
+   "curLiqUsd": 8105.41,
+   "curPriceChange1h": -26.34,
+   "aiNote": "ИИ: держим — в сделке 21м"
   },
   {
    "mint": "4az1CQzkA3sW9TgE8Pw6Her9SZppzCDG8vMgD61Epump",
@@ -5777,15 +5785,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798807848935,
-   "prevMc": 145962,
+   "prevMc": 131501,
    "peakMc": 164439,
    "peakPrice": 0.0001644,
    "peakAt": 1798815889567,
-   "lastMc": 131501,
-   "lastPrice": 0.0001315,
-   "lastAt": 1798816249170,
+   "lastMc": 134415,
+   "lastPrice": 0.0001344,
+   "lastAt": 1798816309594,
    "maxPnlPct": 342.4,
-   "lastPnlPct": 253.8,
+   "lastPnlPct": 261.6,
    "extended": true,
    "resultMsgId": null,
    "series": [
@@ -5988,10 +5996,14 @@
     [
      1798816249170,
      131501
+    ],
+    [
+     1798816309594,
+     134415
     ]
    ],
-   "curLiqUsd": 24065.98,
-   "curPriceChange1h": 63.29,
+   "curLiqUsd": 24346.51,
+   "curPriceChange1h": 72.53,
    "aiNote": "ИИ: держим без лимита времени (пик +342%) — продаём на обвале −35% от пика"
   },
   {
