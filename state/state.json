@@ -5538,18 +5538,18 @@
    "kind": "signal",
    "msgId": 1081,
    "status": "active",
-   "kept": false,
+   "kept": true,
    "day": "2027-01-01",
    "at": 1798780217316,
-   "prevMc": 31343,
-   "peakMc": 35133,
-   "peakPrice": 0.00003513,
-   "peakAt": 1798780967851,
-   "lastMc": 35133,
-   "lastPrice": 0.00003513,
-   "lastAt": 1798780967851,
-   "maxPnlPct": 74.7,
-   "lastPnlPct": 74.7,
+   "prevMc": 35133,
+   "peakMc": 41382,
+   "peakPrice": 0.00004138,
+   "peakAt": 1798781177878,
+   "lastMc": 41382,
+   "lastPrice": 0.00004138,
+   "lastAt": 1798781177878,
+   "maxPnlPct": 105.7,
+   "lastPnlPct": 105.7,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -5576,11 +5576,15 @@
     [
      1798780967851,
      35133
+    ],
+    [
+     1798781177878,
+     41382
     ]
    ],
-   "curLiqUsd": 26926.29,
-   "curPriceChange1h": 516,
-   "aiNote": "ИИ: держим — в сделке 13м"
+   "curLiqUsd": 29246.72,
+   "curPriceChange1h": 626,
+   "aiNote": "ИИ: держим без лимита времени (пик +106%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "5zDyKRgZiAZzaaZuGWHdzzhhg4rWNKK9GzcBRu1XcNtq",
@@ -5703,15 +5707,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798779617289,
-   "prevMc": 28530,
-   "peakMc": 29483,
-   "peakPrice": 0.00002948,
-   "peakAt": 1798780337769,
-   "lastMc": 29441,
-   "lastPrice": 0.00002944,
-   "lastAt": 1798780967851,
-   "maxPnlPct": 11,
-   "lastPnlPct": 10.8,
+   "prevMc": 29441,
+   "peakMc": 31724,
+   "peakPrice": 0.00003172,
+   "peakAt": 1798781177878,
+   "lastMc": 31724,
+   "lastPrice": 0.00003172,
+   "lastAt": 1798781177878,
+   "maxPnlPct": 19.4,
+   "lastPnlPct": 19.4,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -5754,11 +5758,15 @@
     [
      1798780967851,
      29441
+    ],
+    [
+     1798781177878,
+     31724
     ]
    ],
-   "curLiqUsd": 24817.37,
-   "curPriceChange1h": 142,
-   "aiNote": "ИИ: держим — в сделке 23м"
+   "curLiqUsd": 25785.45,
+   "curPriceChange1h": 141,
+   "aiNote": "ИИ: держим — в сделке 26м"
   },
   {
    "mint": "4VB55NuRKsqf8jwoKwhTSzGnHG64dbyXrfgrnEPChiWZ",
