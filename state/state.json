@@ -5546,15 +5546,15 @@
    "kept": false,
    "day": "2027-01-01",
    "at": 1798819849255,
-   "prevMc": 17896,
+   "prevMc": 22559,
    "peakMc": 22559,
    "peakPrice": 0.00002259,
    "peakAt": 1798820089751,
-   "lastMc": 22559,
-   "lastPrice": 0.00002259,
-   "lastAt": 1798820089751,
+   "lastMc": 16046,
+   "lastPrice": 0.00001607,
+   "lastAt": 1798820299768,
    "maxPnlPct": 30.3,
-   "lastPnlPct": 30.3,
+   "lastPnlPct": -7.3,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -5569,11 +5569,15 @@
     [
      1798820089751,
      22559
+    ],
+    [
+     1798820299768,
+     16046
     ]
    ],
-   "curLiqUsd": 9332.7,
-   "curPriceChange1h": -11.29,
-   "aiNote": "ИИ: держим — в сделке 4м"
+   "curLiqUsd": 7717.1,
+   "curPriceChange1h": -36.9,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -7.3%), в сделке 8м"
   },
   {
    "mint": "4b9gdWKwgGEDndcgtPptxQVFNpzaDnLqB5HcW3vXpump",
