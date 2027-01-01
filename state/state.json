@@ -5547,22 +5547,29 @@
    "day": "2027-01-01",
    "at": 1798819849255,
    "prevMc": 17308,
-   "peakMc": 17308,
-   "peakPrice": 0.00001733,
-   "peakAt": 1798819849255,
-   "lastMc": 17308,
-   "lastPrice": 0.00001733,
-   "lastAt": 1798819849255,
-   "maxPnlPct": 0,
-   "lastPnlPct": 0,
+   "peakMc": 17896,
+   "peakPrice": 0.00001792,
+   "peakAt": 1798819879735,
+   "lastMc": 17896,
+   "lastPrice": 0.00001792,
+   "lastAt": 1798819879735,
+   "maxPnlPct": 3.4,
+   "lastPnlPct": 3.4,
    "extended": false,
    "resultMsgId": null,
    "series": [
     [
      1798819849255,
      17308
+    ],
+    [
+     1798819879735,
+     17896
     ]
-   ]
+   ],
+   "curLiqUsd": 8324.99,
+   "curPriceChange1h": -29.63,
+   "aiNote": "ИИ: держим — в сделке 1м"
   },
   {
    "mint": "4b9gdWKwgGEDndcgtPptxQVFNpzaDnLqB5HcW3vXpump",
@@ -5664,7 +5671,8 @@
    "exitMc": 9286,
    "exitPnlPct": -65.8,
    "win": false,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "CvtYdhk24Wt33Mq6AB2ZiwP3GFvE388o9nv8ETFWxdz2",
