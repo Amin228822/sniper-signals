@@ -4665,15 +4665,15 @@
    "kept": false,
    "day": "2027-01-01",
    "at": 1798813849112,
-   "prevMc": 25773,
-   "peakMc": 27262,
-   "peakPrice": 0.00002726,
-   "peakAt": 1798813999458,
-   "lastMc": 27262,
-   "lastPrice": 0.00002726,
-   "lastAt": 1798813999458,
-   "maxPnlPct": 5.8,
-   "lastPnlPct": 5.8,
+   "prevMc": 27262,
+   "peakMc": 28964,
+   "peakPrice": 0.00002896,
+   "peakAt": 1798814209477,
+   "lastMc": 28964,
+   "lastPrice": 0.00002896,
+   "lastAt": 1798814209477,
+   "maxPnlPct": 12.4,
+   "lastPnlPct": 12.4,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -4684,11 +4684,15 @@
     [
      1798813999458,
      27262
+    ],
+    [
+     1798814209477,
+     28964
     ]
    ],
-   "curLiqUsd": 39181.25,
-   "curPriceChange1h": 85.9,
-   "aiNote": "ИИ: держим — в сделке 3м"
+   "curLiqUsd": 40303.1,
+   "curPriceChange1h": 97.51,
+   "aiNote": "ИИ: держим — в сделке 6м"
   },
   {
    "mint": "Dqx768UC9i7XiNo6jsCB7mDCXeMVnK4MbWwaBZz44hTx",
@@ -5053,15 +5057,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798807848935,
-   "prevMc": 94694,
-   "peakMc": 108566,
-   "peakPrice": 0.0001085,
-   "peakAt": 1798813579439,
-   "lastMc": 92815,
-   "lastPrice": 0.00009281,
-   "lastAt": 1798813999458,
-   "maxPnlPct": 192.1,
-   "lastPnlPct": 149.7,
+   "prevMc": 92815,
+   "peakMc": 110853,
+   "peakPrice": 0.0001108,
+   "peakAt": 1798814209477,
+   "lastMc": 110853,
+   "lastPrice": 0.0001108,
+   "lastAt": 1798814209477,
+   "maxPnlPct": 198.2,
+   "lastPnlPct": 198.2,
    "extended": true,
    "resultMsgId": null,
    "series": [
@@ -5220,11 +5224,15 @@
     [
      1798813999458,
      92815
+    ],
+    [
+     1798814209477,
+     110853
     ]
    ],
-   "curLiqUsd": 19983.26,
-   "curPriceChange1h": 69.35,
-   "aiNote": "ИИ: держим без лимита времени (пик +192%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 21896.67,
+   "curPriceChange1h": 54.19,
+   "aiNote": "ИИ: держим без лимита времени (пик +198%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "8qhncbyPqQFDWdiJcyydAn8DWMU17Hd1bnxpKvQgPs86",
