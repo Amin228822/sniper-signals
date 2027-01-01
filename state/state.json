@@ -4517,15 +4517,15 @@
    "kept": false,
    "day": "2027-01-01",
    "at": 1798795529447,
-   "prevMc": 28850,
-   "peakMc": 45525,
-   "peakPrice": 0.00004561,
-   "peakAt": 1798795529447,
-   "lastMc": 32467,
-   "lastPrice": 0.00003253,
-   "lastAt": 1798795799633,
-   "maxPnlPct": 0,
-   "lastPnlPct": -28.7,
+   "prevMc": 32467,
+   "peakMc": 49064,
+   "peakPrice": 0.00004916,
+   "peakAt": 1798796009638,
+   "lastMc": 49064,
+   "lastPrice": 0.00004916,
+   "lastAt": 1798796009638,
+   "maxPnlPct": 7.8,
+   "lastPnlPct": 7.8,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -4540,11 +4540,15 @@
     [
      1798795799633,
      32467
+    ],
+    [
+     1798796009638,
+     49064
     ]
    ],
-   "curLiqUsd": 10827.23,
-   "curPriceChange1h": 30.36,
-   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -28.7%), в сделке 5м"
+   "curLiqUsd": 13655.49,
+   "curPriceChange1h": 97,
+   "aiNote": "ИИ: держим — в сделке 8м"
   },
   {
    "mint": "BDNTHystfZsb28irpUcwmyumcqgmsaLZYYUWFBZhpump",
@@ -4557,78 +4561,6 @@
    "peers": [],
    "entryMc": 56357,
    "entryPrice": 0.00005642,
-   "factsSnapshot": {
-    "mint": "BDNTHystfZsb28irpUcwmyumcqgmsaLZYYUWFBZhpump",
-    "symbol": "Ekko",
-    "name": "艾克",
-    "migrated": true,
-    "ageMin": 16.99035,
-    "mcUsd": 56357,
-    "liqUsd": 15055.18,
-    "liqMcPct": 26.71394857781642,
-    "priceUsd": 0.00005642,
-    "vol": {
-     "m5": 26769.14,
-     "m15": 0,
-     "h1": 123213.64,
-     "h6": 123213.64,
-     "h24": 123213.64
-    },
-    "txns": {
-     "buys5": 609,
-     "sells5": 692,
-     "buys15": 0,
-     "sells15": 0,
-     "buys1h": 2800,
-     "sells1h": 2894
-    },
-    "holders": 1516,
-    "top10AdjustedPct": 19.2,
-    "top10RawPct": 33.13,
-    "bundleWallets": 5,
-    "bundlePct": 0,
-    "creatorPct": 0,
-    "lpLockedPct": 100,
-    "mintAuthority": null,
-    "freezeAuthority": null,
-    "whales": 7,
-    "whalesHolding": 5,
-    "whalesSelling": 2,
-    "kols": 0,
-    "kolsHolding": 0,
-    "kolsSelling": 0,
-    "smartBuyers": 2,
-    "smartHolding": 0,
-    "smartSelling": 2,
-    "priceChange1h": 132,
-    "organicPct": 61.3,
-    "wallets": 137,
-    "tradesPerWallet": 2.19,
-    "topWalletSharePct": 8.4,
-    "earlyHolders": 24,
-    "freshWalletsPct": 0,
-    "kolListSize": 0,
-    "smartListSize": 354,
-    "watchers": 137,
-    "uniqueBuyers5m": 79,
-    "socialHeat": null,
-    "onChainFlow": 85,
-    "sync": null,
-    "discover": false,
-    "replies": null,
-    "boostsTotal": null,
-    "tradesSrc": "gecko",
-    "sources": [
-     "DexScreener",
-     "RugCheck",
-     "GeckoTerminal"
-    ],
-    "strong": false,
-    "strongReasons": [
-     "organic 61%",
-     "свежие кошельки 0%"
-    ]
-   },
    "meta": {
     "holders": 1516,
     "top10AdjustedPct": 19.2,
@@ -4664,21 +4596,21 @@
    },
    "kind": "signal",
    "msgId": 1103,
-   "status": "active",
+   "status": "closed",
    "kept": true,
    "day": "2027-01-01",
    "at": 1798792529421,
-   "prevMc": 85592,
+   "prevMc": 83553,
    "peakMc": 94255,
    "peakPrice": 0.00009436,
    "peakAt": 1798794539610,
-   "lastMc": 83553,
-   "lastPrice": 0.00008365,
-   "lastAt": 1798795799633,
+   "lastMc": 28100,
+   "lastPrice": 0.00002813,
+   "lastAt": 1798796009638,
    "maxPnlPct": 67.2,
-   "lastPnlPct": 48.3,
+   "lastPnlPct": -50.1,
    "extended": true,
-   "resultMsgId": null,
+   "resultMsgId": 1105,
    "series": [
     [
      1798792529421,
@@ -4755,11 +4687,23 @@
     [
      1798795799633,
      83553
+    ],
+    [
+     1798796009638,
+     28100
     ]
    ],
-   "curLiqUsd": 18591.41,
-   "curPriceChange1h": 84.58,
-   "aiNote": "ИИ: держим — в сделке 55м"
+   "curLiqUsd": 10619.39,
+   "curPriceChange1h": -40.56,
+   "aiNote": "ИИ: держим — в сделке 55м",
+   "closedAt": 1798796009638,
+   "exitReason": "stop",
+   "exitNote": "стоп-лосс -50.1% (порог −30%)",
+   "exitMc": 28100,
+   "exitPnlPct": -50.1,
+   "win": false,
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "2JABX3mHJEhEQGnNcR8peWMBZfnKhETY2desWZvWpump",
@@ -4886,7 +4830,9 @@
    "exitPnlPct": -32.4,
    "win": false,
    "msgDeleted": true,
-   "cardVerified": true
+   "cardVerified": true,
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "2pSytQbuUfrsfYMYrEUsw7snFiVVjydMkB6VnBxEpump",
