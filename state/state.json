@@ -5821,19 +5821,26 @@
    "peakMc": 47892,
    "peakPrice": 0.00004798,
    "peakAt": 1798836349701,
-   "lastMc": 47892,
-   "lastPrice": 0.00004798,
-   "lastAt": 1798836349701,
+   "lastMc": 46692,
+   "lastPrice": 0.00004678,
+   "lastAt": 1798836589903,
    "maxPnlPct": 0,
-   "lastPnlPct": 0,
+   "lastPnlPct": -2.5,
    "extended": false,
    "resultMsgId": null,
    "series": [
     [
      1798836349701,
      47892
+    ],
+    [
+     1798836589903,
+     46692
     ]
-   ]
+   ],
+   "curLiqUsd": 13215.2,
+   "curPriceChange1h": 86.3,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -2.5%), в сделке 4м"
   },
   {
    "mint": "zhnT89oL6me6b2KJFogjQ47V2s8aksoUq4LtKLnGNaq",
@@ -5934,7 +5941,10 @@
    "exitMc": 10959,
    "exitPnlPct": -41.5,
    "win": false,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "resultDeleted": true,
+   "resultVerified": true,
+   "cardVerified": true
   },
   {
    "mint": "3FKKtAfaMnzbdkXF2JKUzD8tmtwX9UAbMCisb8Hopump",
@@ -6040,77 +6050,6 @@
    "peers": [],
    "entryMc": 25769,
    "entryPrice": 0.00002576,
-   "factsSnapshot": {
-    "mint": "DFS5A4tSJU2PTCCUHh5NRFE1yAyGrj2pCHAZ9ehLzUU2",
-    "symbol": "UGR",
-    "name": "United Gold Reserve",
-    "migrated": true,
-    "ageMin": 21.061066666666665,
-    "mcUsd": 25769,
-    "liqUsd": 38111.2,
-    "liqMcPct": 147.89553339283634,
-    "priceUsd": 0.00002576,
-    "vol": {
-     "m5": 13256.74,
-     "m15": 0,
-     "h1": 55084.4,
-     "h6": 55084.4,
-     "h24": 55084.4
-    },
-    "txns": {
-     "buys5": 514,
-     "sells5": 83,
-     "buys15": 0,
-     "sells15": 0,
-     "buys1h": 2325,
-     "sells1h": 354
-    },
-    "holders": 2042,
-    "top10AdjustedPct": 8.07,
-    "top10RawPct": 82.2,
-    "bundleWallets": 0,
-    "bundlePct": 0,
-    "creatorPct": 0,
-    "lpLockedPct": 0,
-    "mintAuthority": null,
-    "freezeAuthority": null,
-    "whales": 27,
-    "whalesHolding": 16,
-    "whalesSelling": 11,
-    "kols": 0,
-    "kolsHolding": 0,
-    "kolsSelling": 0,
-    "smartBuyers": 0,
-    "smartHolding": 0,
-    "smartSelling": 0,
-    "priceChange1h": 83.57,
-    "organicPct": 35.2,
-    "wallets": 261,
-    "tradesPerWallet": 1.15,
-    "topWalletSharePct": 6.8,
-    "earlyHolders": 23,
-    "freshWalletsPct": 0,
-    "kolListSize": 0,
-    "smartListSize": 379,
-    "watchers": 261,
-    "uniqueBuyers5m": 244,
-    "socialHeat": null,
-    "onChainFlow": 96,
-    "sync": null,
-    "discover": false,
-    "replies": null,
-    "boostsTotal": null,
-    "tradesSrc": "gecko",
-    "sources": [
-     "DexScreener",
-     "RugCheck",
-     "GeckoTerminal"
-    ],
-    "strong": false,
-    "strongReasons": [
-     "свежие кошельки 0%"
-    ]
-   },
    "meta": {
     "holders": 2042,
     "top10AdjustedPct": 8.07,
@@ -6146,21 +6085,21 @@
    },
    "kind": "signal",
    "msgId": 1167,
-   "status": "active",
+   "status": "closed",
    "kept": true,
    "day": "2027-01-01",
    "at": 1798833949664,
-   "prevMc": 48316,
-   "peakMc": 52936,
-   "peakPrice": 0.00005293,
-   "peakAt": 1798836349701,
-   "lastMc": 52936,
-   "lastPrice": 0.00005293,
-   "lastAt": 1798836349701,
-   "maxPnlPct": 105.4,
-   "lastPnlPct": 105.4,
+   "prevMc": 52936,
+   "peakMc": 532042254,
+   "peakPrice": 0.532,
+   "peakAt": 1798836589903,
+   "lastMc": 532042254,
+   "lastPrice": 0.532,
+   "lastAt": 1798836589903,
+   "maxPnlPct": 2064560.1,
+   "lastPnlPct": 2064560.1,
    "extended": true,
-   "resultMsgId": null,
+   "resultMsgId": 1173,
    "series": [
     [
      1798833949664,
@@ -6217,11 +6156,23 @@
     [
      1798836349701,
      52936
+    ],
+    [
+     1798836589903,
+     532042254
     ]
    ],
-   "curLiqUsd": 54815.99,
-   "curPriceChange1h": 260,
-   "aiNote": "ИИ: держим без лимита времени (пик +105%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 1.59,
+   "curPriceChange1h": 3290146,
+   "aiNote": "ИИ: держим без лимита времени (пик +105%) — продаём на обвале −35% от пика",
+   "closedAt": 1798836589903,
+   "exitReason": "ai",
+   "exitNote": "ИИ: риск вырос до 65/100",
+   "exitMc": 532042254,
+   "exitPnlPct": 2064560.1,
+   "win": true,
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "89C238aQTvJs22v9yqUkKYQi9iPb2PwFBp282Z8gtFYd",
@@ -30314,6 +30265,54 @@
   "EDRiQSQEvMbtWv7Zus75skwgCzjEJsE8Ec2ZFJU1yaCG": {
    "hits": 1,
    "at": 1798831759731
+  },
+  "5YJAUyGeGakoY6jVEQ9SLEwhGKL2bmcj7YG8juSAfaCV": {
+   "hits": 1,
+   "at": 1798836589903
+  },
+  "5zn54UtySHV85uhDBV1JW4bJ5WNmRKWgGCBMetG2QAUV": {
+   "hits": 1,
+   "at": 1798836589903
+  },
+  "3pE5T9mPTiMRVwTe62zL2LidmxTejskNYHZRtUsVhkHd": {
+   "hits": 1,
+   "at": 1798836589903
+  },
+  "5iCoD5SD54N2J6ZvDHsTqnNGQ6244Pd47JbcBJmLLoPb": {
+   "hits": 1,
+   "at": 1798836589903
+  },
+  "6VAhmBSb9SGGE4FYR9sUWwqsknzXY98FtbUhoZ5PtsTN": {
+   "hits": 1,
+   "at": 1798836589903
+  },
+  "6uEX3JtfroMade2aLTMxpSvrQytFmfdvKs8jGR9nxjni": {
+   "hits": 1,
+   "at": 1798836589903
+  },
+  "6FwV14pk6SEbpp4CshPqqVU4VTeYWzirs7NjoU6L3BhE": {
+   "hits": 1,
+   "at": 1798836589903
+  },
+  "3H9NLB4c28BWUhPGdTyhMNpJGcYP2uqUttKzLj92tw67": {
+   "hits": 1,
+   "at": 1798836589903
+  },
+  "2NA734kBMH1Phkfk4QCj1SJLqAuMY9Y4AkZmiGVi7Ff1": {
+   "hits": 1,
+   "at": 1798836589903
+  },
+  "5XZFfXC647Y3CUZ7jNS3FFPXWkGh2t9AH2XHbzDRgkZ8": {
+   "hits": 1,
+   "at": 1798836589903
+  },
+  "5kN1oRdgKaGAsYodh2dHBCcawsRMhDiyiphCfHihAgAq": {
+   "hits": 1,
+   "at": 1798836589903
+  },
+  "7A8mPTQ4MXsNauh8ouKPV8ftC8C4CwiqkkA1rvdHvB4P": {
+   "hits": 1,
+   "at": 1798836589903
   }
  },
  "narratives": {
