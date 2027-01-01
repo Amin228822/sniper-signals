@@ -5920,15 +5920,15 @@
    "kept": false,
    "day": "2027-01-01",
    "at": 1798830349603,
-   "prevMc": 16329,
+   "prevMc": 16219,
    "peakMc": 18061,
    "peakPrice": 0.00001809,
    "peakAt": 1798830349603,
-   "lastMc": 16219,
-   "lastPrice": 0.00001625,
-   "lastAt": 1798830709696,
+   "lastMc": 16184,
+   "lastPrice": 0.00001621,
+   "lastAt": 1798830919699,
    "maxPnlPct": 0,
-   "lastPnlPct": -10.2,
+   "lastPnlPct": -10.4,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -5943,11 +5943,15 @@
     [
      1798830709696,
      16219
+    ],
+    [
+     1798830919699,
+     16184
     ]
    ],
-   "curLiqUsd": 7287.48,
-   "curPriceChange1h": -38.5,
-   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -10.2%), в сделке 6м"
+   "curLiqUsd": 7266.8,
+   "curPriceChange1h": -31.9,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -10.4%), в сделке 10м"
   },
   {
    "mint": "GJK5PQrm8N2nuLJgQTS9ovezKvd2YNRLZKEvD974pump",
@@ -6070,15 +6074,15 @@
    "kept": true,
    "day": "2027-01-01",
    "at": 1798829149584,
-   "prevMc": 125025,
-   "peakMc": 174300,
-   "peakPrice": 0.0001742,
-   "peakAt": 1798830349603,
-   "lastMc": 111153,
-   "lastPrice": 0.0001111,
-   "lastAt": 1798830709696,
-   "maxPnlPct": 245,
-   "lastPnlPct": 120,
+   "prevMc": 111153,
+   "peakMc": 181488,
+   "peakPrice": 0.0001814,
+   "peakAt": 1798830919699,
+   "lastMc": 181488,
+   "lastPrice": 0.0001814,
+   "lastAt": 1798830919699,
+   "maxPnlPct": 259.3,
+   "lastPnlPct": 259.3,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -6125,11 +6129,15 @@
     [
      1798830709696,
      111153
+    ],
+    [
+     1798830919699,
+     181488
     ]
    ],
-   "curLiqUsd": 22315.69,
-   "curPriceChange1h": 341,
-   "aiNote": "ИИ: держим без лимита времени (пик +245%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 27795.34,
+   "curPriceChange1h": 621,
+   "aiNote": "ИИ: держим без лимита времени (пик +259%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "9PxHHNVWsk3L6KWF6jV58trHrQ9GSvQk2vk6e5M8mv2F",
