@@ -4204,15 +4204,15 @@
    "kept": false,
    "day": "2027-01-01",
    "at": 1798790729405,
-   "prevMc": 66669,
+   "prevMc": 53582,
    "peakMc": 75731,
    "peakPrice": 0.00007573,
    "peakAt": 1798790969506,
-   "lastMc": 53582,
-   "lastPrice": 0.00005358,
-   "lastAt": 1798792019538,
+   "lastMc": 32467,
+   "lastPrice": 0.00003246,
+   "lastAt": 1798792229546,
    "maxPnlPct": 47.3,
-   "lastPnlPct": 4.3,
+   "lastPnlPct": -36.8,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -4255,11 +4255,15 @@
     [
      1798792019538,
      53582
+    ],
+    [
+     1798792229546,
+     32467
     ]
    ],
-   "curLiqUsd": 14389.49,
-   "curPriceChange1h": 102,
-   "aiNote": "ИИ: держим — в сделке 22м"
+   "curLiqUsd": 11016,
+   "curPriceChange1h": 22.51,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -36.8%), в сделке 25м"
   },
   {
    "mint": "2pSytQbuUfrsfYMYrEUsw7snFiVVjydMkB6VnBxEpump",
@@ -4272,77 +4276,6 @@
    "peers": [],
    "entryMc": 56778,
    "entryPrice": 0.00005678,
-   "factsSnapshot": {
-    "mint": "2pSytQbuUfrsfYMYrEUsw7snFiVVjydMkB6VnBxEpump",
-    "symbol": "DEX",
-    "name": "Dex The Monkey",
-    "migrated": true,
-    "ageMin": 46.423183333333334,
-    "mcUsd": 56778,
-    "liqUsd": 14890.44,
-    "liqMcPct": 26.225721230053896,
-    "priceUsd": 0.00005678,
-    "vol": {
-     "m5": 9359,
-     "m15": 0,
-     "h1": 182241.92,
-     "h6": 182241.92,
-     "h24": 182241.92
-    },
-    "txns": {
-     "buys5": 178,
-     "sells5": 182,
-     "buys15": 0,
-     "sells15": 0,
-     "buys1h": 4465,
-     "sells1h": 4259
-    },
-    "holders": 1898,
-    "top10AdjustedPct": 24.96,
-    "top10RawPct": 37.64,
-    "bundleWallets": 0,
-    "bundlePct": 0,
-    "creatorPct": 0,
-    "lpLockedPct": 100,
-    "mintAuthority": null,
-    "freezeAuthority": null,
-    "whales": 7,
-    "whalesHolding": 4,
-    "whalesSelling": 3,
-    "kols": 0,
-    "kolsHolding": 0,
-    "kolsSelling": 0,
-    "smartBuyers": 1,
-    "smartHolding": 0,
-    "smartSelling": 1,
-    "priceChange1h": 120,
-    "organicPct": 48.6,
-    "wallets": 97,
-    "tradesPerWallet": 3.09,
-    "topWalletSharePct": 14.7,
-    "earlyHolders": 14,
-    "freshWalletsPct": 0,
-    "kolListSize": 0,
-    "smartListSize": 354,
-    "watchers": 97,
-    "uniqueBuyers5m": 62,
-    "socialHeat": 69,
-    "onChainFlow": 85,
-    "sync": "HIGH",
-    "discover": false,
-    "replies": null,
-    "boostsTotal": 30,
-    "tradesSrc": "gecko",
-    "sources": [
-     "DexScreener",
-     "RugCheck",
-     "GeckoTerminal"
-    ],
-    "strong": false,
-    "strongReasons": [
-     "свежие кошельки 0%"
-    ]
-   },
    "meta": {
     "holders": 1898,
     "top10AdjustedPct": 24.96,
@@ -4378,21 +4311,21 @@
    },
    "kind": "signal",
    "msgId": 1098,
-   "status": "active",
+   "status": "closed",
    "kept": true,
    "day": "2027-01-01",
    "at": 1798789529391,
-   "prevMc": 72469,
+   "prevMc": 73352,
    "peakMc": 93606,
    "peakPrice": 0.00009361,
    "peakAt": 1798790129397,
-   "lastMc": 73352,
-   "lastPrice": 0.00007336,
-   "lastAt": 1798792019538,
+   "lastMc": 60387,
+   "lastPrice": 0.00006039,
+   "lastAt": 1798792229546,
    "maxPnlPct": 64.9,
-   "lastPnlPct": 29.2,
+   "lastPnlPct": 6.4,
    "extended": true,
-   "resultMsgId": null,
+   "resultMsgId": 1101,
    "series": [
     [
      1798789529391,
@@ -4457,11 +4390,23 @@
     [
      1798792019538,
      73352
+    ],
+    [
+     1798792229546,
+     60387
     ]
    ],
-   "curLiqUsd": 17109.14,
-   "curPriceChange1h": -21.02,
-   "aiNote": "ИИ: держим — в сделке 42м"
+   "curLiqUsd": 15423.39,
+   "curPriceChange1h": -16.22,
+   "aiNote": "ИИ: держим — в сделке 42м",
+   "closedAt": 1798792229546,
+   "exitReason": "trail",
+   "exitNote": "откат от пика −35%",
+   "exitMc": 60387,
+   "exitPnlPct": 6.4,
+   "win": true,
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "41Q2t1W8HVzxN6SDic6iYA5xFWQMQEhAsM9o4FQtpump",
@@ -4570,7 +4515,9 @@
    "exitPnlPct": -8.1,
    "win": false,
    "msgDeleted": true,
-   "cardVerified": true
+   "cardVerified": true,
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "8WUHbm6582LAGJzXFwePBbBtVTDbj5G1XE4XY3Bopump",
