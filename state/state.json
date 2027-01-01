@@ -4239,19 +4239,26 @@
    "peakMc": 21973,
    "peakPrice": 0.00002197,
    "peakAt": 1798786529342,
-   "lastMc": 21973,
-   "lastPrice": 0.00002197,
-   "lastAt": 1798786529342,
+   "lastMc": 20889,
+   "lastPrice": 0.00002088,
+   "lastAt": 1798786559351,
    "maxPnlPct": 0,
-   "lastPnlPct": 0,
+   "lastPnlPct": -4.9,
    "extended": false,
    "resultMsgId": null,
    "series": [
     [
      1798786529342,
      21973
+    ],
+    [
+     1798786559351,
+     20889
     ]
-   ]
+   ],
+   "curLiqUsd": 9171.39,
+   "curPriceChange1h": 41.68,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -4.9%), в сделке 1м"
   },
   {
    "mint": "25m2xVUtaSWE7ACNrgKSRigkL61mbXwCFn7M5o3qpump",
@@ -4341,7 +4348,8 @@
    "exitMc": 33145,
    "exitPnlPct": -36.7,
    "win": false,
-   "msgDeleted": true
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "JADvpSz2Q8SCtyc4EyHXGbxCtUWzEpGaPVttJHUbpump",
