@@ -5766,15 +5766,15 @@
    "kept": false,
    "day": "2027-01-02",
    "at": 1798886764789,
-   "prevMc": 17912,
-   "peakMc": 18235,
-   "peakPrice": 0.00001823,
-   "peakAt": 1798887035101,
-   "lastMc": 18235,
-   "lastPrice": 0.00001823,
-   "lastAt": 1798887035101,
-   "maxPnlPct": 1.4,
-   "lastPnlPct": 1.4,
+   "prevMc": 18235,
+   "peakMc": 19071,
+   "peakPrice": 0.00001907,
+   "peakAt": 1798887245103,
+   "lastMc": 19071,
+   "lastPrice": 0.00001907,
+   "lastAt": 1798887245103,
+   "maxPnlPct": 6,
+   "lastPnlPct": 6,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -5789,11 +5789,15 @@
     [
      1798887035101,
      18235
+    ],
+    [
+     1798887245103,
+     19071
     ]
    ],
-   "curLiqUsd": 18460.9,
-   "curPriceChange1h": 272,
-   "aiNote": "ИИ: держим — в сделке 5м"
+   "curLiqUsd": 18886.57,
+   "curPriceChange1h": 289,
+   "aiNote": "ИИ: держим — в сделке 8м"
   },
   {
    "mint": "4hGFGaZoyJ9od88yvFg8UDSMYimbiVKqNnoSfR7zpump",
@@ -6471,15 +6475,15 @@
    "kept": true,
    "day": "2027-01-02",
    "at": 1798880164745,
-   "prevMc": 42238,
-   "peakMc": 44953,
-   "peakPrice": 0.000045,
-   "peakAt": 1798887035101,
-   "lastMc": 44953,
-   "lastPrice": 0.000045,
-   "lastAt": 1798887035101,
-   "maxPnlPct": 127.7,
-   "lastPnlPct": 127.7,
+   "prevMc": 44953,
+   "peakMc": 52556,
+   "peakPrice": 0.00005261,
+   "peakAt": 1798887245103,
+   "lastMc": 52556,
+   "lastPrice": 0.00005261,
+   "lastAt": 1798887245103,
+   "maxPnlPct": 166.2,
+   "lastPnlPct": 166.2,
    "extended": true,
    "resultMsgId": null,
    "series": [
@@ -6646,11 +6650,15 @@
     [
      1798887035101,
      44953
+    ],
+    [
+     1798887245103,
+     52556
     ]
    ],
-   "curLiqUsd": 12694.06,
-   "curPriceChange1h": 63.62,
-   "aiNote": "ИИ: держим без лимита времени (пик +128%) — продаём на обвале −35% от пика"
+   "curLiqUsd": 13855.48,
+   "curPriceChange1h": 73.81,
+   "aiNote": "ИИ: держим без лимита времени (пик +166%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "AS24AUzStMTyKCf5vVpVYAMefQL7bxvLpSB4gTQBpump",
