@@ -6694,19 +6694,26 @@
    "peakMc": 58710,
    "peakPrice": 0.0000587,
    "peakAt": 1798861852842,
-   "lastMc": 58710,
-   "lastPrice": 0.0000587,
-   "lastAt": 1798861852842,
+   "lastMc": 54548,
+   "lastPrice": 0.00005454,
+   "lastAt": 1798861912990,
    "maxPnlPct": 0,
-   "lastPnlPct": 0,
+   "lastPnlPct": -7.1,
    "extended": false,
    "resultMsgId": null,
    "series": [
     [
      1798861852842,
      58710
+    ],
+    [
+     1798861912990,
+     54548
     ]
-   ]
+   ],
+   "curLiqUsd": 14814.8,
+   "curPriceChange1h": 132,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -7.1%), в сделке 1м"
   },
   {
    "mint": "B5oSSQEiAeoHsCYViybuw8Finiik4kqFScE2QEqvJxo6",
