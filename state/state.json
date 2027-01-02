@@ -5551,15 +5551,15 @@
    "kept": false,
    "day": "2027-01-02",
    "at": 1798892495544,
-   "prevMc": 21812,
-   "peakMc": 24630,
-   "peakPrice": 0.00002463,
-   "peakAt": 1798893275697,
-   "lastMc": 24630,
-   "lastPrice": 0.00002463,
-   "lastAt": 1798893275697,
-   "maxPnlPct": 31.9,
-   "lastPnlPct": 31.9,
+   "prevMc": 24630,
+   "peakMc": 27034,
+   "peakPrice": 0.00002703,
+   "peakAt": 1798893485727,
+   "lastMc": 27034,
+   "lastPrice": 0.00002703,
+   "lastAt": 1798893485727,
+   "maxPnlPct": 44.7,
+   "lastPnlPct": 44.7,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -5582,11 +5582,15 @@
     [
      1798893275697,
      24630
+    ],
+    [
+     1798893485727,
+     27034
     ]
    ],
-   "curLiqUsd": 22118.72,
-   "curPriceChange1h": 349,
-   "aiNote": "ИИ: держим — в сделке 13м"
+   "curLiqUsd": 23167.42,
+   "curPriceChange1h": 393,
+   "aiNote": "ИИ: держим — в сделке 17м"
   },
   {
    "mint": "EQLCUSd5VmJTLpGXHstmhYyW3upmukSvRBpXVUePmAoH",
@@ -5836,15 +5840,15 @@
    "kept": true,
    "day": "2027-01-02",
    "at": 1798889463633,
-   "prevMc": 64711,
-   "peakMc": 96899,
-   "peakPrice": 0.00009702,
-   "peakAt": 1798890335523,
-   "lastMc": 94703,
-   "lastPrice": 0.00009482,
-   "lastAt": 1798893275697,
-   "maxPnlPct": 71.8,
-   "lastPnlPct": 67.9,
+   "prevMc": 94703,
+   "peakMc": 162268,
+   "peakPrice": 0.0001624,
+   "peakAt": 1798893485727,
+   "lastMc": 162268,
+   "lastPrice": 0.0001624,
+   "lastAt": 1798893485727,
+   "maxPnlPct": 187.8,
+   "lastPnlPct": 187.8,
    "extended": true,
    "resultMsgId": null,
    "series": [
@@ -5943,11 +5947,15 @@
     [
      1798893275697,
      94703
+    ],
+    [
+     1798893485727,
+     162268
     ]
    ],
-   "curLiqUsd": 20629.22,
-   "curPriceChange1h": 71.8,
-   "aiNote": "ИИ: держим — в сделке 64м"
+   "curLiqUsd": 27601.77,
+   "curPriceChange1h": 154,
+   "aiNote": "ИИ: держим без лимита времени (пик +188%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "H6pRfWT57jpkKW8hmbWF4UF95ktYcmhbj11sr8r2pump",
