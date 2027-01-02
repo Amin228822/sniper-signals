@@ -6965,15 +6965,15 @@
    "kept": false,
    "day": "2027-01-02",
    "at": 1798849252749,
-   "prevMc": 23471,
-   "peakMc": 23471,
-   "peakPrice": 0.00002351,
-   "peakAt": 1798849252749,
-   "lastMc": 22636,
-   "lastPrice": 0.00002268,
-   "lastAt": 1798849312786,
-   "maxPnlPct": 0,
-   "lastPnlPct": -3.6,
+   "prevMc": 22636,
+   "peakMc": 27744,
+   "peakPrice": 0.0000278,
+   "peakAt": 1798849522794,
+   "lastMc": 27744,
+   "lastPrice": 0.0000278,
+   "lastAt": 1798849522794,
+   "maxPnlPct": 18.2,
+   "lastPnlPct": 18.2,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -6984,11 +6984,15 @@
     [
      1798849312786,
      22636
+    ],
+    [
+     1798849522794,
+     27744
     ]
    ],
-   "curLiqUsd": 8656.81,
-   "curPriceChange1h": 56.54,
-   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -3.6%), в сделке 1м"
+   "curLiqUsd": 9679.96,
+   "curPriceChange1h": 62.47,
+   "aiNote": "ИИ: держим — в сделке 5м"
   },
   {
    "mint": "6gwYEDLbwyFVTdvAzqARSfaqrXxyaxitcYsAUB75pump",
@@ -7206,15 +7210,15 @@
    "kept": true,
    "day": "2027-01-02",
    "at": 1798848044521,
-   "prevMc": 62747,
-   "peakMc": 75133,
-   "peakPrice": 0.00007513,
-   "peakAt": 1798849312786,
-   "lastMc": 75133,
-   "lastPrice": 0.00007513,
-   "lastAt": 1798849312786,
-   "maxPnlPct": 76.7,
-   "lastPnlPct": 76.7,
+   "prevMc": 75133,
+   "peakMc": 85901,
+   "peakPrice": 0.0000859,
+   "peakAt": 1798849522794,
+   "lastMc": 85901,
+   "lastPrice": 0.0000859,
+   "lastAt": 1798849522794,
+   "maxPnlPct": 102,
+   "lastPnlPct": 102,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -7253,11 +7257,15 @@
     [
      1798849312786,
      75133
+    ],
+    [
+     1798849522794,
+     85901
     ]
    ],
-   "curLiqUsd": 17057.64,
-   "curPriceChange1h": 220,
-   "aiNote": "ИИ: держим — в сделке 21м"
+   "curLiqUsd": 18404.85,
+   "curPriceChange1h": 265,
+   "aiNote": "ИИ: держим без лимита времени (пик +102%) — продаём на обвале −35% от пика"
   },
   {
    "mint": "CExYSP82e9D4NnogT15BK4HTUDi6Ut7ArZYAT7Jipump",
