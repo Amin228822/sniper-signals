@@ -6736,15 +6736,15 @@
    "kept": false,
    "day": "2027-01-02",
    "at": 1798866052995,
-   "prevMc": 37787,
+   "prevMc": 38062,
    "peakMc": 38062,
    "peakPrice": 0.00003806,
    "peakAt": 1798866113363,
-   "lastMc": 38062,
-   "lastPrice": 0.00003806,
-   "lastAt": 1798866113363,
+   "lastMc": 36109,
+   "lastPrice": 0.0000361,
+   "lastAt": 1798866323369,
    "maxPnlPct": 0.7,
-   "lastPnlPct": 0.7,
+   "lastPnlPct": -4.4,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -6755,11 +6755,15 @@
     [
      1798866113363,
      38062
+    ],
+    [
+     1798866323369,
+     36109
     ]
    ],
-   "curLiqUsd": 13615.55,
-   "curPriceChange1h": -31.95,
-   "aiNote": "ИИ: держим — в сделке 1м"
+   "curLiqUsd": 13247.44,
+   "curPriceChange1h": -44.34,
+   "aiNote": "ИИ: держим — стоп-лосс на −30% (сейчас -4.4%), в сделке 5м"
   },
   {
    "mint": "2iYE3gp7GnRF7MD3StAv1VbjAWdWVXP7m7hbT83UmhR4",
@@ -6882,15 +6886,15 @@
    "kept": true,
    "day": "2027-01-02",
    "at": 1798864852959,
-   "prevMc": 33212,
-   "peakMc": 34430,
-   "peakPrice": 0.00003443,
-   "peakAt": 1798866113363,
-   "lastMc": 34430,
-   "lastPrice": 0.00003443,
-   "lastAt": 1798866113363,
-   "maxPnlPct": 45.5,
-   "lastPnlPct": 45.5,
+   "prevMc": 34430,
+   "peakMc": 38354,
+   "peakPrice": 0.00003835,
+   "peakAt": 1798866323369,
+   "lastMc": 38354,
+   "lastPrice": 0.00003835,
+   "lastAt": 1798866323369,
+   "maxPnlPct": 62,
+   "lastPnlPct": 62,
    "extended": false,
    "resultMsgId": null,
    "series": [
@@ -6929,11 +6933,15 @@
     [
      1798866113363,
      34430
+    ],
+    [
+     1798866323369,
+     38354
     ]
    ],
-   "curLiqUsd": 26327.16,
-   "curPriceChange1h": 230,
-   "aiNote": "ИИ: держим — в сделке 21м"
+   "curLiqUsd": 27807.29,
+   "curPriceChange1h": 264,
+   "aiNote": "ИИ: держим — в сделке 25м"
   },
   {
    "mint": "2a3h56nrvmazsszXV94mooazRw8kkcDpAuxwMFzSpump",
@@ -7052,7 +7060,9 @@
    "exitPnlPct": -30.6,
    "win": false,
    "msgDeleted": true,
-   "cardVerified": true
+   "cardVerified": true,
+   "resultDeleted": true,
+   "resultVerified": true
   },
   {
    "mint": "83gtXpaHWW7L52yMmEP2NayWmvxX3ug8vCQDpTZ6pump",
@@ -7065,77 +7075,6 @@
    "peers": [],
    "entryMc": 49596,
    "entryPrice": 0.00004959,
-   "factsSnapshot": {
-    "mint": "83gtXpaHWW7L52yMmEP2NayWmvxX3ug8vCQDpTZ6pump",
-    "symbol": "FAUCAT",
-    "name": "faucat",
-    "migrated": true,
-    "ageMin": 23.7983,
-    "mcUsd": 49596,
-    "liqUsd": 13298.61,
-    "liqMcPct": 26.813876119041858,
-    "priceUsd": 0.00004959,
-    "vol": {
-     "m5": 2614.93,
-     "m15": 0,
-     "h1": 40205.11,
-     "h6": 40205.11,
-     "h24": 40205.11
-    },
-    "txns": {
-     "buys5": 129,
-     "sells5": 147,
-     "buys15": 0,
-     "sells15": 0,
-     "buys1h": 1322,
-     "sells1h": 1195
-    },
-    "holders": 7163,
-    "top10AdjustedPct": 17.76,
-    "top10RawPct": 30.14,
-    "bundleWallets": 0,
-    "bundlePct": 0,
-    "creatorPct": 0,
-    "lpLockedPct": 100,
-    "mintAuthority": null,
-    "freezeAuthority": null,
-    "whales": 8,
-    "whalesHolding": 6,
-    "whalesSelling": 2,
-    "kols": 0,
-    "kolsHolding": 0,
-    "kolsSelling": 0,
-    "smartBuyers": 3,
-    "smartHolding": 0,
-    "smartSelling": 3,
-    "priceChange1h": 110,
-    "organicPct": 52.7,
-    "wallets": 98,
-    "tradesPerWallet": 3.06,
-    "topWalletSharePct": 12.4,
-    "earlyHolders": 14,
-    "freshWalletsPct": 0,
-    "kolListSize": 0,
-    "smartListSize": 423,
-    "watchers": 98,
-    "uniqueBuyers5m": 55,
-    "socialHeat": null,
-    "onChainFlow": 63,
-    "sync": null,
-    "discover": false,
-    "replies": null,
-    "boostsTotal": null,
-    "tradesSrc": "gecko",
-    "sources": [
-     "DexScreener",
-     "RugCheck",
-     "GeckoTerminal"
-    ],
-    "strong": false,
-    "strongReasons": [
-     "свежие кошельки 0%"
-    ]
-   },
    "meta": {
     "holders": 7163,
     "top10AdjustedPct": 17.76,
@@ -7171,21 +7110,21 @@
    },
    "kind": "signal",
    "msgId": 1218,
-   "status": "active",
+   "status": "closed",
    "kept": true,
    "day": "2027-01-02",
    "at": 1798863052898,
-   "prevMc": 82657,
+   "prevMc": 79001,
    "peakMc": 96078,
    "peakPrice": 0.00009608,
    "peakAt": 1798863803189,
-   "lastMc": 79001,
-   "lastPrice": 0.000079,
-   "lastAt": 1798866113363,
+   "lastMc": 60674,
+   "lastPrice": 0.00006067,
+   "lastAt": 1798866323369,
    "maxPnlPct": 93.7,
-   "lastPnlPct": 59.3,
+   "lastPnlPct": 22.3,
    "extended": true,
-   "resultMsgId": null,
+   "resultMsgId": 1223,
    "series": [
     [
      1798863052898,
@@ -7262,11 +7201,23 @@
     [
      1798866113363,
      79001
+    ],
+    [
+     1798866323369,
+     60674
     ]
    ],
-   "curLiqUsd": 17182.43,
-   "curPriceChange1h": 34.16,
-   "aiNote": "ИИ: держим — в сделке 51м"
+   "curLiqUsd": 14946.55,
+   "curPriceChange1h": 28.67,
+   "aiNote": "ИИ: держим — в сделке 51м",
+   "closedAt": 1798866323369,
+   "exitReason": "trail",
+   "exitNote": "откат от пика −37%",
+   "exitMc": 60674,
+   "exitPnlPct": 22.3,
+   "win": true,
+   "msgDeleted": true,
+   "cardVerified": true
   },
   {
    "mint": "2sXabiEE5eDo2ddwN3VKYMJrYuY5vhw47W9XWMWZvaSC",
@@ -7391,15 +7342,15 @@
    "kept": true,
    "day": "2027-01-02",
    "at": 1798862452867,
-   "prevMc": 61621,
-   "peakMc": 63265,
-   "peakPrice": 0.00006326,
-   "peakAt": 1798865903355,
-   "lastMc": 63221,
-   "lastPrice": 0.00006322,
-   "lastAt": 1798866113363,
-   "maxPnlPct": 89.8,
-   "lastPnlPct": 89.7,
+   "prevMc": 63221,
+   "peakMc": 63550,
+   "peakPrice": 0.00006355,
+   "peakAt": 1798866323369,
+   "lastMc": 63550,
+   "lastPrice": 0.00006355,
+   "lastAt": 1798866323369,
+   "maxPnlPct": 90.7,
+   "lastPnlPct": 90.7,
    "extended": true,
    "resultMsgId": null,
    "series": [
@@ -7494,11 +7445,15 @@
     [
      1798866113363,
      63221
+    ],
+    [
+     1798866323369,
+     63550
     ]
    ],
-   "curLiqUsd": 36597.7,
-   "curPriceChange1h": 81.41,
-   "aiNote": "ИИ: держим — в сделке 61м"
+   "curLiqUsd": 36711.4,
+   "curPriceChange1h": 63.85,
+   "aiNote": "ИИ: держим — в сделке 65м"
   },
   {
    "mint": "6qGHfdsTVU9KKhqwp5GzxYXBYwCXN4uPP6FPmmSmpump",
